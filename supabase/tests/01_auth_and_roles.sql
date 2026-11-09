@@ -108,7 +108,6 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('request.jwt.claims', '{"role": "service_role"}', true);
 
-  -- process_expired_waitlist_offers should execute cleanly for service_role
   PERFORM public.initialize_cycle_commitments(public.current_cycle_id());
 
   RAISE NOTICE 'Test Suite 01: All authentication and authorization checks PASSED.';
