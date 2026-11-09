@@ -1,0 +1,61 @@
+# ==============================================================================
+# Supabase Local Configuration: The 250 Challenge
+# Al Athariya Educational Trust
+# ==============================================================================
+
+project_id = "the-250-challenge"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.pooler]
+enabled = false
+port = 54329
+pool_mode = "transaction"
+default_pool_size = 20
+max_client_conn = 100
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://localhost:5173"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enabled = false
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Your Al Athariya Educational Trust verification code is {{ .Code }}."
+
+# Dummy provider so phone login stays enabled locally. No real SMS is sent.
+[auth.sms.twilio]
+enabled = true
+account_sid = "local_dummy_sid"
+message_service_sid = "local_dummy_msid"
+auth_token = "local_dummy_token"
+
+[auth.sms.test_otp]
+# Local test OTPs: no SMS needed
+919000000000 = "123456"
+
+[analytics]
+enabled = false
+port = 54327
+vector_port = 54328
+

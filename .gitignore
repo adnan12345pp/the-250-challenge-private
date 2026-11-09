@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production build artifacts
+dist/
+build/
+
+# Environment variables (CRITICAL: Never commit secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Supabase local generated / internal data
+supabase/.temp/
+.branches/
+
+# IDE and OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Development dumps and temporary extracts
+code.md
+
