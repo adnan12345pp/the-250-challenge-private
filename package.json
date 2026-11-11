@@ -9,10 +9,12 @@
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
+    "icons": "node scripts/generate-icons.mjs",
     "test:db": "psql -v ON_ERROR_STOP=1 \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -f supabase/tests/run_all_tests.sql"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.49.1",
+    "sharp": "^0.35.5",
     "supabase": "^3.0.0"
   }
 }
