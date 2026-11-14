@@ -1,0 +1,49 @@
+/* Design tokens from docs/design/DESIGN.md.
+   Every value is approximate (sampled or estimated from the mockups): verify before relying on it. */
+:root {
+  /* Colors (sampled, 8-level buckets; mean color of the bucket) */
+  --color-primary: #047857;
+  --color-primary-dark: #005d42;
+  --color-accent: #fb932d;
+  --color-accent-tint: #fedcc4;
+  --color-heading: #10182d;
+  --color-text: #4f5252;
+  --color-muted: #676c6b;
+  --color-error: #a9020e;
+  --color-border: #ced1d4;
+  --color-bg: #faf8ff;
+  --color-surface: #ffffff;
+  --color-surface-tint: #f2f3ff;
+
+  /* Status colors (estimated: roles read from the admin mockups) */
+  --color-status-verified: var(--color-primary);
+  --color-status-pending: var(--color-accent);
+  --color-status-rejected: var(--color-error);
+  --color-status-deactivated: var(--color-muted);
+
+  /* Spacing scale (estimated) */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Radius (estimated) */
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 9999px;
+
+  /* Shadow (estimated) */
+  --shadow-card: 0 1px 2px rgb(16 24 45 / 6%), 0 4px 16px rgb(16 24 45 / 6%);
+  --shadow-cta: 0 4px 12px rgb(0 93 66 / 25%);
+
+  /* Typography (Outfit, self-hosted via @fontsource; sizes estimated) */
+  --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-caption: 12px;
+  --text-body: 14px;
+  --text-title-section: 18px;
+  --text-title-page: 24px;
+  --text-figure: 32px;
+}

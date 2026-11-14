@@ -3,7 +3,7 @@
 Monthly contribution platform. 4,000 shares x ₹250 = ₹10,00,000/month. Cycles are YYYY-MM (Asia/Kolkata).
 
 ## Stack
-React 19 + TypeScript + Vite PWA (frontend NOT started). Supabase: phone+password Auth, Postgres, RLS, RPC, Realtime, Edge Functions. No Express/Node backend. Mobile-first, green/white, Outfit font.
+React 19 + TypeScript + Vite PWA (foundation in place: placeholder routes only, no real screens; src/app, src/lib, src/components/ui, src/styles; env VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY). Supabase: phone+password Auth, Postgres, RLS, RPC, Realtime, Edge Functions. No Express/Node backend. Mobile-first, green/white, Outfit font.
 
 ## Confirmed rules (do not change without approval)
 - Guests: public aggregate stats + anonymous UPI handoff only. No DB records for guest donations.
@@ -36,7 +36,7 @@ Never claim something is tested unless it was actually run.
 ## Remaining work
 1. Scheduled jobs: cycle init on the 1st, 15th 10:00 AM IST reminder, and real Web Push sending (admin_send_reminders only writes notifications + reminder_logs).
 2. Run run_all_tests.sql end to end (decide whether to add 09, 10); more concurrent-session tests beyond the last-share race (e.g. reactivate vs register).
-3. Frontend (splash, guest dashboard, signup/login, user dashboard, profile switcher, admin).
+3. Frontend screens (routes /, /login, /signup, /dashboard, /settings, /admin exist as placeholders): splash, guest dashboard, signup/login, user dashboard, profile switcher, admin.
 4. Open design points: reminder_cooldown_hours is not enforced; admin list RPCs have no total_count. admin_send_reminders skips DEACTIVATED profiles (is_active = false, or deactivated_from_cycle <= the reminder cycle).
 
 ## Working style

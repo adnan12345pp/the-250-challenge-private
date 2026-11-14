@@ -1,0 +1,101 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+/* Mobile-first placeholder screen */
+.placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-16);
+  padding-top: max(var(--space-24), env(safe-area-inset-top));
+  padding-bottom: max(var(--space-24), env(safe-area-inset-bottom));
+}
+
+.placeholder__card {
+  width: 100%;
+  padding: var(--space-24);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.placeholder__title {
+  font-size: var(--text-title-page);
+}
+
+.placeholder__path {
+  margin: var(--space-8) 0 0;
+  color: var(--color-muted);
+}
+
+.placeholder__path code {
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-dark);
+}
+
+.placeholder__note {
+  margin: var(--space-12) 0 0;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+
+.config-error {
+  max-width: 480px;
+  margin: var(--space-32) auto;
+  padding: var(--space-24);
+  background: var(--color-surface);
+  border-left: 4px solid var(--color-error);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+}
+
+.config-error h1 {
+  font-size: var(--text-title-section);
+  color: var(--color-error);
+}
+
+.config-error p {
+  margin: var(--space-8) 0 0;
+}
