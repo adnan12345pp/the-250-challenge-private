@@ -62,5 +62,19 @@ Cards about 16, buttons and inputs about 12-16, chips and progress bars fully ro
 - Primary CTA: slightly deeper, green-tinted, about `0 4px 12px` at 25%.
 - Splash logo tile: a light warm (orange) glow.
 
+## Sizes added for the guest screens (estimated, not sampled)
+These are not measured from the screenshots. They were approved for the splash and guest dashboard and live in `src/styles/tokens.css`; verify them against the design.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--control-height` | 48px | minimum height of buttons, inputs and amount chips (touch target) |
+| `--logo-splash` | 112px | logo height on the splash screen |
+| `--logo-header` | 32px | logo height in the guest header |
+| `--qr-size` | 176px | UPI QR image |
+| `--focus-ring-width` / `--focus-ring-offset` | 2px / 2px | keyboard focus outline (primary green) |
+| `--splash-bar-height` | 4px | thin progress bar on the splash |
+
+Everything else on those screens uses the tokens above (spacing scale, radii, font sizes, colors). The page column is at most 480px wide, centered.
+
 ## What the screenshots show
 Visual tokens only. Some screens show features that are **not** in the confirmed product rules, so they are not requirements: the share waitlist (`deactivated-user-dashboard.png`), "Register Offline Donor" and "Bank Statement Sync" (`admin-dashboard.png`, `admin-payments.png`), per-row Accept/Reject toggles with bulk accept, and custom guest amounts (`guest-dashboard.png`).

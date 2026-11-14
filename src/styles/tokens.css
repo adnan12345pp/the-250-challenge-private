@@ -46,4 +46,14 @@
   --text-title-section: 18px;
   --text-title-page: 24px;
   --text-figure: 32px;
+
+  /* Sizes NOT in DESIGN.md's measured sections: approved estimates for the guest screens
+     (see "Sizes added for the guest screens" in docs/design/DESIGN.md) */
+  --control-height: 48px;
+  --logo-splash: 112px;
+  --logo-header: 32px;
+  --qr-size: 176px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --splash-bar-height: 4px;
 }

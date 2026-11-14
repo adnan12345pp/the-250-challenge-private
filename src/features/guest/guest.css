@@ -1,0 +1,308 @@
+.guest-page {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-16) var(--space-32);
+  padding-top: env(safe-area-inset-top);
+}
+
+.guest-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.guest-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Header */
+.guest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+}
+
+.guest-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.guest-header__logo {
+  width: auto;
+  height: var(--logo-header);
+}
+
+.guest-header__name {
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+.guest-header__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-16);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-dark);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Campaign card */
+.campaign__title {
+  font-size: var(--text-title-page);
+}
+
+.campaign__pricing {
+  margin: var(--space-4) 0 var(--space-12);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.campaign__body {
+  margin: 0 0 var(--space-8);
+}
+
+/* Stat cards */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.stat__label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.stat__value {
+  margin: var(--space-8) 0 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+/* Progress card */
+.progress-card__taken {
+  margin: var(--space-12) 0 var(--space-8);
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+.progress-card__participants {
+  margin: var(--space-12) 0 0;
+  color: var(--color-muted);
+}
+
+/* Contribute card */
+.guest__intro {
+  margin: var(--space-4) 0 var(--space-16);
+}
+
+.field-label {
+  display: block;
+  margin: var(--space-16) 0 var(--space-8);
+  color: var(--color-heading);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.amount-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-8);
+}
+
+.chip {
+  display: block;
+}
+
+.chip__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip__input:checked + .chip__label {
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.chip__input:focus-visible + .chip__label {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.amount-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  padding: 0 var(--space-16);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+}
+
+.amount-field:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.amount-field__prefix {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.amount-field__input {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--control-height) - var(--space-8));
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--color-heading);
+  font: inherit;
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+.amount-field__input:focus-visible {
+  outline: none;
+}
+
+.field-hint {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.field-error {
+  min-height: var(--space-20);
+  margin: var(--space-4) 0 var(--space-12);
+  color: var(--color-error);
+  font-size: var(--text-caption);
+}
+
+.guest__note {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-12);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+}
+
+/* UPI fallback */
+.upi-fallback {
+  margin-top: var(--space-20);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+}
+
+.upi-fallback__title {
+  margin: 0 0 var(--space-12);
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+.upi-fallback__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.upi-fallback__qr {
+  width: var(--qr-size);
+  height: var(--qr-size);
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  object-fit: contain;
+}
+
+.upi-fallback__id-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.upi-fallback__id-label {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.upi-fallback__id {
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+.upi-fallback__copy-status {
+  min-height: var(--space-20);
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* Monthly donor card */
+.monthly {
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.monthly__title {
+  color: var(--color-surface);
+  font-size: var(--text-title-section);
+}
+
+.monthly__body {
+  margin: var(--space-8) 0 var(--space-16);
+}
+
+.monthly__register {
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+}
+
+.monthly__login {
+  display: block;
+  margin-top: var(--space-16);
+  color: var(--color-surface);
+  text-align: center;
+}
+
+.monthly a:focus-visible {
+  outline-color: var(--color-surface);
+}
+
+/* Footer */
+.guest-footer {
+  margin-top: var(--space-24);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.guest-footer p {
+  margin: 0 0 var(--space-4);
+}
