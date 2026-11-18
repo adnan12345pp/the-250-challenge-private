@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { AuthProvider } from '../features/auth/AuthProvider';
 
-// App-wide providers. Empty for now; auth / data providers go here later.
+// App-wide providers.
 export function AppProviders({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return <AuthProvider>{children}</AuthProvider>;
 }

@@ -34,16 +34,20 @@ site_url = "http://localhost:5173"
 additional_redirect_urls = ["https://localhost:5173"]
 jwt_expiry = 3600
 enable_signup = true
+minimum_password_length = 8
 
 [auth.email]
 enabled = false
 
 [auth.sms]
 enable_signup = true
-enable_confirmations = true
+# Option B: no SMS OTP. Phone confirmation is off, so signup returns a session at once.
+# (Keep in step with VITE_REQUIRE_OTP; set both on together if OTP is switched on later.)
+enable_confirmations = false
 template = "Your Al Athariya Educational Trust verification code is {{ .Code }}."
 
-# Dummy provider so phone login stays enabled locally. No real SMS is sent.
+# Dummy provider so phone signup/login stays enabled locally (with no provider at all the auth
+# server answers "phone_provider_disabled"). No real SMS is sent while confirmations are off.
 [auth.sms.twilio]
 enabled = true
 account_sid = "local_dummy_sid"
@@ -51,8 +55,37 @@ message_service_sid = "local_dummy_msid"
 auth_token = "local_dummy_token"
 
 [auth.sms.test_otp]
-# Local test OTPs: no SMS needed
+# Local test OTPs: no SMS needed. The dummy provider cannot send, so local signup and
+# forgot-password work ONLY for these numbers. Each number is listed twice (without and
+# with the +, quoted) so it matches however the number is looked up.
+# 919000000000 is the default dev-admin number (it already exists: log in / reset only).
 919000000000 = "123456"
+"+919000000000" = "123456"
+919000000001 = "123456"
+"+919000000001" = "123456"
+919000000002 = "123456"
+"+919000000002" = "123456"
+919000000003 = "123456"
+"+919000000003" = "123456"
+
+# Bot control: Cloudflare Turnstile on signup and login (the app sends a captchaToken).
+# Local dev uses Cloudflare's published always-pass TEST secret, set as SUPABASE_AUTH_CAPTCHA_SECRET
+# (see .env.example); hosted needs the real secret (Dashboard > Authentication > Bot and Abuse Protection).
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+
+# Tighter than the defaults (30). Not too tight: many people share one IP (office / mosque Wi-Fi).
+# Hosted projects have their own limits under Dashboard > Authentication > Rate Limits.
+[auth.rate_limit]
+sign_in_sign_ups = 20
+token_verifications = 20
+sms_sent = 5
+
+# Admin password reset (service role is provided by the platform, never put in the app).
+[functions.admin-reset-password]
+verify_jwt = true
 
 [analytics]
 enabled = false

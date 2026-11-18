@@ -1,0 +1,353 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { Card } from '../../components/ui/Card';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { Notice } from '../../components/ui/Notice';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { copy, fill } from '../../content/copy';
+import { getEnv } from '../../lib/env';
+import { formatNumber } from '../../lib/format';
+import { formatPhoneDisplay, normalizeIndianPhone } from '../../lib/phone';
+import { validatePassword } from '../../lib/password';
+import { getPublicStats } from '../guest/api';
+import { usePublicStats } from '../guest/hooks';
+import {
+  registerProfileSafely,
+  resendSignupOtp,
+  signUpWithPhone,
+  verifyPhoneOtp,
+  type RegisterProfileInput,
+} from './api';
+import { CaptchaBox } from './CaptchaBox';
+import type { AuthErrorKey } from './errors';
+import { OtpStep } from './OtpStep';
+import { SharesSection } from './SharesSection';
+import { TextField } from './TextField';
+import { useTurnstile } from './useTurnstile';
+import { validateCareOf, validateFullName, validateShares } from './validation';
+import './auth.css';
+
+type Step = 'form' | 'otp' | 'registering' | 'registerError';
+
+interface Pending {
+  phone: string;
+  input: RegisterProfileInput;
+}
+
+function passwordMessage(reason: 'empty' | 'too_short' | 'too_long' | 'mismatch'): string {
+  switch (reason) {
+    case 'empty':
+      return copy.auth.validation.passwordEmpty;
+    case 'too_short':
+      return copy.auth.validation.passwordTooShort;
+    case 'too_long':
+      return copy.auth.validation.passwordTooLong;
+    case 'mismatch':
+      return copy.auth.validation.passwordMismatch;
+  }
+}
+
+interface FieldErrors {
+  name: string | null;
+  careOf: string | null;
+  phone: string | null;
+  password: string | null;
+  confirm: string | null;
+  shares: string | null;
+  accepted: string | null;
+}
+
+const NO_ERRORS: FieldErrors = {
+  name: null,
+  careOf: null,
+  phone: null,
+  password: null,
+  confirm: null,
+  shares: null,
+  accepted: null,
+};
+
+export function SignupPage() {
+  const navigate = useNavigate();
+  const stats = usePublicStats();
+  const env = getEnv();
+  const captcha = useTurnstile(env.turnstileSiteKey);
+
+  const [step, setStep] = useState<Step>('form');
+  const [name, setName] = useState('');
+  const [careOf, setCareOf] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [shares, setShares] = useState(1);
+  const [accepted, setAccepted] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>(NO_ERRORS);
+  const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [registerKind, setRegisterKind] = useState<'network' | 'generic' | 'maxProfiles'>('generic');
+
+  // The account data needed after the code is verified. In memory only; the password is not kept.
+  const pending = useRef<Pending | null>(null);
+  const attempted = useRef(false);
+
+  async function runRegistration() {
+    const current = pending.current;
+    if (!current) return;
+    setStep('registering');
+    const outcome = await registerProfileSafely(current.input, attempted.current);
+    attempted.current = true;
+    if (outcome.ok) {
+      navigate('/dashboard', { replace: true });
+    } else if (outcome.kind === 'capacity') {
+      // The account stays; the dashboard offers to finish registration with fewer shares.
+      navigate('/dashboard', { replace: true, state: { notice: 'capacity' } });
+    } else {
+      setRegisterKind(outcome.kind);
+      setStep('registerError');
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (busy || stats.state.status !== 'ready') return;
+    if (captcha.enabled && !captcha.token) return;
+
+    const nameCheck = validateFullName(name);
+    const careOfCheck = validateCareOf(careOf);
+    const phoneCheck = normalizeIndianPhone(phone);
+    const passwordCheck = validatePassword(password);
+    const confirmCheck = validatePassword(password, confirm);
+    const sharesCheck = validateShares(shares, stats.state.data.shares_remaining);
+
+    const next: FieldErrors = {
+      name: nameCheck.ok
+        ? null
+        : nameCheck.reason === 'too_short'
+          ? copy.auth.validation.nameTooShort
+          : copy.auth.validation.nameTooLong,
+      careOf: careOfCheck.ok ? null : copy.auth.validation.careOfTooLong,
+      phone: phoneCheck.ok
+        ? null
+        : phoneCheck.reason === 'empty'
+          ? copy.auth.validation.phoneEmpty
+          : copy.auth.validation.phoneInvalid,
+      password: passwordCheck.ok ? null : passwordMessage(passwordCheck.reason),
+      confirm: passwordCheck.ok && !confirmCheck.ok ? passwordMessage(confirmCheck.reason) : null,
+      shares: sharesCheck.ok
+        ? null
+        : sharesCheck.reason === 'none_available'
+          ? copy.auth.signup.noShares
+          : sharesCheck.reason === 'above_remaining'
+            ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(stats.state.data.shares_remaining) })
+            : copy.auth.signup.noShares,
+      accepted: accepted ? null : copy.auth.validation.commitmentRequired,
+    };
+    setErrors(next);
+    setErrorKey(null);
+    if (!nameCheck.ok || !careOfCheck.ok || !phoneCheck.ok || !passwordCheck.ok || !confirmCheck.ok) return;
+    if (!sharesCheck.ok || !accepted) return;
+
+    setBusy(true);
+
+    // Re-check capacity right before creating the account.
+    let remaining: number;
+    try {
+      remaining = (await getPublicStats()).shares_remaining;
+    } catch {
+      setBusy(false);
+      setErrorKey('generic');
+      return;
+    }
+    const fresh = validateShares(shares, remaining);
+    if (!fresh.ok) {
+      setBusy(false);
+      setErrors({
+        ...NO_ERRORS,
+        shares:
+          fresh.reason === 'above_remaining'
+            ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(remaining) })
+            : copy.auth.signup.noShares,
+      });
+      stats.reload();
+      return;
+    }
+
+    const result = await signUpWithPhone(phoneCheck.e164, password, captcha.token);
+    captcha.reset(); // the token is single use
+    if (!result.ok) {
+      setBusy(false);
+      setErrorKey(result.key);
+      return;
+    }
+
+    setPassword('');
+    setConfirm('');
+    pending.current = {
+      phone: phoneCheck.e164,
+      input: { fullName: nameCheck.value, careOf: careOfCheck.value, phone: phoneCheck.e164, shares },
+    };
+    setBusy(false);
+    if (result.data.sessionStarted) {
+      void runRegistration();
+    } else if (env.requireOtp) {
+      setStep('otp');
+    } else {
+      // The server still asks for phone confirmation while this build does not: out of step.
+      setErrorKey('signupUnavailable');
+    }
+  }
+
+  const remaining = stats.state.status === 'ready' ? stats.state.data.shares_remaining : 0;
+
+  if (step === 'otp' && pending.current) {
+    const { phone: e164 } = pending.current;
+    return (
+      <main className="auth-page">
+        <Card aria-labelledby="signup-otp-title">
+          <h1 id="signup-otp-title" className="auth-title">
+            {copy.auth.signup.otpTitle}
+          </h1>
+          <OtpStep
+            intro={fill(copy.auth.signup.otpIntro, { phone: formatPhoneDisplay(e164) })}
+            submitLabel={copy.auth.common.verify}
+            onSubmit={async (token) => {
+              const result = await verifyPhoneOtp(e164, token);
+              if (!result.ok) return result.key;
+              void runRegistration();
+              return null;
+            }}
+            onResend={async () => {
+              const result = await resendSignupOtp(e164);
+              return result.ok ? null : result.key;
+            }}
+          />
+        </Card>
+      </main>
+    );
+  }
+
+  if (step === 'registering') {
+    return (
+      <main className="auth-page">
+        <Card>
+          <p className="auth-intro" role="status">
+            {copy.auth.signup.creatingProfile}
+          </p>
+        </Card>
+      </main>
+    );
+  }
+
+  if (step === 'registerError') {
+    return (
+      <main className="auth-page">
+        <Card>
+          <div className="auth-form">
+            <Notice tone="error">
+              {copy.auth.signup.registerFailed} {copy.auth.errors[registerKind]}
+            </Notice>
+            <button type="button" className="btn btn--primary btn--block" onClick={() => void runRegistration()}>
+              {copy.auth.signup.retry}
+            </button>
+          </div>
+        </Card>
+      </main>
+    );
+  }
+
+  return (
+    <main className="auth-page">
+      <Card aria-labelledby="signup-title">
+        <h1 id="signup-title" className="auth-title">
+          {copy.auth.signup.title}
+        </h1>
+        <p className="auth-intro">{copy.auth.signup.intro}</p>
+
+        {stats.state.status === 'loading' && (
+          <div className="auth-form">
+            <span className="visually-hidden" role="status">
+              {copy.states.loading}
+            </span>
+            <Skeleton variant="control" />
+            <Skeleton variant="control" />
+            <Skeleton variant="control" />
+          </div>
+        )}
+
+        {stats.state.status === 'error' && <ErrorState message={copy.states.error} onRetry={stats.reload} />}
+
+        {stats.state.status === 'ready' && (
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
+            {remaining < 1 && <Notice>{copy.auth.signup.noShares}</Notice>}
+            <TextField
+              label={copy.auth.signup.nameLabel}
+              error={errors.name}
+              type="text"
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <TextField
+              label={copy.auth.signup.careOfLabel}
+              hint={copy.auth.signup.careOfHint}
+              error={errors.careOf}
+              type="text"
+              autoComplete="off"
+              value={careOf}
+              onChange={(event) => setCareOf(event.target.value)}
+            />
+            <TextField
+              label={copy.auth.common.phoneLabel}
+              hint={copy.auth.common.phoneHint}
+              error={errors.phone}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+            <TextField
+              label={copy.auth.common.passwordLabel}
+              hint={copy.auth.common.passwordHint}
+              error={errors.password}
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <TextField
+              label={copy.auth.common.confirmPasswordLabel}
+              error={errors.confirm}
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+            />
+            <SharesSection
+              shares={shares}
+              onShares={setShares}
+              remaining={remaining}
+              accepted={accepted}
+              onAccepted={setAccepted}
+              sharesError={errors.shares}
+              acceptedError={errors.accepted}
+            />
+            <CaptchaBox captcha={captcha} />
+            <button
+              type="submit"
+              className="btn btn--primary btn--block"
+              disabled={busy || remaining < 1 || (captcha.enabled && !captcha.token)}
+            >
+              {copy.auth.signup.submit}
+            </button>
+          </form>
+        )}
+
+        <p className="auth-links">
+          <Link to="/login">{copy.auth.signup.toLogin}</Link>
+        </p>
+      </Card>
+    </main>
+  );
+}

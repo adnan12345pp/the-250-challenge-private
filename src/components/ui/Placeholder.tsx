@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
+
 interface PlaceholderProps {
   name: string;
   path: string;
+  children?: ReactNode;
 }
 
-export function Placeholder({ name, path }: PlaceholderProps) {
+export function Placeholder({ name, path, children }: PlaceholderProps) {
   return (
     <main className="placeholder">
       <section className="placeholder__card">
@@ -12,6 +15,7 @@ export function Placeholder({ name, path }: PlaceholderProps) {
           Route <code>{path}</code>
         </p>
         <p className="placeholder__note">Placeholder screen</p>
+        {children}
       </section>
     </main>
   );

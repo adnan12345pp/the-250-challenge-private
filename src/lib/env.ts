@@ -1,9 +1,14 @@
-// Browser-side environment. Only the two VITE_ variables below are read.
+// Browser-side environment. Only VITE_ variables are read.
 // A secret / service-role key must never be used in frontend code.
+import { parseFlag } from './flags';
 
 export interface Env {
   supabaseUrl: string;
   supabasePublishableKey: string;
+  // VITE_REQUIRE_OTP (default off): keeps the SMS OTP signup / reset path switched on.
+  requireOtp: boolean;
+  // VITE_TURNSTILE_SITE_KEY (public site key). null = no CAPTCHA widget.
+  turnstileSiteKey: string | null;
 }
 
 export class EnvError extends Error {
@@ -59,6 +64,11 @@ export function getEnv(): Env {
     );
   }
 
-  cached = { supabaseUrl: url, supabasePublishableKey: key };
+  cached = {
+    supabaseUrl: url,
+    supabasePublishableKey: key,
+    requireOtp: parseFlag(import.meta.env.VITE_REQUIRE_OTP),
+    turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || null,
+  };
   return cached;
 }
