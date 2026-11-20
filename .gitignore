@@ -32,3 +32,4 @@ pnpm-debug.log*
 # Development dumps and temporary extracts
 code.md
 
+launch.json
