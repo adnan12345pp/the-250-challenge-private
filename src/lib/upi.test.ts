@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildUpiLink } from './upi';
+import { buildUpiLink, composeUpiNote } from './upi';
 
 const base = { upiId: 'trust@upi', payeeName: 'Example Trust', amount: 250, note: 'Monthly share' };
 
@@ -55,5 +55,28 @@ describe('buildUpiLink', () => {
     expect(new URL(buildUpiLink({ ...base, note: '' })).searchParams.has('tn')).toBe(false);
     expect(new URL(buildUpiLink({ ...base, note: undefined })).searchParams.has('tn')).toBe(false);
     expect(new URL(buildUpiLink({ ...base, note: '   ' })).searchParams.has('tn')).toBe(false);
+  });
+});
+
+describe('composeUpiNote', () => {
+  it('keeps the generic note for guests', () => {
+    expect(composeUpiNote('The 250 Challenge')).toBe('The 250 Challenge');
+    expect(composeUpiNote('The 250 Challenge', null)).toBe('The 250 Challenge');
+    expect(composeUpiNote('The 250 Challenge', '   ')).toBe('The 250 Challenge');
+  });
+
+  it('appends the payment reference for registered users', () => {
+    expect(composeUpiNote('The 250 Challenge', 'K7M4XQ')).toBe('The 250 Challenge K7M4XQ');
+  });
+
+  it('ends up in tn without a plus sign', () => {
+    const link = buildUpiLink({
+      upiId: 'trust@upi',
+      payeeName: 'Trust',
+      amount: 500,
+      note: composeUpiNote('The 250 Challenge', 'K7M4XQ'),
+    });
+    expect(link).toContain('tn=The%20250%20Challenge%20K7M4XQ');
+    expect(link).not.toContain('+');
   });
 });

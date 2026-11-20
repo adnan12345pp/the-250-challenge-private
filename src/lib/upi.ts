@@ -7,6 +7,16 @@ export interface UpiLinkInput {
   note?: string;
 }
 
+// UPI note (tn). Registered users get their payment reference appended; guests get the generic note.
+// The reference is a hint for the Trust office, never proof of payment.
+export function composeUpiNote(baseNote: string, reference?: string | null): string {
+  const ref = reference?.trim();
+  return ref ? `${baseNote} ${ref}` : baseNote;
+}
+
+// Used only as the QR payload. A tapped upi:// link is rejected by GPay, Supermoney and BHIM
+// ("Payment to this UPI ID or QR is not permitted"), while the same payload scanned as a QR works,
+// so the link is never offered as a button.
 export function buildUpiLink({ upiId, payeeName, amount, note }: UpiLinkInput): string {
   const params = new URLSearchParams();
   params.set('pa', upiId);

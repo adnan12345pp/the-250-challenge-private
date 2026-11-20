@@ -94,9 +94,15 @@
   height: var(--control-height);
 }
 
+/* Same box as the real QR tile content: 176px + padding 12 + border 1 (see payments.css). */
 .skeleton--qr {
+  box-sizing: content-box;
   width: var(--qr-size);
   height: var(--qr-size);
+  padding: var(--space-12);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
 @keyframes skeleton-pulse {

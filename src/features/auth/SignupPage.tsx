@@ -302,8 +302,8 @@ export function SignupPage() {
               hint={copy.auth.common.phoneHint}
               error={errors.phone}
               type="tel"
-              inputMode="tel"
-              autoComplete="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
             />

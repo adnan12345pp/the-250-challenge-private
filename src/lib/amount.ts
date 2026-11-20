@@ -1,6 +1,6 @@
-// Guest contribution amount rules: whole rupees only, 10 to 100000 inclusive.
+// Guest contribution amount rules: whole rupees only, 1 to 100000 inclusive.
 
-export const MIN_AMOUNT = 10;
+export const MIN_AMOUNT = 1;
 export const MAX_AMOUNT = 100000;
 export const QUICK_AMOUNTS = [10, 20, 30, 50] as const;
 

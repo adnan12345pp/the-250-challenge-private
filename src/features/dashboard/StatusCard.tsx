@@ -1,0 +1,89 @@
+import { Card } from '../../components/ui/Card';
+import { Notice } from '../../components/ui/Notice';
+import { copy, fill } from '../../content/copy';
+import { formatNumber } from '../../lib/format';
+import {
+  describeState,
+  formatCycleLabel,
+  nextMonthAmount,
+  type DashboardState,
+  type MyStatus,
+} from './status';
+
+function chip(status: MyStatus, state: DashboardState): { label: string; modifier: string } {
+  if (state.kind === 'deactivated') return { label: copy.status.deactivated, modifier: 'deactivated' };
+  switch (status.payment_status) {
+    case 'VERIFIED':
+      return { label: copy.status.verified, modifier: 'verified' };
+    case 'PENDING':
+      return { label: copy.status.pending, modifier: 'pending' };
+    case 'REJECTED':
+      return { label: copy.status.rejected, modifier: 'rejected' };
+    case 'NOT_PAID':
+      return { label: copy.status.notPaid, modifier: 'notpaid' };
+  }
+}
+
+function message(status: MyStatus, state: DashboardState): { text: string; tone: 'info' | 'error' } | null {
+  const month = formatCycleLabel(status.cycle_id);
+  switch (state.kind) {
+    case 'deactivated':
+      return { text: copy.dashboard.deactivated, tone: 'info' };
+    case 'verified':
+      return { text: fill(copy.dashboard.verified, { month }), tone: 'info' };
+    case 'pending':
+      return { text: copy.dashboard.pending, tone: 'info' };
+    case 'rejected':
+      return { text: copy.dashboard.rejected, tone: 'error' };
+    case 'notOpen':
+      return { text: copy.dashboard.notOpen, tone: 'info' };
+    case 'pay':
+      return null;
+  }
+}
+
+// Current-month status of one profile. No payment history is shown anywhere.
+export function StatusCard({ status }: { status: MyStatus }) {
+  const state = describeState(status);
+  const badge = chip(status, state);
+  const note = message(status, state);
+
+  return (
+    <Card className="status-card">
+      <div className="status-card__head">
+        <div>
+          <h2 className="status-card__name">{status.full_name}</h2>
+          {status.care_of && <p className="status-card__sub">{fill(copy.dashboard.careOf, { name: status.care_of })}</p>}
+        </div>
+        <span className={`status-chip status-chip--${badge.modifier}`}>{badge.label}</span>
+      </div>
+
+      <p className="status-card__month">{formatCycleLabel(status.cycle_id)}</p>
+
+      <dl className="status-card__figures">
+        <div>
+          <dt>{copy.dashboard.sharesLabel}</dt>
+          <dd>{status.shares === null ? '—' : formatNumber(status.shares)}</dd>
+        </div>
+        <div>
+          <dt>{copy.dashboard.amountLabel}</dt>
+          <dd>{status.expected_amount === null ? '—' : `₹${formatNumber(status.expected_amount)}`}</dd>
+        </div>
+      </dl>
+
+      {status.next_shares !== null && (
+        <p className="status-card__next">
+          {fill(copy.dashboard.nextShares, {
+            count: formatNumber(status.next_shares),
+            amount: formatNumber(nextMonthAmount(status.next_shares)),
+          })}
+        </p>
+      )}
+
+      {state.scheduledFrom && (
+        <Notice>{fill(copy.dashboard.deactivationScheduled, { month: formatCycleLabel(state.scheduledFrom) })}</Notice>
+      )}
+      {note && <Notice tone={note.tone}>{note.text}</Notice>}
+    </Card>
+  );
+}

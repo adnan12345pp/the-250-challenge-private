@@ -183,7 +183,7 @@ export function ForgotPasswordPage() {
             hint={copy.auth.common.phoneHint}
             error={phoneError}
             type="tel"
-            inputMode="tel"
+            inputMode="numeric"
             autoComplete="tel"
             value={phoneText}
             onChange={(event) => setPhoneText(event.target.value)}

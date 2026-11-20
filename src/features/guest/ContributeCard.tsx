@@ -3,10 +3,9 @@ import { Card } from '../../components/ui/Card';
 import { copy, fill } from '../../content/copy';
 import { MAX_AMOUNT, MIN_AMOUNT, QUICK_AMOUNTS, parseAmount, type AmountError } from '../../lib/amount';
 import { formatNumber } from '../../lib/format';
-import { buildUpiLink } from '../../lib/upi';
+import { PaymentSection } from '../payments/PaymentSection';
 import type { GuestUpiInfo } from './api';
 import type { RemoteState } from './hooks';
-import { UpiFallback } from './UpiFallback';
 
 interface ContributeCardProps {
   upi: RemoteState<GuestUpiInfo>;
@@ -30,7 +29,6 @@ function amountMessage(reason: AmountError): string | null {
 export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
   // The amount lives in React state only; nothing is stored.
   const [amountText, setAmountText] = useState('');
-  const [tapped, setTapped] = useState(false);
 
   const ids = useId();
   const titleId = `${ids}-title`;
@@ -42,21 +40,6 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
   const parsed = parseAmount(amountText);
   const message = parsed.ok ? null : amountMessage(parsed.reason);
   const selectedQuick = parsed.ok ? parsed.rupees : null;
-  const canPay = parsed.ok && upi.status === 'ready';
-
-  // Synchronous on purpose: no await before the navigation, so the browser still treats it as
-  // part of the tap. The button stays disabled until the UPI details are loaded.
-  function handlePay() {
-    if (!parsed.ok || upi.status !== 'ready') return;
-    const link = buildUpiLink({
-      upiId: upi.data.upi_id,
-      payeeName: copy.upi.payeeName,
-      amount: parsed.rupees,
-      note: copy.upi.note,
-    });
-    setTapped(true);
-    window.location.href = link;
-  }
 
   return (
     <Card aria-labelledby={titleId}>
@@ -111,17 +94,9 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
         {message}
       </p>
 
-      <button type="button" className="btn btn--primary btn--block" disabled={!canPay} onClick={handlePay}>
-        {copy.guest.button}
-      </button>
+      <PaymentSection upi={upi} onRetry={onRetryUpi} amount={parsed.ok ? parsed.rupees : null} />
 
-      {tapped && (
-        <p className="guest__note" role="status">
-          {copy.guest.afterTap}
-        </p>
-      )}
-
-      <UpiFallback upi={upi} onRetry={onRetryUpi} />
+      <p className="guest__note">{copy.guest.notice}</p>
     </Card>
   );
 }

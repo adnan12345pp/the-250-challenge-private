@@ -1,0 +1,216 @@
+.dash-page {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-16) var(--space-32);
+  padding-top: env(safe-area-inset-top);
+}
+
+.dash-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.dash-skeleton,
+.dash-register {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+}
+
+.dash-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.dash-header__logo {
+  width: auto;
+  height: var(--logo-header);
+}
+
+.dash-header__name {
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+/* Status card */
+.status-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.status-card__name {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+}
+
+.status-card__sub,
+.status-card__month {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.status-card__figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+  margin: var(--space-16) 0 0;
+}
+
+.status-card__figures dt {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.status-card__figures dd {
+  margin: var(--space-4) 0 0;
+  color: var(--color-heading);
+  font-size: var(--text-figure);
+  font-weight: 600;
+}
+
+.status-card__next {
+  margin: var(--space-12) 0 0;
+  color: var(--color-heading);
+}
+
+.status-card .notice {
+  margin-top: var(--space-12);
+}
+
+/* Status chip: the text carries the meaning; colour only reinforces it */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-chip--verified {
+  color: var(--color-status-verified);
+}
+
+.status-chip--pending {
+  color: var(--color-status-pending);
+}
+
+.status-chip--rejected {
+  color: var(--color-status-rejected);
+}
+
+.status-chip--notpaid,
+.status-chip--deactivated {
+  color: var(--color-status-deactivated);
+}
+
+/* Profile switcher */
+.switcher {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.switcher__legend {
+  margin-bottom: var(--space-8);
+  padding: 0;
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.switcher__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.switcher__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  min-height: var(--control-height);
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.switcher__input:checked + .switcher__card {
+  border-color: var(--color-primary);
+  background: var(--color-surface-tint);
+}
+
+.switcher__input:focus-visible + .switcher__card {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.switcher__name {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.switcher__sub {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* Pay card */
+.pay-card__claim {
+  margin-top: var(--space-20);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+}
+
+.pay-card__question {
+  margin: 0 0 var(--space-12);
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+.pay-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* The UPI transaction ID is optional but the most useful detail for verification: make it stand out. */
+.pay-card__utr {
+  padding: var(--space-16);
+  background: var(--color-surface-tint);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-card);
+}
+
+/* White input on the tinted callout, so the field itself stays visible. */
+.pay-card__utr .auth-field__input {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.pay-card__utr .auth-field__input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}

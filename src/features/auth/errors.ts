@@ -39,6 +39,11 @@ function isNetwork(e: { message: string; status: number | undefined; name: strin
   );
 }
 
+export function isNetworkError(error: unknown): boolean {
+  const e = read(error);
+  return e !== null && isNetwork(e);
+}
+
 export function mapAuthError(error: unknown): AuthErrorKey {
   const e = read(error);
   if (!e) return 'generic';

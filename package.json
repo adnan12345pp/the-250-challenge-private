@@ -6,6 +6,7 @@
   "description": "Al Athariya Educational Trust - The 250 Challenge Donor & Campaign Management Platform",
   "scripts": {
     "dev": "vite",
+    "dev:lan": "vite --host",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
@@ -22,6 +23,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "jsqr": "^1.4.0",
     "sharp": "^0.35.5",
     "supabase": "^3.0.0",
     "typescript": "^7.0.2",
@@ -35,6 +37,7 @@
     "@fontsource/outfit": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^7.18.5"
+    "react-router": "^7.18.5",
+    "uqr": "^0.1.3"
   }
 }

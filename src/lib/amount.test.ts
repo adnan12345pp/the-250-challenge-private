@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { MAX_AMOUNT, MIN_AMOUNT, QUICK_AMOUNTS, parseAmount } from './amount';
 
 describe('parseAmount', () => {
-  it('rejects 9 as too low', () => {
-    expect(parseAmount('9')).toEqual({ ok: false, reason: 'too_low' });
+  it('has a minimum of 1 rupee', () => {
+    expect(MIN_AMOUNT).toBe(1);
   });
 
-  it('accepts 10 (the minimum)', () => {
+  it('accepts 1 (the minimum)', () => {
+    expect(parseAmount('1')).toEqual({ ok: true, rupees: 1 });
+  });
+
+  it('accepts 10', () => {
     expect(parseAmount('10')).toEqual({ ok: true, rupees: 10 });
   });
 

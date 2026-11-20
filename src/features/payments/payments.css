@@ -1,0 +1,146 @@
+.payment-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.payment-panel__amount {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+.payment-panel__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* Tinted panel (outer) holding a white tile (the canvas itself). Black on white on every theme. */
+.qr-tile {
+  align-self: center;
+  width: fit-content;
+  padding: var(--space-16);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-card);
+}
+
+/* White tile: content box is exactly --qr-size, padding and border are added around it.
+   The 4-module quiet zone is drawn inside the canvas image. */
+.qr-canvas {
+  display: block;
+  box-sizing: content-box;
+  width: var(--qr-size);
+  height: var(--qr-size);
+  padding: var(--space-12);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px rgb(16 24 45 / 12%);
+  image-rendering: pixelated;
+}
+
+/* Empty state: same box as .qr-canvas (176px content, padding 12, border 1px), so the layout
+   does not change when a QR replaces it. */
+.qr-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  width: var(--qr-size);
+  height: var(--qr-size);
+  margin: 0;
+  padding: var(--space-12);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px rgb(16 24 45 / 12%);
+  color: var(--color-muted);
+  font-size: var(--text-body);
+  text-align: center;
+}
+
+/* Phone-sized screens: steps text and Save QR as the main action. Larger screens: scan from the screen. */
+.payment-panel__only-phone {
+  display: none;
+}
+
+.payment-panel__only-desktop {
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .payment-panel__only-phone {
+    display: block;
+  }
+
+  .payment-panel__only-desktop {
+    display: none;
+  }
+
+  .payment-panel .payment-panel__save {
+    align-self: stretch;
+    background: var(--color-primary-dark);
+    color: var(--color-surface);
+    box-shadow: var(--shadow-cta);
+  }
+
+  .payment-panel .payment-panel__save:disabled {
+    background: var(--color-border);
+    color: var(--color-muted);
+    box-shadow: none;
+  }
+}
+
+/* Loading state: keeps the real text in the layout (same wrapping and height) but invisible. */
+.payment-panel__ghost {
+  visibility: hidden;
+}
+
+/* Loading state: button and UPI ID row skeletons need a width inside the left-aligned column. */
+.payment-panel > .skeleton--control {
+  width: 140px;
+}
+
+.payment-panel__id-row .skeleton--control {
+  width: 232px;
+  max-width: 100%;
+}
+
+.payment-panel__id-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.payment-panel__id-label {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.payment-panel__id {
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+.payment-panel__feedback {
+  min-height: var(--space-20);
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* Phone-sized screens: the Save button is full width, so is its loading skeleton. Must come after the
+   fixed-width rule above. */
+@media (max-width: 600px) {
+  .payment-panel > .skeleton--control {
+    align-self: stretch;
+    width: auto;
+  }
+}

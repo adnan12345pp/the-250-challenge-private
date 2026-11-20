@@ -71,8 +71,8 @@ export function LoginPage() {
             hint={copy.auth.common.phoneHint}
             error={phoneError}
             type="tel"
-            inputMode="tel"
-            autoComplete="tel"
+            inputMode="numeric"
+            autoComplete="username"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
           />

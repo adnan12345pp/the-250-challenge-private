@@ -1,17 +1,17 @@
 import { createBrowserRouter } from 'react-router';
 import { Placeholder } from '../components/ui/Placeholder';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
-import { DashboardPlaceholder } from '../features/auth/DashboardPlaceholder';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { RedirectIfSignedIn, RequireAdmin, RequireAuth } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
 import { LogoutButton } from '../features/auth/LogoutButton';
 import { SignupPage } from '../features/auth/SignupPage';
+import { Dashboard } from '../features/dashboard/Dashboard';
 import { GuestDashboard } from '../features/guest/GuestDashboard';
 import { Splash } from '../features/splash/Splash';
 
 // "/" is the splash, which hands off to "/home" (guest dashboard).
-// /dashboard, /settings and /admin are guarded placeholders (content comes in later stages).
+// /dashboard is the signed-in user dashboard; /settings and /admin are guarded placeholders (later stages).
 export const router = createBrowserRouter([
   { path: '/', element: <Splash /> },
   { path: '/home', element: <GuestDashboard /> },
@@ -51,7 +51,7 @@ export const router = createBrowserRouter([
     path: '/dashboard',
     element: (
       <RequireAuth>
-        <DashboardPlaceholder />
+        <Dashboard />
       </RequireAuth>
     ),
   },

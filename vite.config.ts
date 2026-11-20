@@ -30,4 +30,17 @@ export default defineConfig({
       },
     }),
   ],
+  // Dev server only (never used by `vite build`). For phone testing over USB port forwarding: the phone
+  // only needs to reach this dev server, which forwards /supabase/* to the local Supabase API.
+  // Use VITE_SUPABASE_URL=http://localhost:5173/supabase while testing on the phone.
+  server: {
+    proxy: {
+      '/supabase': {
+        target: 'http://127.0.0.1:54321',
+        changeOrigin: true,
+        ws: true,
+        rewrite: (path) => path.replace(/^\/supabase/, ''),
+      },
+    },
+  },
 });
