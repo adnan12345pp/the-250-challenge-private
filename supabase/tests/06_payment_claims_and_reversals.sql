@@ -114,7 +114,11 @@ BEGIN
 
   PERFORM public._t_expect_error(
     format('SELECT public.submit_payment_claim(%L, %L, %L, %L)', v_pc, v_cycle, 'CRYPTO', 'TXNVALID0001'),
-    '%must be UPI or BANK_TRANSFER%');
+    '%Payment method is required and must be UPI.%');
+  -- UPI only: a bank transfer claim is refused with a friendly message and creates nothing
+  PERFORM public._t_expect_error(
+    format('SELECT public.submit_payment_claim(%L, %L, %L, %L)', v_pc, v_cycle, 'BANK_TRANSFER', 'TXNBANK0001'),
+    '%Only UPI payments are accepted%');
   PERFORM public._t_expect_error(
     format('SELECT public.submit_payment_claim(%L, %L, %L, %L)', v_pc, v_cycle, 'UPI', 'TX'),
     '%at least 4 characters%');

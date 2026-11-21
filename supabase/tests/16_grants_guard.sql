@@ -106,7 +106,7 @@ DECLARE
     'verify_payment_claim(uuid,text)'];
   -- INTERNAL: no client privilege at all (called by other functions or by pg_cron / service_role)
   v_fn_internal text[] := ARRAY[
-    '_initialize_cycle_core(text,text)', 'allocated_shares()', 'claim_cycle_id()', 'claim_cycle_is_open(text)',
+    '_initialize_cycle_core(text,text)', 'allocated_shares()', 'campaign_remaining_shares(boolean)', 'claim_cycle_id()', 'claim_cycle_is_open(text)',
     'current_cycle_id()', 'cycle_effective_commitment(text,uuid)', 'ensure_current_cycle()',
     'generate_payment_ref(uuid)', 'lock_campaign()', 'next_allocated_shares()', 'next_cycle_id()'];
   -- TRIGGER functions: no client privilege (a DML user never needs EXECUTE on a trigger function)

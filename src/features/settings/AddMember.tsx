@@ -190,8 +190,7 @@ export function AddMember() {
   const backTo = selectedId ? `/settings?p=${encodeURIComponent(selectedId)}` : '/settings';
   const phone = e164FromAuthPhone(auth.user?.phone);
 
-  // clamped: the public figure can dip below 0 in a month when a profile was deactivated and its shares reused
-  const remaining = stats.state.status === 'ready' ? Math.max(0, stats.state.data.shares_remaining) : null;
+  const remaining = stats.state.status === 'ready' ? stats.state.data.shares_remaining : null;
   const atLimit = state.status === 'ready' && !canAddProfile(profiles.length);
   const noShares = state.status === 'ready' && remaining === 0;
 

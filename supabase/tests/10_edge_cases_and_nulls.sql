@@ -241,7 +241,7 @@ BEGIN
   -- =========================================================================
   -- 100-character reference accepted
   PERFORM public._t_as(v_a);
-  v_c3 := (public.submit_payment_claim(v_cl, v_cycle, 'BANK_TRANSFER', repeat('B', 100))->>'claim_id')::uuid;
+  v_c3 := (public.submit_payment_claim(v_cl, v_cycle, 'UPI', repeat('B', 100))->>'claim_id')::uuid;
   PERFORM public._t_as(v_admin);
   v_vp3 := (public.verify_payment_claim(v_c3, NULL)->>'verified_payment_id')::uuid;
 
