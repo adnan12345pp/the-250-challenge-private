@@ -94,7 +94,7 @@ DECLARE
     'deactivate_donor_profile(uuid)', 'get_my_current_status(uuid)', 'get_payment_instructions()', 'is_admin()',
     'mark_notification_read(uuid)', 'reactivate_donor_profile(uuid)',
     'register_donor_profile(text,text,text,integer,boolean)', 'request_share_change(uuid,integer)',
-    'submit_payment_claim(uuid,text,text,text,text,text)'];
+    'submit_payment_claim(uuid,text,text,text,text,text)', 'update_donor_profile_details(uuid,text,text)'];
   -- ADMIN: callable by authenticated, but the body must check is_admin() (or service_role)
   v_fn_admin text[] := ARRAY[
     'admin_dashboard_summary()', 'admin_list_payments(text,text,text,integer,integer)',
