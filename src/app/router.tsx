@@ -8,6 +8,8 @@ import { LogoutButton } from '../features/auth/LogoutButton';
 import { SignupPage } from '../features/auth/SignupPage';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GuestDashboard } from '../features/guest/GuestDashboard';
+import { AddMember } from '../features/settings/AddMember';
+import { EditProfile } from '../features/settings/EditProfile';
 import { Settings } from '../features/settings/Settings';
 import { Splash } from '../features/splash/Splash';
 
@@ -61,6 +63,22 @@ export const router = createBrowserRouter([
     element: (
       <RequireAuth>
         <Settings />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/settings/profile',
+    element: (
+      <RequireAuth>
+        <EditProfile />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/settings/add-member',
+    element: (
+      <RequireAuth>
+        <AddMember />
       </RequireAuth>
     ),
   },

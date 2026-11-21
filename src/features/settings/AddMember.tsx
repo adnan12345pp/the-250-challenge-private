@@ -1,0 +1,238 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { Card } from '../../components/ui/Card';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { Notice } from '../../components/ui/Notice';
+import { copy, fill } from '../../content/copy';
+import { formatNumber } from '../../lib/format';
+import { e164FromAuthPhone } from '../../lib/phone';
+import { registerDonorProfile } from '../auth/api';
+import { SharesSection } from '../auth/SharesSection';
+import { TextField } from '../auth/TextField';
+import { validateCareOf, validateFullName, validateShares } from '../auth/validation';
+import { listMyProfiles } from '../dashboard/api';
+import { useProfiles } from '../dashboard/useProfiles';
+import { getPublicStats } from '../guest/api';
+import { usePublicStats } from '../guest/hooks';
+import { canAddProfile, profileLimitText } from './profiles';
+import '../auth/auth.css';
+import '../dashboard/dashboard.css';
+import './settings.css';
+
+interface FormProps {
+  // shares still free in the campaign; null while loading (the form is shown disabled, same height)
+  remaining: number | null;
+  reloadStats: () => void;
+  profileCount: number;
+  userId: string;
+  phone: string | null;
+  backTo: string;
+}
+
+function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, backTo }: FormProps) {
+  const navigate = useNavigate();
+  const loading = remaining === null;
+  const [name, setName] = useState('');
+  const [careOf, setCareOf] = useState('');
+  const [shares, setShares] = useState(1);
+  const [accepted, setAccepted] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [careOfError, setCareOfError] = useState<string | null>(null);
+  const [sharesError, setSharesError] = useState<string | null>(null);
+  const [acceptedError, setAcceptedError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+
+  const available = remaining ?? 1;
+
+  async function finish() {
+    // go to the new profile: the newest one on this login
+    try {
+      const list = await listMyProfiles(userId);
+      const newest = list[list.length - 1];
+      navigate(newest ? `/dashboard?p=${encodeURIComponent(newest.id)}` : '/dashboard');
+    } catch {
+      navigate('/dashboard');
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (loading || locked.current) return;
+
+    const nameCheck = validateFullName(name);
+    const careOfCheck = validateCareOf(careOf);
+    const sharesCheck = validateShares(shares, available);
+    setNameError(
+      nameCheck.ok ? null : nameCheck.reason === 'too_short' ? copy.auth.validation.nameTooShort : copy.auth.validation.nameTooLong,
+    );
+    setCareOfError(careOfCheck.ok ? null : copy.auth.validation.careOfTooLong);
+    setSharesError(
+      sharesCheck.ok
+        ? null
+        : sharesCheck.reason === 'above_remaining'
+          ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(available) })
+          : copy.auth.signup.noShares,
+    );
+    setAcceptedError(accepted ? null : copy.auth.validation.commitmentRequired);
+    setError(null);
+    if (!nameCheck.ok || !careOfCheck.ok || !sharesCheck.ok || !accepted) return;
+
+    locked.current = true;
+    setBusy(true);
+
+    // Re-check capacity right before saving.
+    try {
+      const fresh = (await getPublicStats()).shares_remaining;
+      const again = validateShares(shares, fresh);
+      if (!again.ok) {
+        setSharesError(
+          again.reason === 'above_remaining'
+            ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(fresh) })
+            : copy.auth.signup.noShares,
+        );
+        reloadStats();
+        locked.current = false;
+        setBusy(false);
+        return;
+      }
+    } catch {
+      setError(copy.addMember.errors.generic);
+      locked.current = false;
+      setBusy(false);
+      return;
+    }
+
+    const outcome = await registerDonorProfile({ fullName: nameCheck.value, careOf: careOfCheck.value, phone, shares });
+
+    if (outcome.ok) {
+      await finish();
+      return;
+    }
+
+    if (outcome.kind === 'network') {
+      // The request may have succeeded before the connection dropped: look before offering a retry,
+      // so a retry can never create a duplicate profile.
+      try {
+        const list = await listMyProfiles(userId);
+        if (list.length > profileCount) {
+          await finish();
+          return;
+        }
+      } catch {
+        // fall through to the network message
+      }
+      setError(copy.addMember.errors.network);
+    } else if (outcome.kind === 'capacity') {
+      setError(copy.addMember.capacity);
+      reloadStats();
+    } else if (outcome.kind === 'maxProfiles') {
+      setError(profileLimitText());
+    } else {
+      setError(copy.addMember.errors.generic);
+    }
+    locked.current = false;
+    setBusy(false);
+  }
+
+  return (
+    <form className={loading ? 'auth-form is-loading' : 'auth-form'} onSubmit={handleSubmit} noValidate aria-busy={loading}>
+      <p className="add-member__intro">{copy.addMember.intro}</p>
+      <fieldset className="edit-profile__fields" disabled={loading || busy}>
+        <TextField
+          label={copy.auth.signup.nameLabel}
+          error={nameError}
+          type="text"
+          autoComplete="off"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <TextField
+          label={copy.auth.signup.careOfLabel}
+          hint={copy.auth.signup.careOfHint}
+          error={careOfError}
+          type="text"
+          autoComplete="off"
+          value={careOf}
+          onChange={(event) => setCareOf(event.target.value)}
+        />
+        <SharesSection
+          shares={Math.min(shares, available)}
+          onShares={setShares}
+          remaining={available}
+          accepted={accepted}
+          onAccepted={setAccepted}
+          sharesError={sharesError}
+          acceptedError={acceptedError}
+        />
+      </fieldset>
+
+      <p className="edit-profile__error" role="alert">
+        {error}
+      </p>
+
+      <button type="submit" className="btn btn--primary btn--block" disabled={loading || busy || available < 1}>
+        {busy ? copy.addMember.submitting : copy.addMember.submit}
+      </button>
+      <Link className="btn btn--secondary btn--block" to={backTo}>
+        {copy.profile.discard}
+      </Link>
+    </form>
+  );
+}
+
+// /settings/add-member: another donor profile on the same login. The limit of 10 is enforced by the database;
+// this screen shows it first, and again if the database refuses.
+export function AddMember() {
+  const { auth, state, reload, profiles, selectedId } = useProfiles();
+  const stats = usePublicStats();
+  const backTo = selectedId ? `/settings?p=${encodeURIComponent(selectedId)}` : '/settings';
+  const phone = e164FromAuthPhone(auth.user?.phone);
+
+  // clamped: the public figure can dip below 0 in a month when a profile was deactivated and its shares reused
+  const remaining = stats.state.status === 'ready' ? Math.max(0, stats.state.data.shares_remaining) : null;
+  const atLimit = state.status === 'ready' && !canAddProfile(profiles.length);
+  const noShares = state.status === 'ready' && remaining === 0;
+
+  return (
+    <div className="dash-page">
+      <header className="settings-header">
+        <Link className="settings-header__back" to={backTo}>
+          <span aria-hidden="true">←</span> {copy.addMember.back}
+        </Link>
+        <h1 className="settings-header__title">{copy.addMember.title}</h1>
+      </header>
+
+      <main className="dash-main">
+        {(state.status === 'error' || stats.state.status === 'error') && (
+          <Card>
+            <ErrorState
+              message={copy.states.error}
+              onRetry={() => {
+                reload();
+                stats.reload();
+              }}
+            />
+          </Card>
+        )}
+
+        {atLimit && <Notice title={copy.settings.addRow}>{profileLimitText()}</Notice>}
+        {!atLimit && noShares && <Notice title={copy.settings.addRow}>{copy.auth.signup.noShares}</Notice>}
+
+        {state.status !== 'error' && stats.state.status !== 'error' && !atLimit && !noShares && (
+          <Card>
+            <AddMemberForm
+              remaining={state.status === 'ready' ? remaining : null}
+              reloadStats={stats.reload}
+              profileCount={profiles.length}
+              userId={auth.user?.id ?? ''}
+              phone={phone}
+              backTo={backTo}
+            />
+          </Card>
+        )}
+      </main>
+    </div>
+  );
+}

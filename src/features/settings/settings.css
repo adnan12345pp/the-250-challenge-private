@@ -108,3 +108,139 @@
 .share-card__cancel {
   margin-top: var(--space-8);
 }
+
+/* Rows: Edit profile / Add family member */
+.settings-rows {
+  padding: 0;
+  overflow: hidden;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: calc(var(--control-height) + var(--space-16));
+  padding: var(--space-12) var(--space-20);
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.settings-row__title {
+  font-weight: 600;
+}
+
+.settings-row__sub {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.settings-row__chevron {
+  color: var(--color-muted);
+  font-size: var(--text-title-section);
+}
+
+.settings-row--disabled .settings-row__title {
+  color: var(--color-muted);
+}
+
+/* Deactivate / reactivate */
+.lifecycle-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.lifecycle-card__info {
+  min-height: calc(3 * 1.5em);
+  margin: var(--space-8) 0 var(--space-12);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.lifecycle-card__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.lifecycle-card__confirm-text {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-12);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+}
+
+.lifecycle-card__error {
+  min-height: var(--space-20);
+  margin: var(--space-8) 0 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.btn--danger {
+  background: var(--color-surface);
+  border: 2px solid var(--color-error);
+  color: var(--color-error);
+}
+
+.btn--danger-solid {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.btn--danger:disabled {
+  border-color: var(--color-border);
+}
+
+/* Edit profile and add family member forms */
+.edit-profile__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.edit-profile__error {
+  min-height: var(--space-20);
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+}
+
+.add-member__intro {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* The same form is shown while loading, disabled and faded, so the page keeps its height. */
+.is-loading {
+  opacity: 0.5;
+  pointer-events: none;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.is-loading input {
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-loading {
+    animation: none;
+  }
+}

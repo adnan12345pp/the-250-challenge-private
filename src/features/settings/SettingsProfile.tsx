@@ -6,15 +6,18 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { copy, fill } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
 import { getMyStatus } from '../dashboard/api';
-import { SHARE_PRICE_RUPEES, formatCycleLabel, type MyStatus } from '../dashboard/status';
+import { SHARE_PRICE_RUPEES, type MyStatus } from '../dashboard/status';
 import { usePublicStats, useRemote } from '../guest/hooks';
+import { LifecycleCard } from './LifecycleCard';
+import { ProfileLinks } from './ProfileLinks';
 import { ShareCard } from './ShareCard';
+import { canAddProfile, profileCountText, profileLimitText } from './profiles';
 import '../dashboard/dashboard.css';
 import './settings.css';
 
 // Loading placeholder with the same structure as the real cards, so nothing moves when the data arrives.
 // Texts are the real strings, hidden, so they wrap and take the same height.
-function SettingsSkeleton() {
+function SettingsSkeleton({ profileCount }: { profileCount: number }) {
   return (
     <>
       <Card className="status-card">
@@ -38,6 +41,22 @@ function SettingsSkeleton() {
           &nbsp;
         </p>
       </Card>
+
+      <Card className="settings-rows ghost-text" aria-hidden="true">
+        <div className="settings-row">
+          <span className="settings-row__text">
+            <span className="settings-row__title">{copy.settings.editRow}</span>
+            <span className="settings-row__sub">{copy.settings.editRowSub}</span>
+          </span>
+        </div>
+        <div className="settings-row">
+          <span className="settings-row__text">
+            <span className="settings-row__title">{copy.settings.addRow}</span>
+            <span className="settings-row__sub">{canAddProfile(profileCount) ? profileCountText(profileCount) : profileLimitText()}</span>
+          </span>
+        </div>
+      </Card>
+
       <Card className="share-card">
         <h2 className="card__title ghost-text" aria-hidden="true">
           {copy.settings.sharesTitle}
@@ -57,6 +76,17 @@ function SettingsSkeleton() {
         <p className="share-card__queued" aria-hidden="true" />
         <p className="share-card__error" aria-hidden="true" />
         <Skeleton variant="control" />
+      </Card>
+
+      <Card className="lifecycle-card">
+        <h2 className="card__title ghost-text" aria-hidden="true">
+          {copy.lifecycle.title}
+        </h2>
+        <p className="lifecycle-card__info ghost-text" aria-hidden="true">
+          {copy.lifecycle.activeInfo}
+        </p>
+        <Skeleton variant="control" />
+        <p className="lifecycle-card__error" aria-hidden="true" />
       </Card>
     </>
   );
@@ -88,14 +118,24 @@ function Summary({ status }: { status: MyStatus }) {
   );
 }
 
+interface SettingsProfileProps {
+  profileId: string;
+  // all profiles on this login (they count towards the limit of 10)
+  profileCount: number;
+  // a notice handed over by another screen (for example "Profile saved.")
+  initialNotice: string | null;
+  // refresh the profile list (the switcher shows the Deactivated chip)
+  onProfilesChanged: () => void;
+}
+
 // Everything on the settings screen for one profile. Keyed by profile id in Settings.
-export function SettingsProfile({ profileId }: { profileId: string }) {
+export function SettingsProfile({ profileId, profileCount, initialNotice, onProfilesChanged }: SettingsProfileProps) {
   const load = useCallback(() => getMyStatus(profileId), [profileId]);
   const { state, reload } = useRemote(load);
   const stats = usePublicStats();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(initialNotice);
 
-  if (state.status === 'loading') return <SettingsSkeleton />;
+  if (state.status === 'loading') return <SettingsSkeleton profileCount={profileCount} />;
 
   if (state.status === 'error') {
     return (
@@ -112,14 +152,10 @@ export function SettingsProfile({ profileId }: { profileId: string }) {
     <>
       {notice && <Notice>{notice}</Notice>}
       <Summary status={status} />
-      {status.deactivated_from_cycle && status.is_active && (
-        <Notice>
-          {fill(copy.settings.scheduledDeactivation, { month: formatCycleLabel(status.deactivated_from_cycle) })}
-        </Notice>
-      )}
+      <ProfileLinks profileId={profileId} profileCount={profileCount} />
       {/* keyed by the saved values so the stepper restarts from the refreshed status */}
       <ShareCard
-        key={`${status.shares}-${status.next_shares}`}
+        key={`${status.shares}-${status.next_shares}-${status.is_active}`}
         status={status}
         remaining={remaining}
         onRetryStats={stats.reload}
@@ -128,6 +164,17 @@ export function SettingsProfile({ profileId }: { profileId: string }) {
           setNotice(text);
           reload();
           stats.reload();
+        }}
+      />
+      <LifecycleCard
+        key={`${status.is_active}-${status.deactivated_from_cycle}-${status.payment_status}`}
+        status={status}
+        onStart={() => setNotice(null)}
+        onChanged={(text) => {
+          setNotice(text);
+          reload();
+          stats.reload();
+          onProfilesChanged();
         }}
       />
     </>

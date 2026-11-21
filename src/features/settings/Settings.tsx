@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -11,9 +11,12 @@ import { SettingsProfile } from './SettingsProfile';
 import '../dashboard/dashboard.css';
 import './settings.css';
 
-// /settings: per-profile settings (this stage: the share stepper) and log out.
+// /settings: per-profile settings (edit, add a family member, shares, deactivate / reactivate) and log out.
 export function Settings() {
-  const { state, reload, profiles, selectedId, select } = useProfiles();
+  const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
+  const location = useLocation();
+  const handedOver = ((location.state ?? null) as { notice?: unknown } | null)?.notice;
+  const initialNotice = typeof handedOver === 'string' ? handedOver : null;
   const back = selectedId ? `/dashboard?p=${encodeURIComponent(selectedId)}` : '/dashboard';
 
   return (
@@ -26,7 +29,7 @@ export function Settings() {
       </header>
 
       <main className="dash-main">
-        {state.status === 'loading' && (
+        {state.status === 'loading' && !hasData && (
           <Card>
             <span className="visually-hidden" role="status">
               {copy.states.loading}
@@ -39,22 +42,28 @@ export function Settings() {
           </Card>
         )}
 
-        {state.status === 'error' && (
+        {state.status === 'error' && !hasData && (
           <Card>
             <ErrorState message={copy.states.error} onRetry={reload} />
           </Card>
         )}
 
-        {state.status === 'ready' && selectedId === null && (
+        {hasData && selectedId === null && (
           <Notice>
             {copy.auth.incomplete.body} <Link to="/dashboard">{copy.settings.back}</Link>
           </Notice>
         )}
 
-        {state.status === 'ready' && selectedId !== null && (
+        {hasData && selectedId !== null && (
           <>
             {profiles.length > 1 && <ProfileSwitcher profiles={profiles} selectedId={selectedId} onSelect={select} />}
-            <SettingsProfile key={selectedId} profileId={selectedId} />
+            <SettingsProfile
+              key={selectedId}
+              profileId={selectedId}
+              profileCount={profiles.length}
+              initialNotice={initialNotice}
+              onProfilesChanged={reload}
+            />
           </>
         )}
 
