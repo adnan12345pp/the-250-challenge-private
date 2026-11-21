@@ -1,0 +1,110 @@
+.settings-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) 0 var(--space-8);
+}
+
+.settings-header__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-height);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settings-header__title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-page);
+}
+
+.settings-summary {
+  margin: var(--space-12) 0 0;
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.settings-logout {
+  display: flex;
+  justify-content: center;
+}
+
+/* Share card */
+.share-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.share-card__hint {
+  margin: var(--space-4) 0 var(--space-16);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.share-card__stepper {
+  justify-content: center;
+}
+
+.share-card__stepper-skeleton {
+  display: flex;
+  justify-content: center;
+}
+
+.share-card__stepper-skeleton .skeleton {
+  width: 100%;
+  max-width: 220px;
+}
+
+.share-card__amount {
+  margin: var(--space-12) 0 var(--space-4);
+  text-align: center;
+}
+
+/* Two lines are reserved for the effective-date text, so the card does not move while the stepper changes it. */
+.share-card__effective {
+  min-height: calc(2 * 1.5em);
+  margin: 0 0 var(--space-8);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.share-card__stats-error {
+  margin: 0 0 var(--space-8);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.share-card__link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.share-card__queued {
+  min-height: var(--space-20);
+  margin: 0 0 var(--space-8);
+  color: var(--color-heading);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.share-card__error {
+  min-height: var(--space-20);
+  margin: 0 0 var(--space-8);
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.share-card__cancel {
+  margin-top: var(--space-8);
+}

@@ -8,10 +8,11 @@ import { LogoutButton } from '../features/auth/LogoutButton';
 import { SignupPage } from '../features/auth/SignupPage';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GuestDashboard } from '../features/guest/GuestDashboard';
+import { Settings } from '../features/settings/Settings';
 import { Splash } from '../features/splash/Splash';
 
 // "/" is the splash, which hands off to "/home" (guest dashboard).
-// /dashboard is the signed-in user dashboard; /settings and /admin are guarded placeholders (later stages).
+// /dashboard and /settings are the signed-in user screens; /admin is a guarded placeholder (later stage).
 export const router = createBrowserRouter([
   { path: '/', element: <Splash /> },
   { path: '/home', element: <GuestDashboard /> },
@@ -59,9 +60,7 @@ export const router = createBrowserRouter([
     path: '/settings',
     element: (
       <RequireAuth>
-        <Placeholder name="Settings" path="/settings">
-          <LogoutButton />
-        </Placeholder>
+        <Settings />
       </RequireAuth>
     ),
   },

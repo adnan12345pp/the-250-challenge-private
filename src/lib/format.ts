@@ -6,6 +6,11 @@ export function formatNumber(value: number): string {
   return numberFormat.format(value);
 }
 
+// "1 share" / "2 shares" (Indian digit grouping for large numbers).
+export function formatShares(value: number): string {
+  return `${numberFormat.format(value)} ${value === 1 ? 'share' : 'shares'}`;
+}
+
 export function formatRupees(value: number): string {
   return `₹${numberFormat.format(value)}`;
 }

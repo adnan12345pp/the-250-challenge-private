@@ -60,10 +60,13 @@ Reason: SMS OTP in India needs DLT registration (about Rs 5,900 plus Trust docum
 1. Phone provider on, phone confirmations off (dummy Twilio values), min password length 8.
 2. Turnstile real keys: site key in the frontend env, secret in the dashboard (Authentication > Bot and Abuse Protection). Needs the deploy domain.
 3. Rate limits set in the dashboard to match the local values (20/20/5), moderate so one shared Wi-Fi is not blocked.
-4. Push migrations (including `20261118000001` and `20261120000001`), deploy the `admin-reset-password` Edge Function (service role key comes from the platform), production admin provisioning (not the dev script).
+4. Push migrations (including `20261118000001`, `20261120000001` and `20261120000002`), deploy the `admin-reset-password` Edge Function (service role key comes from the platform), production admin provisioning (not the dev script).
 5. Audit table and function grants, then decide whether to turn off auto-grant.
 6. Trust office number in `copy.ts`.
-7. Set the real UPI ID in `payment_instructions` on hosted (local was set by SQL for testing).
+7. Run `supabase/ops/hosted-bootstrap.sql` once (edit the real UPI ID first; it refuses to run with the placeholder). `supabase db push` does not run `seed.sql`, so without it the lock row, `campaign_info` and `payment_instructions` are missing and registration, share changes and cycle initialization all fail. Idempotent; to change an existing UPI ID later use an UPDATE.
+8. Automatic cycle start: enable the `pg_cron` extension, run `supabase/ops/schedule-cycle-cron.sql` (job `ensure-current-cycle`, every 15 minutes, calls `ensure_current_cycle()`), and run `select public.ensure_current_cycle();` once at go-live. Without a cycle row `can_pay` is false for everyone. It is an ops file, not a migration, so local tests keep an uninitialized cycle.
+9. Monitoring: on the 1st of every month check `select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;`. A failing job only retries silently; nobody is notified.
+10. Free Supabase projects pause after a period of inactivity, and cron does not run while the project is paused. Check the plan before launch; a paused project means no new cycle and nobody can pay.
 
 ## 3. CLAUDE.md edits
 
@@ -80,5 +83,7 @@ Done by Claude Code on 18 Nov (stack line, auth line including the 10-profile ca
 7. Trust office contact number for password help (`copy.ts` placeholder).
 8. Cloudflare Turnstile real keys (needs the deploy domain).
 9. Confirm reversal rule (old reference stays blocked after a reversal) from the handoff.
-10. Next build: settings (share stepper), edit profile, add family member, cycle initialization (launch blocker: `can_pay` is false for everyone without it); later the admin screens, including Reset password, payment verification (showing reference and UTR) and the squatted-account action.
+10. Stage 2 Phase A (built 20 Nov, awaiting review): automatic cycle initialization (`ensure_current_cycle()` + the two ops files), dashboard state "This month's payments open shortly.", settings screen with the share stepper. Phase B next: edit profile, add family member, deactivate/reactivate, and the grant clean-up (see item 12). Later the admin screens, including Reset password, payment verification (showing reference and UTR), the squatted-account action and a **cycle status indicator** (current cycle initialized? when, by which source, last cron result, so a silent cron failure is visible).
 11. Later: iOS Save QR to Photos via the Web Share API (files), if iPhone users matter.
+12. **Grant audit, 20 Nov (fix in Phase B):** an authenticated owner CAN call the legacy `update_donor_profile(id, name, phone)` through the API and change `phone_number`. `anon` and `authenticated` hold table-level INSERT/UPDATE/DELETE/TRUNCATE on `campaign_cycles` (RLS blocks non-admins, TRUNCATE is not covered by RLS but PostgREST does not expose it); `anon` holds INSERT on `donor_profiles` (RLS has no INSERT policy, so it is denied); `anon` and `authenticated` hold TRIGGER and REFERENCES on several tables. Cause: Supabase default privileges grant new tables to anon/authenticated/service_role. Planned fix: revoke the unneeded privileges and retire or lock down the legacy RPC.
+13. Business rule 3 (users cannot claim the previous month after the month rolls) is decided by default and kept in one place: `claim_cycle_id()` and `claim_cycle_is_open()` (migration `20261120000002`). Change those two functions if the rule changes.

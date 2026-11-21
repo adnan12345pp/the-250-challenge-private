@@ -214,3 +214,8 @@
 .pay-card__utr .auth-field__input[aria-invalid='true'] {
   border-color: var(--color-error);
 }
+
+/* Loading placeholders: the real text stays in the layout (same wrapping and height) but invisible. */
+.ghost-text {
+  visibility: hidden;
+}

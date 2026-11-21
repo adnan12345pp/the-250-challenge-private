@@ -3,7 +3,7 @@
 Monthly contribution platform. 4,000 shares x ₹250 = ₹10,00,000/month. Cycles are YYYY-MM (Asia/Kolkata).
 
 ## Stack
-React 19 + TypeScript + Vite PWA (guest screens, auth screens and the user dashboard /dashboard (status, profile switcher, QR payment panel, claim) are built; env VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_REQUIRE_OTP, VITE_TURNSTILE_SITE_KEY). Supabase: phone+password Auth, Postgres, RLS, RPC, Realtime, Edge Functions. No Express/Node backend. Mobile-first, green/white, Outfit font.
+React 19 + TypeScript + Vite PWA (guest screens, auth screens and the user dashboard /dashboard (status, profile switcher, QR payment panel, claim) and /settings (share stepper) are built; env VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_REQUIRE_OTP, VITE_TURNSTILE_SITE_KEY). Supabase: phone+password Auth, Postgres, RLS, RPC, Realtime, Edge Functions. No Express/Node backend. Mobile-first, green/white, Outfit font.
 
 ## Confirmed rules (do not change without approval)
 - Guests: public aggregate stats + anonymous UPI handoff only. No DB records for guest donations.
@@ -17,6 +17,7 @@ React 19 + TypeScript + Vite PWA (guest screens, auth screens and the user dashb
 - get_payment_instructions returns UPI only (upi_id, upi_qr_url); bank columns stay in the table, unused.
 - Users see only their own current-month status (get_my_current_status RPC). No payment history for users; admin only.
 - Single shared admin (public.admin_account). No waitlist, no guest donation tables, no profile-link requests.
+- Cycle start: ensure_current_cycle() (idempotent, lock_campaign, Asia/Kolkata month, service_role only) is called by a pg_cron job every 15 minutes. The job is an ops file (supabase/ops/schedule-cycle-cron.sql), NOT a migration, so local tests keep an uninitialized cycle; applying it on hosted is a launch step. Hosted also needs supabase/ops/hosted-bootstrap.sql once (seed.sql is not run by db push). Admin initialize_cycle_commitments stays as the manual fallback. The claim-cycle rule (which cycle users pay for, whether claims are open) lives only in claim_cycle_id() and claim_cycle_is_open().
 - Reminders: due 10th, reminder 15th 10:00 AM IST (not built yet).
 
 ## Database
@@ -28,17 +29,18 @@ Migrations in supabase/migrations. Key RPCs: register_donor_profile, deactivate_
 ## Tests (local Supabase in Docker)
 Run one file (PowerShell, project root):
 Get-Content supabase/tests/<file>.sql | docker exec -i supabase_db_the-250-challenge psql -U postgres -d postgres -v ON_ERROR_STOP=1
-Passing (each run individually, psql printed PASSED): 01, 02, 03, 06, 08, 09, 10, 11, 12, 13, 14.
-09 = mutex fail-fast (single session). 10 = boundary/NULL checks for current RPCs. 12 = share changes, effective amounts, next-month capacity, UPI-only instructions. 14 = payment_ref (format, uniqueness, immutability, retry on collision, status and admin list).
-Race test: powershell -File scripts/race-last-share.ps1 (PASS on last run: all checks, 2 waiters seen at the barrier, racers left the barrier 4.9 ms apart). Sync is a DB barrier (advisory lock key 424242: a controller session holds it exclusively, both racers block on the shared lock and are released together), not a wall-clock start. The abort path (a racer never arrives) has not been exercised. `supabase db reset` sometimes fails on the local storage container health check; retry it. It RESETS the local DB (npx supabase db reset + npm run setup:admin), commits 09b_race_last_share.sql data, races two sessions for the last 10 shares, and leaves 4000 shares allocated. Run `npx supabase db reset; npm run setup:admin` before the other suites (they need allocated_shares() = 0).
+Passing (each run individually, psql printed PASSED): 01, 02, 03, 06, 08, 09, 10, 11, 12, 13, 14, 15.
+09 = mutex fail-fast (single session). 10 = boundary/NULL checks for current RPCs. 12 = share changes, effective amounts, next-month capacity, UPI-only instructions. 14 = payment_ref (format, uniqueness, immutability, retry on collision, status and admin list). 15 = ensure_current_cycle (idempotent, access, snapshots, mid-month registration, deactivation, claim-cycle helpers; the IST month boundary is checked by formula, the real clock cannot be faked).
+Race tests: powershell -File scripts/race-last-share.ps1 (PASS on last run, 0.9 ms apart) and scripts/race-ensure-cycle.ps1 (two service_role sessions call ensure_current_cycle on an uninitialized cycle: exactly one creates it, PASS, 0.0 ms apart; data file 15b_race_ensure_cycle.sql). Both reset the local DB. Sync is a DB barrier (advisory lock key 424242: a controller session holds it exclusively, both racers block on the shared lock and are released together), not a wall-clock start. The abort path (a racer never arrives) has not been exercised. `supabase db reset` sometimes fails on the local storage container health check; retry it. It RESETS the local DB (npx supabase db reset + npm run setup:admin), commits 09b_race_last_share.sql data, races two sessions for the last 10 shares, and leaves 4000 shares allocated. Run `npx supabase db reset; npm run setup:admin` before the other suites (they need allocated_shares() = 0).
 run_all_tests.sql lists 01, 02, 03, 06, 08, 11 only (not 09, 10, 12, 09b); it was rewritten but never executed as a whole.
 Never claim something is tested unless it was actually run.
 
 ## Remaining work
-1. Scheduled jobs: cycle init on the 1st, 15th 10:00 AM IST reminder, and real Web Push sending (admin_send_reminders only writes notifications + reminder_logs).
+1. Scheduled jobs: the 15th 10:00 AM IST reminder and real Web Push sending (admin_send_reminders only writes notifications + reminder_logs). Cycle init is built (ensure_current_cycle + ops file) but the cron job must still be applied on hosted.
 2. Run run_all_tests.sql end to end (decide whether to add 09, 10); more concurrent-session tests beyond the last-share race (e.g. reactivate vs register).
-3. Frontend screens still to build: settings, edit profile, add family member, share stepper, deactivate/reactivate, admin (routes /settings and /admin are guarded placeholders); the admin "Reset password" button for the reset Edge Function; real Turnstile keys; a real-phone scan test of the saved QR in GPay, PhonePe, Paytm, BHIM, Supermoney (not done).
-3a. Cycle initialization (cron or admin trigger) is needed before launch: without it can_pay is false for everyone, so nobody can pay.
+3. Frontend screens still to build: edit profile, add family member, deactivate/reactivate (Phase B), admin (route /admin is a guarded placeholder); the admin "Reset password" button for the reset Edge Function; real Turnstile keys; a real-phone scan test of the saved QR in GPay, PhonePe, Paytm, BHIM, Supermoney (not done).
+3a. Before launch on hosted: run supabase/ops/hosted-bootstrap.sql once, enable pg_cron and run supabase/ops/schedule-cycle-cron.sql, then select public.ensure_current_cycle() once. Check cron.job_run_details on the 1st of each month (free projects pause and cron stops). Without a cycle row can_pay is false for everyone.
+3b. Grant clean-up (Phase B): authenticated owners can call the legacy update_donor_profile and change phone_number; anon/authenticated hold table-level write privileges on campaign_cycles and anon holds INSERT on donor_profiles (RLS blocks them, but revoke). See decisions doc item 12.
 4. Open design points: reminder_cooldown_hours is not enforced; admin list RPCs have no total_count. admin_send_reminders skips DEACTIVATED profiles (is_active = false, or deactivated_from_cycle <= the reminder cycle).
 
 ## Working style

@@ -1,7 +1,7 @@
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
-import { formatNumber } from '../../lib/format';
+import { formatNumber, formatShares } from '../../lib/format';
 import {
   describeState,
   formatCycleLabel,
@@ -53,7 +53,9 @@ export function StatusCard({ status }: { status: MyStatus }) {
       <div className="status-card__head">
         <div>
           <h2 className="status-card__name">{status.full_name}</h2>
-          {status.care_of && <p className="status-card__sub">{fill(copy.dashboard.careOf, { name: status.care_of })}</p>}
+          <p className="status-card__sub">
+            {status.care_of ? fill(copy.dashboard.careOf, { name: status.care_of }) : ' '}
+          </p>
         </div>
         <span className={`status-chip status-chip--${badge.modifier}`}>{badge.label}</span>
       </div>
@@ -74,7 +76,7 @@ export function StatusCard({ status }: { status: MyStatus }) {
       {status.next_shares !== null && (
         <p className="status-card__next">
           {fill(copy.dashboard.nextShares, {
-            count: formatNumber(status.next_shares),
+            shares: formatShares(status.next_shares),
             amount: formatNumber(nextMonthAmount(status.next_shares)),
           })}
         </p>

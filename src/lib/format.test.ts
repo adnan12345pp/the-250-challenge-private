@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatRupees, percentOf } from './format';
+import { formatNumber, formatRupees, formatShares, percentOf } from './format';
+
+describe('formatShares', () => {
+  it('uses the singular for one share only', () => {
+    expect(formatShares(1)).toBe('1 share');
+    expect(formatShares(2)).toBe('2 shares');
+    expect(formatShares(1234)).toBe('1,234 shares');
+  });
+});
 
 describe('formatNumber (en-IN)', () => {
   it('groups thousands', () => {
