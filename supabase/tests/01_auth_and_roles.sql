@@ -61,10 +61,14 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('request.jwt.claims', '{"role": "anon"}', true);
 
-  v_is_adm := public.is_admin();
-  IF v_is_adm IS NOT FALSE THEN
-    RAISE EXCEPTION 'Assertion Failed: public.is_admin() should return FALSE for anonymous caller.';
-  END IF;
+  -- Since the grants hardening migration anon has no EXECUTE on is_admin(): an anonymous caller is refused outright,
+  -- which is stricter than returning FALSE. (Signed-in users still get TRUE / FALSE above.)
+  BEGIN
+    v_is_adm := public.is_admin();
+    RAISE EXCEPTION 'Assertion Failed: an anonymous caller could execute public.is_admin().';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 
   -- 4. Test Admin RPC Authorization Rejection for Ordinary Donor
   PERFORM set_config('role', 'authenticated', true);

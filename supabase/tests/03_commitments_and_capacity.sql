@@ -8,6 +8,7 @@ DECLARE
   v_b uuid := 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb';
   v_c uuid := 'cccccccc-cccc-4ccc-cccc-cccccccccccc';
   v_cycle text := public.current_cycle_id();
+  v_next text := public.next_cycle_id();
   v_pa uuid; v_pb uuid; v_pc uuid; v_pb2 uuid;
   v_claim uuid;
   v_res jsonb;
@@ -133,7 +134,7 @@ BEGIN
 
   v_threw := false;
   BEGIN
-    PERFORM public.initialize_cycle_commitments(public.next_cycle_id());
+    PERFORM public.initialize_cycle_commitments(v_next);
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM LIKE '%Only the current cycle%' THEN v_threw := true;
     ELSE RAISE EXCEPTION 'Unexpected error: %', SQLERRM; END IF;
@@ -220,8 +221,13 @@ BEGIN
   IF NOT v_threw THEN RAISE EXCEPTION 'Assertion Failed: deactivation allowed with PENDING claim.'; END IF;
 
   -- 13. Users cannot read payment history; other accounts cannot read status
-  SELECT count(*) INTO v_n FROM public.payment_claims;
-  IF v_n <> 0 THEN RAISE EXCEPTION 'Assertion Failed: donor can read payment_claims (%).', v_n; END IF;
+  -- (payment_claims has no client SELECT grant at all: the read is refused, not merely filtered to zero rows)
+  BEGIN
+    SELECT count(*) INTO v_n FROM public.payment_claims;
+    RAISE EXCEPTION 'Assertion Failed: donor can read payment_claims (%).', v_n;
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 
   PERFORM set_config('request.jwt.claim.sub', v_a::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
@@ -239,8 +245,15 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
   PERFORM public.verify_payment_claim(v_claim, 'Verified in test');
 
-  SELECT count(*) INTO v_n FROM public.payment_claims;
-  IF v_n < 1 THEN RAISE EXCEPTION 'Assertion Failed: admin cannot read payment_claims.'; END IF;
+  -- the admin sees claims through the admin RPC (no direct table read for any client role, admin included)
+  SELECT count(*) INTO v_n FROM public.admin_list_payments(NULL, NULL, NULL, 50, 0) WHERE latest_claim_id IS NOT NULL;
+  IF v_n < 1 THEN RAISE EXCEPTION 'Assertion Failed: admin cannot see claims through admin_list_payments.'; END IF;
+  BEGIN
+    SELECT count(*) INTO v_n FROM public.payment_claims;
+    RAISE EXCEPTION 'Assertion Failed: admin can read payment_claims directly.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 
   -- 15. After VERIFIED: deactivation is scheduled for next month, then cancelled by reactivate
   PERFORM set_config('request.jwt.claim.sub', v_b::text, true);
@@ -252,7 +265,7 @@ BEGIN
   END IF;
 
   v_res := public.deactivate_donor_profile(v_pb2);
-  IF v_res->>'status' <> 'SCHEDULED' OR v_res->>'effective_cycle' <> public.next_cycle_id() THEN
+  IF v_res->>'status' <> 'SCHEDULED' OR v_res->>'effective_cycle' <> v_next THEN
     RAISE EXCEPTION 'Assertion Failed: expected SCHEDULED for next cycle, got %', v_res;
   END IF;
 

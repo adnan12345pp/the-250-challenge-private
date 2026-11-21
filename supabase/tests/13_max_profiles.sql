@@ -1,6 +1,11 @@
 -- Test Suite 13: at most 10 donor profiles per login (register_donor_profile)
 BEGIN;
 
+-- The helpers below (public._t_*) are created by this transaction and are called after SET ROLE anon/authenticated.
+-- Since migration 20261121000001 new functions no longer get PUBLIC EXECUTE by default, so that default is lifted
+-- for this rolled-back transaction only (ALTER DEFAULT PRIVILEGES is transactional).
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
+
 -- Transaction-local helpers (rolled back at the end)
 CREATE FUNCTION public._t_as(p_uid uuid, p_role text DEFAULT 'authenticated')
 RETURNS void LANGUAGE plpgsql AS $$

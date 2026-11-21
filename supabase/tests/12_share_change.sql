@@ -2,6 +2,11 @@
 -- next-month capacity guard on register/reactivate, UPI-only payment instructions
 BEGIN;
 
+-- The helpers below (public._t_*) are created by this transaction and are called after SET ROLE anon/authenticated.
+-- Since migration 20261121000001 new functions no longer get PUBLIC EXECUTE by default, so that default is lifted
+-- for this rolled-back transaction only (ALTER DEFAULT PRIVILEGES is transactional).
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
+
 -- Transaction-local helpers (rolled back at the end)
 CREATE FUNCTION public._t_as(p_uid uuid, p_role text DEFAULT 'authenticated')
 RETURNS void LANGUAGE plpgsql AS $$
@@ -347,11 +352,12 @@ BEGIN
 
   -- ===== Adjustments table: admin read only, no direct writes =====
   PERFORM public._t_as(v_a);
-  PERFORM public._t_expect_count('SELECT 1 FROM public.cycle_share_adjustments', 0);
+  PERFORM public._t_expect_error('SELECT 1 FROM public.cycle_share_adjustments', '%permission denied%');
   PERFORM public._t_expect_error(format('INSERT INTO public.cycle_share_adjustments (cycle_id, donor_profile_id, previous_shares, new_shares, adjusted_amount) VALUES (%L, %L, 1, 2, 500)', v_cycle, v_pa), '%permission denied%');
   PERFORM public._t_as(v_admin);
-  PERFORM public._t_expect_count('SELECT 1 FROM public.cycle_share_adjustments', 4);
+  PERFORM public._t_expect_error('SELECT 1 FROM public.cycle_share_adjustments', '%permission denied%');  -- admin reads via RPCs
   PERFORM public._t_as(NULL, 'postgres');
+  PERFORM public._t_expect_count('SELECT 1 FROM public.cycle_share_adjustments', 4);
   PERFORM public._t_expect_error('DELETE FROM public.cycle_share_adjustments', '%append-only%');
 
   -- ===== 11. Audit rows: 8 successful non-NO_CHANGE calls (PA 3, PB 4, PI 1) =====

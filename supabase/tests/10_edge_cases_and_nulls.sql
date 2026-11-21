@@ -1,6 +1,11 @@
 -- Test Suite 10: boundary and NULL checks for the current RPCs
 BEGIN;
 
+-- The helpers below (public._t_*) are created by this transaction and are called after SET ROLE anon/authenticated.
+-- Since migration 20261121000001 new functions no longer get PUBLIC EXECUTE by default, so that default is lifted
+-- for this rolled-back transaction only (ALTER DEFAULT PRIVILEGES is transactional).
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
+
 -- Transaction-local helpers (rolled back at the end)
 CREATE FUNCTION public._t_as(p_uid uuid, p_role text DEFAULT 'authenticated')
 RETURNS void LANGUAGE plpgsql AS $$
@@ -131,9 +136,14 @@ BEGIN
   PERFORM public._t_expect_eq('SELECT public.allocated_shares()::text', '6');
 
   -- =========================================================================
-  -- 2. update_donor_profile boundaries (claimant profile)
+  -- 2. update_donor_profile is ADMIN ONLY: owner and anon are refused, boundaries run as the admin
   -- =========================================================================
   PERFORM public._t_as(v_a);
+  PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, 'Edge Claimant', '+919999999999'), 'Unauthorized: Administrative privileges required.');
+  PERFORM public._t_expect_eq(format('SELECT phone_number FROM public.donor_profiles WHERE id = %L', v_cl), '+919876543299');
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, 'Edge Claimant', '+919999999999'), '%permission denied%');
+  PERFORM public._t_as(v_admin);
   PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, 'A', '+919876543299'), '%Full name must be at least 2 characters%');
   PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, ' A ', '+919876543299'), '%Full name must be at least 2 characters%');
   PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, 'Edge Claimant', '987654321'), '%Invalid phone number format%');

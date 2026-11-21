@@ -1,6 +1,11 @@
 -- Test Suite 06: Payment claims, verify, reject, reversal, references, immutability
 BEGIN;
 
+-- The helpers below (public._t_*) are created by this transaction and are called after SET ROLE anon/authenticated.
+-- Since migration 20261121000001 new functions no longer get PUBLIC EXECUTE by default, so that default is lifted
+-- for this rolled-back transaction only (ALTER DEFAULT PRIVILEGES is transactional).
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
+
 -- Helper (rolled back with the transaction): run SQL as current role, expect an error
 CREATE FUNCTION public._t_expect_error(p_sql text, p_pattern text)
 RETURNS void

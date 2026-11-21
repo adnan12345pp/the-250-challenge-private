@@ -42,12 +42,15 @@ BEGIN
     RAISE EXCEPTION 'Assertion Failed: profile 1 not stored correctly.';
   END IF;
 
+  -- authenticated has no direct SELECT on commitments (RPC-only data), so the row is checked as the table owner
+  PERFORM set_config('role', 'postgres', true);
   IF NOT EXISTS (
     SELECT 1 FROM public.commitments
     WHERE donor_profile_id = v_p1 AND shares_count = 2 AND status = 'ACTIVE'
   ) THEN
     RAISE EXCEPTION 'Assertion Failed: profile 1 commitment missing.';
   END IF;
+  PERFORM set_config('role', 'authenticated', true);
 
   -- 2. Second profile on same login (no phone)
   v_res := public.register_donor_profile('Fathima', NULL, NULL, 1, true);
@@ -119,7 +122,7 @@ BEGIN
   BEGIN
     PERFORM public.update_donor_profile(v_p1, 'Hacked Name', '+919999999999');
   EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM LIKE '%do not own this profile%' THEN
+    IF SQLERRM LIKE '%Administrative privileges required%' THEN
       v_threw := true;
     ELSE
       RAISE EXCEPTION 'Unexpected error: %', SQLERRM;
@@ -144,13 +147,34 @@ BEGIN
     RAISE EXCEPTION 'Assertion Failed: non-owner deactivated another profile.';
   END IF;
 
-  -- 6. Owner update + validation
+  -- 6. update_donor_profile is ADMIN ONLY: an owner can no longer change the phone (or name) through it
   PERFORM set_config('request.jwt.claim.sub', v_a::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
 
+  v_threw := false;
+  BEGIN
+    PERFORM public.update_donor_profile(v_p1, 'Ahmed Updated', '+919876543299');
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%Administrative privileges required%' THEN v_threw := true;
+    ELSE RAISE EXCEPTION 'Unexpected error: %', SQLERRM; END IF;
+  END;
+  IF NOT v_threw THEN
+    RAISE EXCEPTION 'Assertion Failed: an owner changed profile data through update_donor_profile.';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.donor_profiles WHERE id = v_p1 AND full_name = 'Ahmed' AND phone_number = '+919876543210') THEN
+    RAISE EXCEPTION 'Assertion Failed: the refused owner update changed the profile anyway.';
+  END IF;
+
+  -- the admin can still use it (kept for the admin stage): update + validation
+  PERFORM set_config('role', 'postgres', true);
+  INSERT INTO public.admin_account (user_id, label) VALUES (v_admin_id, 'Test Admin 02') ON CONFLICT (user_id) DO NOTHING;
+  PERFORM set_config('role', 'authenticated', true);
+  PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id, 'role', 'authenticated')::text, true);
+
   v_res := public.update_donor_profile(v_p1, 'Ahmed Updated', '+919876543299');
   IF (v_res->>'success')::boolean IS NOT TRUE THEN
-    RAISE EXCEPTION 'Assertion Failed: owner update failed.';
+    RAISE EXCEPTION 'Assertion Failed: admin update failed.';
   END IF;
 
   v_threw := false;
@@ -163,6 +187,26 @@ BEGIN
   IF NOT v_threw THEN
     RAISE EXCEPTION 'Assertion Failed: invalid phone accepted on update.';
   END IF;
+
+  -- anonymous callers have no EXECUTE at all
+  PERFORM set_config('role', 'anon', true);
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM set_config('request.jwt.claims', '{"role": "anon"}', true);
+  v_threw := false;
+  BEGIN
+    PERFORM public.update_donor_profile(v_p1, 'Anon Name', '+919999999999');
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%permission denied%' THEN v_threw := true;
+    ELSE RAISE EXCEPTION 'Unexpected error for anon: %', SQLERRM; END IF;
+  END;
+  IF NOT v_threw THEN
+    RAISE EXCEPTION 'Assertion Failed: anonymous update_donor_profile was permitted.';
+  END IF;
+
+  -- back to the owner for the remaining sections
+  PERFORM set_config('role', 'authenticated', true);
+  PERFORM set_config('request.jwt.claim.sub', v_a::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
 
   -- 7. Direct writes denied
   v_threw := false;

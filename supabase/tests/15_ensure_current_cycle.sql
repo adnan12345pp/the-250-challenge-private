@@ -1,6 +1,11 @@
 -- Test Suite 15: ensure_current_cycle (automatic cycle initialization), the shared init core, and the claim-cycle helpers
 BEGIN;
 
+-- The helpers below (public._t_*) are created by this transaction and are called after SET ROLE anon/authenticated.
+-- Since migration 20261121000001 new functions no longer get PUBLIC EXECUTE by default, so that default is lifted
+-- for this rolled-back transaction only (ALTER DEFAULT PRIVILEGES is transactional).
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
+
 -- Transaction-local helpers (rolled back at the end)
 CREATE FUNCTION public._t_as(p_uid uuid, p_role text DEFAULT 'authenticated')
 RETURNS void LANGUAGE plpgsql AS $$
@@ -44,6 +49,7 @@ DECLARE
   v_d uuid := 'dddddddd-1515-4ddd-dddd-dddddddddddd';
   v_e uuid := 'eeeeeeee-1515-4eee-eeee-eeeeeeeeeeee';
   v_cycle text := public.current_cycle_id();
+  v_next text := public.next_cycle_id();
   v_a1 uuid; v_a2 uuid; v_b1 uuid; v_c1 uuid; v_d1 uuid; v_e1 uuid;
   v_res jsonb;
   v_n int;
@@ -145,7 +151,7 @@ BEGIN
   IF (v_res->>'already_initialized')::boolean IS NOT TRUE THEN
     RAISE EXCEPTION 'Assertion Failed: admin initialize on an initialized cycle should report already_initialized: %', v_res;
   END IF;
-  PERFORM public._t_expect_error(format('SELECT public.initialize_cycle_commitments(%L)', public.next_cycle_id()), 'Cannot initialize cycle%');
+  PERFORM public._t_expect_error(format('SELECT public.initialize_cycle_commitments(%L)', v_next), 'Cannot initialize cycle%');
   PERFORM public._t_expect_error('SELECT public.initialize_cycle_commitments(''2026-13'')', 'Invalid cycle ID format%');
   PERFORM public._t_as(v_a);
   PERFORM public._t_expect_error(format('SELECT public.initialize_cycle_commitments(%L)', v_cycle), 'Unauthorized%');
