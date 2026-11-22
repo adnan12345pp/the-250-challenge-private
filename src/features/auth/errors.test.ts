@@ -59,6 +59,10 @@ describe('mapRegisterError', () => {
     expect(mapRegisterError({ message: 'Profile limit reached: at most 10 donor profiles per login.' })).toBe('maxProfiles');
   });
 
+  it('detects a released or banned login (stale session)', () => {
+    expect(mapRegisterError({ message: 'This login is no longer active. Please contact the Trust office.' })).toBe('loginInactive');
+  });
+
   it('detects network errors', () => {
     expect(mapRegisterError(new TypeError('Failed to fetch'))).toBe('network');
   });

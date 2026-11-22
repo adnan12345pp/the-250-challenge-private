@@ -561,6 +561,43 @@
   user-select: all;
 }
 
+/* Release login */
+.release-profiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding-left: var(--space-20);
+  color: var(--color-heading);
+}
+
+.release-profiles li {
+  overflow-wrap: anywhere;
+}
+
+.release-panel.is-ghost {
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.release-panel.is-ghost :is(dd, .release-profiles li, .pay-row__field-note, .admin-search__label, .pay-row__panel-title) {
+  background: var(--color-surface-tint);
+  border-radius: 6px;
+  color: transparent;
+}
+
+.release-panel.is-ghost .notice {
+  background: var(--color-surface-tint);
+  border-left-color: transparent;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .release-panel.is-ghost {
+    animation: none;
+  }
+}
+
 .link-button {
   padding: 0;
   background: none;

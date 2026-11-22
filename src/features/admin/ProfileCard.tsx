@@ -4,6 +4,7 @@ import { copy, fill } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
 import { formatDateIST, formatPhone, pluralText } from './format';
 import { sharesLogin, type DirectoryRow } from './profiles';
+import { ReleaseLogin } from './ReleaseLogin';
 import { ResetPassword } from './ResetPassword';
 import '../dashboard/dashboard.css';
 import './admin.css';
@@ -16,20 +17,24 @@ const STATUS_CHIP: Record<DirectoryRow['status'], string> = {
 
 interface ProfileCardProps {
   row: DirectoryRow;
+  // a release finished: the list should be reloaded
+  onChanged?: () => void;
   // loading placeholder: same card, nothing clickable
   ghost?: boolean;
 }
 
+type Panel = 'none' | 'reset' | 'release';
+
 // One donor profile: the summary always, the details and the actions when opened.
-export function ProfileCard({ row, ghost = false }: ProfileCardProps) {
+export function ProfileCard({ row, onChanged, ghost = false }: ProfileCardProps) {
   const text = copy.admin.profiles;
   const [open, setOpen] = useState(false);
-  const [resetting, setResetting] = useState(false);
+  const [panel, setPanel] = useState<Panel>('none');
 
   function toggle() {
     setOpen((was) => !was);
-    // collapsing drops an open reset panel (and with it a shown password)
-    setResetting(false);
+    // collapsing drops an open panel (and with it a shown password)
+    setPanel('none');
   }
 
   return (
@@ -80,20 +85,35 @@ export function ProfileCard({ row, ghost = false }: ProfileCardProps) {
           </dl>
           {!row.has_login && <p className="pay-row__field-note">{text.noLogin}</p>}
 
-          {!resetting && (
+          {panel === 'none' && (
             <div className="prof-card__actions">
               <Link className="btn btn--secondary" to={`/admin/history?profile=${encodeURIComponent(row.profile_id)}`}>
                 {text.viewHistory}
               </Link>
               {row.has_login && (
-                <button type="button" className="btn btn--danger" onClick={() => setResetting(true)}>
+                <button type="button" className="btn btn--danger" onClick={() => setPanel('reset')}>
                   {text.resetPassword}
+                </button>
+              )}
+              {row.has_login && (
+                <button type="button" className="btn btn--danger" onClick={() => setPanel('release')}>
+                  {text.releaseLogin}
                 </button>
               )}
             </div>
           )}
 
-          {resetting && <ResetPassword profile={row} onClose={() => setResetting(false)} />}
+          {panel === 'reset' && <ResetPassword profile={row} onClose={() => setPanel('none')} />}
+          {panel === 'release' && (
+            <ReleaseLogin
+              profile={row}
+              onClose={() => setPanel('none')}
+              onReleased={() => {
+                setPanel('none');
+                onChanged?.();
+              }}
+            />
+          )}
         </div>
       )}
     </li>

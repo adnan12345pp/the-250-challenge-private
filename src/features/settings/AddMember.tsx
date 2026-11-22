@@ -129,6 +129,8 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
       reloadStats();
     } else if (outcome.kind === 'maxProfiles') {
       setError(profileLimitText());
+    } else if (outcome.kind === 'loginInactive') {
+      setError(copy.auth.errors.loginInactive);
     } else {
       setError(copy.addMember.errors.generic);
     }

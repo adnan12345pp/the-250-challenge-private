@@ -87,6 +87,10 @@ sms_sent = 5
 [functions.admin-reset-password]
 verify_jwt = true
 
+# Admin release of a squatted login (core RPC first, then a soft delete of the auth user).
+[functions.admin-release-login]
+verify_jwt = true
+
 [analytics]
 enabled = false
 port = 54327

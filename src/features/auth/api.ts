@@ -99,7 +99,7 @@ export interface RegisterProfileInput {
 
 export type RegisterOutcome =
   | { ok: true }
-  | { ok: false; kind: 'capacity' | 'maxProfiles' | 'network' | 'generic' };
+  | { ok: false; kind: 'capacity' | 'maxProfiles' | 'loginInactive' | 'network' | 'generic' };
 
 export async function registerDonorProfile(input: RegisterProfileInput): Promise<RegisterOutcome> {
   try {

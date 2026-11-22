@@ -98,6 +98,7 @@ DECLARE
   -- ADMIN: callable by authenticated, but the body must check is_admin() (or service_role)
   v_fn_admin text[] := ARRAY[
     'admin_claim_history(uuid,text,text,text,integer,integer)', 'admin_cycle_overview(text)',
+    'admin_login_impact(uuid)',
     'admin_dashboard_summary()', 'admin_list_payments(text,text,text,integer,integer)',
     'admin_list_profiles(text,text,integer,integer)', 'admin_payment_history(text,integer,integer)',
     'admin_payment_queue(text,text,boolean,integer,integer)', 'admin_profile_directory(text,text,integer,integer)',
@@ -111,7 +112,7 @@ DECLARE
     '_admin_cycle_rows(text)', '_initialize_cycle_core(text,text)', 'allocated_shares()', 'campaign_remaining_shares(boolean)', 'claim_cycle_id()', 'claim_cycle_is_open(text)',
     'current_cycle_id()', 'cycle_effective_commitment(text,uuid)', 'ensure_current_cycle()',
     'generate_payment_ref(uuid)', 'lock_campaign()', 'next_allocated_shares()', 'next_cycle_id()',
-    '_rejection_reason_from_notes(text)'];
+    '_rejection_reason_from_notes(text)', '_account_is_usable(uuid)', 'release_login_core(uuid,boolean,uuid)'];
   -- TRIGGER functions: no client privilege (a DML user never needs EXECUTE on a trigger function)
   v_fn_trigger text[] := ARRAY[
     'enforce_table_immutability()', 'trg_donor_profiles_assign_payment_ref()',

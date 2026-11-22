@@ -2,6 +2,8 @@ import { getSupabase } from '../../lib/supabase';
 import { isNetworkError } from '../auth/errors';
 import { mapAdminError, parseBulkResult, type AdminErrorKey, type BulkResult } from './errors';
 import { historyRpcStatus, parseHistory, type HistoryFilter, type HistoryPage } from './history';
+import { parseImpact, type LoginImpact } from './impact';
+import { mapReleaseFailure, parseReleaseResult, type ReleaseErrorKey, type ReleaseResult } from './releaseAnswers';
 import { parseOverview, type Overview } from './overview';
 import { directoryRpcStatus, parseDirectory, type DirectoryFilter, type DirectoryPage } from './profiles';
 import { mapResetFailure, parseResetResult, readErrorCode, type ResetErrorKey } from './resetAnswers';
@@ -113,8 +115,10 @@ export async function getHistory(params: HistoryParams): Promise<HistoryPage> {
 
 export type ResetOutcome = { ok: true; password: string } | { ok: false; key: ResetErrorKey };
 
-async function resetFailureKey(error: unknown): Promise<ResetErrorKey> {
-  if (typeof error !== 'object' || error === null) return 'generic';
+// What went wrong when an Edge Function call failed: the HTTP status and the error code of its answer.
+// status null = no answer at all (network); 0 = something unexpected (shown as a generic error).
+async function functionFailure(error: unknown): Promise<{ status: number | null; code: string | null }> {
+  if (typeof error !== 'object' || error === null) return { status: 0, code: null };
   const e = error as { name?: unknown; context?: unknown };
   // FunctionsHttpError: the answer of the function is in `context` (a Response)
   if (typeof Response !== 'undefined' && e.context instanceof Response) {
@@ -124,11 +128,16 @@ async function resetFailureKey(error: unknown): Promise<ResetErrorKey> {
     } catch {
       code = null;
     }
-    return mapResetFailure(e.context.status, code);
+    return { status: e.context.status, code };
   }
-  if (e.name === 'FunctionsFetchError') return 'network';
-  if (e.name === 'FunctionsRelayError') return 'server';
-  return isNetworkError(error) ? 'network' : 'generic';
+  if (e.name === 'FunctionsFetchError') return { status: null, code: null };
+  if (e.name === 'FunctionsRelayError') return { status: 502, code: null };
+  return { status: isNetworkError(error) ? null : 0, code: null };
+}
+
+async function resetFailureKey(error: unknown): Promise<ResetErrorKey> {
+  const failure = await functionFailure(error);
+  return mapResetFailure(failure.status, failure.code);
 }
 
 // Sets a temporary password for the login of a profile (service role, on the server). The password is returned
@@ -140,6 +149,33 @@ export async function resetPassword(profileId: string): Promise<ResetOutcome> {
     return { ok: true, password: parseResetResult(data) };
   } catch (error) {
     return { ok: false, key: await resetFailureKey(error) };
+  }
+}
+
+// What releasing the login of a profile would touch (read only). Throws like the other reads.
+export async function getLoginImpact(profileId: string): Promise<LoginImpact> {
+  const { data, error } = await getSupabase().rpc('admin_login_impact', { p_profile_id: profileId });
+  if (error) throw new Error(error.message);
+  return parseImpact(data);
+}
+
+export type ReleaseOutcome = ({ ok: true } & ReleaseResult) | { ok: false; key: ReleaseErrorKey };
+
+// Releases the login of a profile: the database part first, then the auth user is soft-deleted (both on the server).
+// Safe to repeat: after "closeFailed" the same call finishes the auth step. `override` is for verified payments only.
+export async function releaseLogin(profileId: string, override: boolean): Promise<ReleaseOutcome> {
+  try {
+    const { data, error } = await getSupabase().functions.invoke('admin-release-login', {
+      body: { profile_id: profileId, override },
+    });
+    if (error) {
+      const failure = await functionFailure(error);
+      return { ok: false, key: mapReleaseFailure(failure.status, failure.code) };
+    }
+    return { ok: true, ...parseReleaseResult(data) };
+  } catch (error) {
+    const failure = await functionFailure(error);
+    return { ok: false, key: mapReleaseFailure(failure.status, failure.code) };
   }
 }
 

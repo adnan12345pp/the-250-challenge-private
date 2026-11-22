@@ -99,7 +99,7 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
       setCapacityHit(true);
       stats.reload();
     } else {
-      setErrorKey(outcome.kind); // 'maxProfiles' | 'network' | 'generic'
+      setErrorKey(outcome.kind); // 'maxProfiles' | 'loginInactive' | 'network' | 'generic'
     }
   }
 

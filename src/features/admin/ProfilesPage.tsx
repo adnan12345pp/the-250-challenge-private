@@ -100,7 +100,7 @@ export function ProfilesPage() {
         <>
           <ul className={busy ? 'admin-list is-busy' : 'admin-list'} aria-busy={busy}>
             {rows.map((row) => (
-              <ProfileCard key={row.profile_id} row={row} />
+              <ProfileCard key={row.profile_id} row={row} onChanged={list.reload} />
             ))}
           </ul>
           <Pager page={page} total={total} rowsOnPage={rows.length} onPage={(value) => update({ page: value })} />
