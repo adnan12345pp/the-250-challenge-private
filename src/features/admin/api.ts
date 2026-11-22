@@ -1,6 +1,10 @@
 import { getSupabase } from '../../lib/supabase';
+import { isNetworkError } from '../auth/errors';
 import { mapAdminError, parseBulkResult, type AdminErrorKey, type BulkResult } from './errors';
+import { historyRpcStatus, parseHistory, type HistoryFilter, type HistoryPage } from './history';
 import { parseOverview, type Overview } from './overview';
+import { directoryRpcStatus, parseDirectory, type DirectoryFilter, type DirectoryPage } from './profiles';
+import { mapResetFailure, parseResetResult, readErrorCode, type ResetErrorKey } from './resetAnswers';
 import { PAGE_SIZE, normalizeSearch, parseQueue, rpcStatus, type QueueFilter, type QueuePage } from './queue';
 
 // Reads throw (the screen shows a generic error with Retry); writes return a result and never throw.
@@ -65,6 +69,78 @@ export function bulkVerify(claimIds: readonly string[]): Promise<ActionOutcome<B
 
 export function bulkReject(claimIds: readonly string[], reason: string): Promise<ActionOutcome<BulkResult>> {
   return run(() => getSupabase().rpc('bulk_reject_claims', { p_claim_ids: [...claimIds], p_reason: reason }), parseBulkResult);
+}
+
+export interface DirectoryParams {
+  filter: DirectoryFilter;
+  search: string;
+  page: number;
+}
+
+export async function getDirectory(params: DirectoryParams): Promise<DirectoryPage> {
+  const search = normalizeSearch(params.search);
+  const { data, error } = await getSupabase().rpc('admin_profile_directory', {
+    p_search: search === '' ? null : search,
+    p_status: directoryRpcStatus(params.filter),
+    p_limit: PAGE_SIZE,
+    p_offset: (params.page - 1) * PAGE_SIZE,
+  });
+  if (error) throw new Error(error.message);
+  return parseDirectory(data);
+}
+
+export interface HistoryParams {
+  profileId: string | null;
+  month: string | null;
+  filter: HistoryFilter;
+  search: string;
+  page: number;
+}
+
+export async function getHistory(params: HistoryParams): Promise<HistoryPage> {
+  const search = normalizeSearch(params.search);
+  const { data, error } = await getSupabase().rpc('admin_claim_history', {
+    p_profile_id: params.profileId,
+    p_cycle_id: params.month,
+    p_status: historyRpcStatus(params.filter),
+    p_search: search === '' ? null : search,
+    p_limit: PAGE_SIZE,
+    p_offset: (params.page - 1) * PAGE_SIZE,
+  });
+  if (error) throw new Error(error.message);
+  return parseHistory(data);
+}
+
+export type ResetOutcome = { ok: true; password: string } | { ok: false; key: ResetErrorKey };
+
+async function resetFailureKey(error: unknown): Promise<ResetErrorKey> {
+  if (typeof error !== 'object' || error === null) return 'generic';
+  const e = error as { name?: unknown; context?: unknown };
+  // FunctionsHttpError: the answer of the function is in `context` (a Response)
+  if (typeof Response !== 'undefined' && e.context instanceof Response) {
+    let code: string | null = null;
+    try {
+      code = readErrorCode(await e.context.json());
+    } catch {
+      code = null;
+    }
+    return mapResetFailure(e.context.status, code);
+  }
+  if (e.name === 'FunctionsFetchError') return 'network';
+  if (e.name === 'FunctionsRelayError') return 'server';
+  return isNetworkError(error) ? 'network' : 'generic';
+}
+
+// Sets a temporary password for the login of a profile (service role, on the server). The password is returned
+// to the caller once and goes nowhere else: it is not logged, stored or put in a URL, here or in the audit row.
+export async function resetPassword(profileId: string): Promise<ResetOutcome> {
+  try {
+    const { data, error } = await getSupabase().functions.invoke('admin-reset-password', { body: { profile_id: profileId } });
+    if (error) return { ok: false, key: await resetFailureKey(error) };
+    return { ok: true, password: parseResetResult(data) };
+  } catch (error) {
+    return { ok: false, key: await resetFailureKey(error) };
+  }
 }
 
 // Manual fallback when the scheduled job did not start the month. Idempotent on the server.

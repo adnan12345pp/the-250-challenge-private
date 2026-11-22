@@ -38,7 +38,8 @@ function message(status: MyStatus, state: DashboardState): { text: string; tone:
     case 'notOpen':
       return { text: copy.dashboard.notOpen, tone: 'info' };
     case 'pay':
-      return null;
+      // a reversed payment reads "not paid"; say why the month is open again
+      return status.status_reason_kind === 'REVERSED' ? { text: copy.dashboard.reversed, tone: 'info' } : null;
   }
 }
 
@@ -86,6 +87,9 @@ export function StatusCard({ status }: { status: MyStatus }) {
         <Notice>{fill(copy.dashboard.deactivationScheduled, { month: formatCycleLabel(state.scheduledFrom) })}</Notice>
       )}
       {note && <Notice tone={note.tone}>{note.text}</Notice>}
+      {status.status_reason !== null && (
+        <Notice>{fill(copy.dashboard.statusReason, { reason: status.status_reason })}</Notice>
+      )}
     </Card>
   );
 }

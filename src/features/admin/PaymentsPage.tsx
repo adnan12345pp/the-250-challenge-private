@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
-import { copy, fill } from '../../content/copy';
+import { copy } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
 import { getOverview, getQueue } from './api';
 import { BulkBar } from './BulkBar';
+import { useListParams } from './listParams';
+import { Pager } from './Pager';
 import { PaymentCard } from './PaymentCard';
 import {
-  PAGE_SIZE,
   QUEUE_FILTERS,
-  pageCount,
-  pageRange,
   parseFilter,
-  parsePage,
   pruneSelection,
   selectAllPending,
   toggleSelection,
@@ -41,6 +38,7 @@ const GHOST_ROW: QueueRow = {
   reference_no: '123456789012',
   claim_created_at: '2026-11-21T10:10:00+00:00',
   claim_notes: null,
+  rejection_reason: null,
   verified_payment_id: null,
   utr_other_claims: 0,
 };
@@ -53,35 +51,13 @@ const NO_SELECTION: Selection = new Map();
 
 // /admin/payments: the verification queue for this month. Filters, search and page live in the URL.
 export function PaymentsPage() {
-  const [params, setParams] = useSearchParams();
-  const filter = parseFilter(params.get('status'));
-  const search = params.get('q') ?? '';
-  const page = parsePage(params.get('page'));
-  const includeInactive = params.get('inactive') === '1';
-
-  const [text, setText] = useState(search);
   const [selection, setSelection] = useState<Selection>(NO_SELECTION);
   const [flash, setFlash] = useState<string | null>(null);
-
-  const update = useCallback(
-    (patch: Record<string, string | null>) => {
-      const next = new URLSearchParams(params);
-      for (const [key, value] of Object.entries(patch)) {
-        if (value === null || value === '') next.delete(key);
-        else next.set(key, value);
-      }
-      setParams(next, { replace: true });
-      setSelection(NO_SELECTION);
-    },
-    [params, setParams],
-  );
-
-  // typing in the search box updates the URL after a short pause (and goes back to page 1)
-  useEffect(() => {
-    if (text === search) return undefined;
-    const timer = window.setTimeout(() => update({ q: text.trim() === '' ? null : text.trim(), page: null }), 300);
-    return () => window.clearTimeout(timer);
-  }, [text, search, update]);
+  // a changed filter, search or page clears the bulk selection
+  const clearSelection = useCallback(() => setSelection(NO_SELECTION), []);
+  const { params, search, page, text, setText, update } = useListParams(clearSelection);
+  const filter = parseFilter(params.get('status'));
+  const includeInactive = params.get('inactive') === '1';
 
   const loadQueue = useCallback(() => getQueue({ filter, search, includeInactive, page }), [filter, search, includeInactive, page]);
   const queue = useKeptRemote(loadQueue);
@@ -131,8 +107,6 @@ export function PaymentsPage() {
 
   const pending = rows.filter((row) => row.payment_status === 'PENDING');
   const allSelected = pending.length > 0 && pending.every((row) => row.claim_id !== null && live.has(row.claim_id));
-  const pages = pageCount(total);
-  const range = pageRange(page, rows.length);
   const busy = queue.loading && queue.data !== null;
 
   return (
@@ -245,33 +219,7 @@ export function PaymentsPage() {
             ))}
           </ul>
 
-          {total > PAGE_SIZE && (
-            <nav className="pager" aria-label={copy.admin.payments.pager.showing}>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                disabled={page <= 1}
-                onClick={() => update({ page: page - 1 === 1 ? null : String(page - 1) })}
-              >
-                {copy.admin.payments.pager.previous}
-              </button>
-              <p className="pager__text">
-                {fill(copy.admin.payments.pager.showing, {
-                  from: formatNumber(range.from),
-                  to: formatNumber(range.to),
-                  total: formatNumber(total),
-                })}
-              </p>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                disabled={page >= pages}
-                onClick={() => update({ page: String(page + 1) })}
-              >
-                {copy.admin.payments.pager.next}
-              </button>
-            </nav>
-          )}
+          <Pager page={page} total={total} rowsOnPage={rows.length} onPage={(value) => update({ page: value })} />
         </>
       )}
 

@@ -21,6 +21,8 @@ const payload = {
   payment_status: 'NOT_PAID',
   can_pay: true,
   payment_ref: 'K7M4XQ',
+  status_reason: null,
+  status_reason_kind: null,
 };
 
 function status(overrides: Partial<MyStatus> = {}): MyStatus {
@@ -44,6 +46,28 @@ describe('parseMyStatus', () => {
     const { payment_ref: _omitted, ...withoutKey } = payload;
     expect(parseMyStatus(withoutKey).payment_ref).toBeNull();
     expect(() => parseMyStatus({ ...payload, payment_ref: 123 })).toThrow();
+  });
+
+  it('reads the rejection or reversal reason, and tolerates payloads without the keys', () => {
+    const rejected = parseMyStatus({ ...payload, payment_status: 'REJECTED', status_reason: 'Amount does not match', status_reason_kind: 'REJECTED' });
+    expect(rejected.status_reason).toBe('Amount does not match');
+    expect(rejected.status_reason_kind).toBe('REJECTED');
+    const reversed = parseMyStatus({ ...payload, status_reason: 'Not found in the statement', status_reason_kind: 'REVERSED' });
+    expect(reversed.status_reason_kind).toBe('REVERSED');
+    const { status_reason: _a, status_reason_kind: _b, ...older } = payload;
+    expect(parseMyStatus(older).status_reason).toBeNull();
+    expect(parseMyStatus(older).status_reason_kind).toBeNull();
+  });
+
+  it('treats a reason without a kind, a kind without a reason, or a blank reason as no reason', () => {
+    expect(parseMyStatus({ ...payload, status_reason: 'x', status_reason_kind: null }).status_reason).toBeNull();
+    expect(parseMyStatus({ ...payload, status_reason: null, status_reason_kind: 'REJECTED' }).status_reason_kind).toBeNull();
+    expect(parseMyStatus({ ...payload, status_reason: '   ', status_reason_kind: 'REJECTED' }).status_reason).toBeNull();
+  });
+
+  it('rejects a wrong type or an unknown kind for the reason', () => {
+    expect(() => parseMyStatus({ ...payload, status_reason: 5 })).toThrow();
+    expect(() => parseMyStatus({ ...payload, status_reason: 'x', status_reason_kind: 'OTHER' })).toThrow();
   });
 
   it('accepts null shares and amount (no commitment found)', () => {

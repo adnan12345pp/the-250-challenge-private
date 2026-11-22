@@ -7,6 +7,8 @@ import './admin.css';
 const LINKS = [
   { to: '/admin', end: true, label: copy.admin.nav.dashboard },
   { to: '/admin/payments', end: false, label: copy.admin.nav.payments },
+  { to: '/admin/profiles', end: false, label: copy.admin.nav.profiles },
+  { to: '/admin/history', end: false, label: copy.admin.nav.history },
 ] as const;
 
 function Nav({ className }: { className: string }) {

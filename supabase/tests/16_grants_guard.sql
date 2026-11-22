@@ -110,7 +110,8 @@ DECLARE
   v_fn_internal text[] := ARRAY[
     '_admin_cycle_rows(text)', '_initialize_cycle_core(text,text)', 'allocated_shares()', 'campaign_remaining_shares(boolean)', 'claim_cycle_id()', 'claim_cycle_is_open(text)',
     'current_cycle_id()', 'cycle_effective_commitment(text,uuid)', 'ensure_current_cycle()',
-    'generate_payment_ref(uuid)', 'lock_campaign()', 'next_allocated_shares()', 'next_cycle_id()'];
+    'generate_payment_ref(uuid)', 'lock_campaign()', 'next_allocated_shares()', 'next_cycle_id()',
+    '_rejection_reason_from_notes(text)'];
   -- TRIGGER functions: no client privilege (a DML user never needs EXECUTE on a trigger function)
   v_fn_trigger text[] := ARRAY[
     'enforce_table_immutability()', 'trg_donor_profiles_assign_payment_ref()',

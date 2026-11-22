@@ -31,6 +31,8 @@ export interface QueueRow {
   reference_no: string | null;
   claim_created_at: string | null;
   claim_notes: string | null;
+  // the reason of a REJECTED claim (its own column since 22 Nov; older notes are read with rejectionReason)
+  rejection_reason: string | null;
   verified_payment_id: string | null;
   // other claims with the same UTR (in practice a rejected one; the database blocks live duplicates)
   utr_other_claims: number;
@@ -89,6 +91,7 @@ function parseRow(raw: unknown): QueueRow {
     reference_no: nullableString(raw.reference_no, 'reference_no'),
     claim_created_at: nullableString(raw.claim_created_at, 'claim_created_at'),
     claim_notes: nullableString(raw.claim_notes, 'claim_notes'),
+    rejection_reason: nullableString(raw.rejection_reason, 'rejection_reason'),
     verified_payment_id: nullableString(raw.verified_payment_id, 'verified_payment_id'),
     utr_other_claims: toNumber(raw.utr_other_claims) ?? 0,
   };
@@ -186,6 +189,12 @@ export function validateReason(text: string): ReasonCheck {
   if (value.length < REASON_MIN) return { ok: false, problem: 'short' };
   if (value.length > REASON_MAX) return { ok: false, problem: 'long' };
   return { ok: true, value };
+}
+
+// The reason to show for a REJECTED claim: its own column first, the notes parser as the fallback.
+export function shownRejectionReason(row: Pick<QueueRow, 'rejection_reason' | 'claim_notes'>): string | null {
+  const own = row.rejection_reason?.trim();
+  return own ? own : rejectionReason(row.claim_notes);
 }
 
 // For a REJECTED claim. reject_payment_claim stores the reason in the claim notes: as "<notes>\nRejection: <reason>"

@@ -16,7 +16,13 @@ export interface MyStatus {
   can_pay: boolean;
   // stable payment reference of this profile (hint for the admin, never proof); null if the database has none
   payment_ref: string | null;
+  // Why the Trust office rejected the last claim, or reversed the last verified payment. Only set while that is
+  // the latest record of the month; null in every other state.
+  status_reason: string | null;
+  status_reason_kind: StatusReasonKind | null;
 }
+
+export type StatusReasonKind = 'REJECTED' | 'REVERSED';
 
 export interface ProfileSummary {
   id: string;
@@ -53,10 +59,15 @@ export function parseMyStatus(data: unknown): MyStatus {
     typeof d.payment_status !== 'string' ||
     !STATUSES.includes(d.payment_status) ||
     typeof d.can_pay !== 'boolean' ||
-    !isNullableString(d.payment_ref ?? null)
+    !isNullableString(d.payment_ref ?? null) ||
+    !isNullableString(d.status_reason ?? null) ||
+    !(d.status_reason_kind === undefined || d.status_reason_kind === null || d.status_reason_kind === 'REJECTED' || d.status_reason_kind === 'REVERSED')
   ) {
     throw new Error('Unexpected response shape: status');
   }
+  // a kind without a reason (or the reverse) is treated as no reason at all
+  const reason = typeof d.status_reason === 'string' && d.status_reason.trim() !== '' ? d.status_reason : null;
+  const kind = reason !== null && (d.status_reason_kind === 'REJECTED' || d.status_reason_kind === 'REVERSED') ? d.status_reason_kind : null;
   return {
     profile_id: d.profile_id,
     full_name: d.full_name,
@@ -70,6 +81,8 @@ export function parseMyStatus(data: unknown): MyStatus {
     payment_status: d.payment_status as PaymentStatus,
     can_pay: d.can_pay,
     payment_ref: (d.payment_ref ?? null) as string | null,
+    status_reason: kind === null ? null : reason,
+    status_reason_kind: kind,
   };
 }
 

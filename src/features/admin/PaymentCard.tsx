@@ -3,7 +3,7 @@ import { copy, fill } from '../../content/copy';
 import { formatNumber, formatRupees } from '../../lib/format';
 import { rejectClaim, reverseVerifiedPayment, verifyClaim, type ActionOutcome } from './api';
 import { formatDateTimeIST, formatPhone, pluralText } from './format';
-import { claimAmount, isSelectable, rejectionReason, validateReason, type QueueRow } from './queue';
+import { claimAmount, isSelectable, shownRejectionReason, validateReason, type QueueRow } from './queue';
 import { ReasonField } from './ReasonField';
 import '../dashboard/dashboard.css';
 import './admin.css';
@@ -43,7 +43,7 @@ export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost 
   const hasClaim = row.claim_id !== null;
   const canVerify = row.payment_status === 'PENDING' && row.claim_id !== null;
   const canReverse = row.payment_status === 'VERIFIED' && row.verified_payment_id !== null;
-  const reasonShown = row.payment_status === 'REJECTED' ? rejectionReason(row.claim_notes) : null;
+  const reasonShown = row.payment_status === 'REJECTED' ? shownRejectionReason(row) : null;
 
   function close() {
     setMode('idle');

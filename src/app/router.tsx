@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router';
 import { AdminDashboard } from '../features/admin/AdminDashboard';
 import { AdminLayout } from '../features/admin/AdminLayout';
+import { HistoryPage } from '../features/admin/HistoryPage';
 import { PaymentsPage } from '../features/admin/PaymentsPage';
+import { ProfilesPage } from '../features/admin/ProfilesPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { RedirectIfSignedIn, RequireAdmin, RequireAuth } from '../features/auth/guards';
@@ -93,6 +95,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminDashboard /> },
       { path: 'payments', element: <PaymentsPage /> },
+      { path: 'profiles', element: <ProfilesPage /> },
+      { path: 'history', element: <HistoryPage /> },
     ],
   },
 ]);

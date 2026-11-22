@@ -13,6 +13,7 @@ import {
   rpcStatus,
   selectAllPending,
   selectionSummary,
+  shownRejectionReason,
   toggleSelection,
   validateReason,
   type QueueRow,
@@ -34,6 +35,7 @@ function raw(overrides: Record<string, unknown> = {}): Record<string, unknown> {
     reference_no: '111111111111',
     claim_created_at: '2026-11-21T10:10:00+00:00',
     claim_notes: null,
+    rejection_reason: null,
     verified_payment_id: null,
     utr_other_claims: 0,
     total_count: 1,
@@ -191,6 +193,21 @@ describe('rejectionReason', () => {
     expect(rejectionReason(null)).toBeNull();
     expect(rejectionReason('   ')).toBeNull();
     expect(rejectionReason('\nRejection:   ')).toBeNull();
+  });
+});
+
+describe('shownRejectionReason', () => {
+  it('reads the column first and the notes parser as the fallback', () => {
+    expect(shownRejectionReason({ rejection_reason: 'From the column', claim_notes: 'old\nRejection: From notes' })).toBe('From the column');
+    expect(shownRejectionReason({ rejection_reason: null, claim_notes: 'old\nRejection: From notes' })).toBe('From notes');
+    expect(shownRejectionReason({ rejection_reason: '   ', claim_notes: 'Reason alone' })).toBe('Reason alone');
+    expect(shownRejectionReason({ rejection_reason: null, claim_notes: null })).toBeNull();
+  });
+
+  it('parses the new column from the RPC row', () => {
+    expect(row({ rejection_reason: 'Amount does not match' }).rejection_reason).toBe('Amount does not match');
+    expect(row().rejection_reason).toBeNull();
+    expect(() => parseQueue([raw({ rejection_reason: 7 })])).toThrow();
   });
 });
 
