@@ -97,8 +97,10 @@ DECLARE
     'submit_payment_claim(uuid,text,text,text,text,text)', 'update_donor_profile_details(uuid,text,text)'];
   -- ADMIN: callable by authenticated, but the body must check is_admin() (or service_role)
   v_fn_admin text[] := ARRAY[
+    'admin_claim_history(uuid,text,text,text,integer,integer)', 'admin_cycle_overview(text)',
     'admin_dashboard_summary()', 'admin_list_payments(text,text,text,integer,integer)',
     'admin_list_profiles(text,text,integer,integer)', 'admin_payment_history(text,integer,integer)',
+    'admin_payment_queue(text,text,boolean,integer,integer)', 'admin_profile_directory(text,text,integer,integer)',
     'admin_send_notification(text,uuid[],text,text)', 'admin_send_reminders(text,uuid[])',
     'bulk_reject_claims(uuid[],text)', 'bulk_verify_claims(uuid[],text)',
     'initialize_cycle_commitments(text)', 'reject_payment_claim(uuid,text)',
@@ -106,7 +108,7 @@ DECLARE
     'verify_payment_claim(uuid,text)'];
   -- INTERNAL: no client privilege at all (called by other functions or by pg_cron / service_role)
   v_fn_internal text[] := ARRAY[
-    '_initialize_cycle_core(text,text)', 'allocated_shares()', 'campaign_remaining_shares(boolean)', 'claim_cycle_id()', 'claim_cycle_is_open(text)',
+    '_admin_cycle_rows(text)', '_initialize_cycle_core(text,text)', 'allocated_shares()', 'campaign_remaining_shares(boolean)', 'claim_cycle_id()', 'claim_cycle_is_open(text)',
     'current_cycle_id()', 'cycle_effective_commitment(text,uuid)', 'ensure_current_cycle()',
     'generate_payment_ref(uuid)', 'lock_campaign()', 'next_allocated_shares()', 'next_cycle_id()'];
   -- TRIGGER functions: no client privilege (a DML user never needs EXECUTE on a trigger function)

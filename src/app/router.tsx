@@ -1,10 +1,11 @@
 import { createBrowserRouter } from 'react-router';
-import { Placeholder } from '../components/ui/Placeholder';
+import { AdminDashboard } from '../features/admin/AdminDashboard';
+import { AdminLayout } from '../features/admin/AdminLayout';
+import { PaymentsPage } from '../features/admin/PaymentsPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { RedirectIfSignedIn, RequireAdmin, RequireAuth } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
-import { LogoutButton } from '../features/auth/LogoutButton';
 import { SignupPage } from '../features/auth/SignupPage';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GuestDashboard } from '../features/guest/GuestDashboard';
@@ -14,7 +15,7 @@ import { Settings } from '../features/settings/Settings';
 import { Splash } from '../features/splash/Splash';
 
 // "/" is the splash, which hands off to "/home" (guest dashboard).
-// /dashboard and /settings are the signed-in user screens; /admin is a guarded placeholder (later stage).
+// /dashboard and /settings are the signed-in user screens; /admin (dashboard, payments) is the admin area, guarded.
 export const router = createBrowserRouter([
   { path: '/', element: <Splash /> },
   { path: '/home', element: <GuestDashboard /> },
@@ -86,10 +87,12 @@ export const router = createBrowserRouter([
     path: '/admin',
     element: (
       <RequireAdmin>
-        <Placeholder name="Admin" path="/admin">
-          <LogoutButton />
-        </Placeholder>
+        <AdminLayout />
       </RequireAdmin>
     ),
+    children: [
+      { index: true, element: <AdminDashboard /> },
+      { path: 'payments', element: <PaymentsPage /> },
+    ],
   },
 ]);

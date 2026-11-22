@@ -10,7 +10,7 @@
   border: 0;
 }
 
-:where(a, button, input):focus-visible {
+:where(a, button, input, textarea, select):focus-visible {
   outline: var(--focus-ring-width) solid var(--color-primary);
   outline-offset: var(--focus-ring-offset);
 }
@@ -61,6 +61,38 @@
   color: var(--color-muted);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.btn--danger {
+  background: var(--color-surface);
+  border: 2px solid var(--color-error);
+  color: var(--color-error);
+}
+
+.btn--danger-solid {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.btn--danger:disabled {
+  border-color: var(--color-border);
+}
+
+/* The same screen or form is shown while loading, disabled and faded, so the page keeps its height. */
+.is-loading {
+  opacity: 0.5;
+  pointer-events: none;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.is-loading input {
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-loading {
+    animation: none;
+  }
 }
 
 .progress {

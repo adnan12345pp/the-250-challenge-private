@@ -190,20 +190,7 @@
   text-align: center;
 }
 
-.btn--danger {
-  background: var(--color-surface);
-  border: 2px solid var(--color-error);
-  color: var(--color-error);
-}
-
-.btn--danger-solid {
-  background: var(--color-error);
-  color: var(--color-surface);
-}
-
-.btn--danger:disabled {
-  border-color: var(--color-border);
-}
+/* .btn--danger, .btn--danger-solid and .is-loading are shared with the admin screens: see components/ui/ui.css */
 
 /* Edit profile and add family member forms */
 .edit-profile__fields {
@@ -228,19 +215,3 @@
   color: var(--color-muted);
 }
 
-/* The same form is shown while loading, disabled and faded, so the page keeps its height. */
-.is-loading {
-  opacity: 0.5;
-  pointer-events: none;
-  animation: skeleton-pulse 1.2s ease-in-out infinite;
-}
-
-.is-loading input {
-  color: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-loading {
-    animation: none;
-  }
-}
