@@ -11,8 +11,8 @@ interface PaymentPanelProps {
   upiId: string;
   // rupees; null = no valid amount yet (no QR is drawn)
   amount: number | null;
-  // Payment reference of a registered profile. Goes into the UPI note and the QR. Never set for guests.
-  // It is a hint for the Trust office, not proof of payment.
+  // Payment reference of a registered profile. It goes into the QR note (tn) and the saved file name only; the donor
+  // is not shown it. Never set for guests. It is a hint for the Trust office, not proof of payment.
   reference?: string | null;
 }
 
@@ -109,19 +109,6 @@ export function PaymentPanel({ upiId, amount, reference = null }: PaymentPanelPr
           {copy.payment.copy}
         </button>
       </div>
-
-      {reference && (
-        <>
-          <div className="payment-panel__id-row">
-            <span className="payment-panel__id-label">{copy.payment.referenceLabel}</span>
-            <code className="payment-panel__id">{reference}</code>
-            <button type="button" className="btn btn--secondary" onClick={() => void handleCopy(reference)}>
-              {copy.payment.copy}
-            </button>
-          </div>
-          <p className="payment-panel__hint">{copy.payment.referenceHint}</p>
-        </>
-      )}
 
       <p className="payment-panel__feedback" role="status">
         {feedback === 'copied' && copy.payment.copied}

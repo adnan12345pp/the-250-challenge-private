@@ -59,15 +59,13 @@ export const copy = {
     copyFailed: 'Could not copy. Select the UPI ID and copy it by hand.',
     saveQr: 'Save QR image',
     saveFailed: 'Could not save the image.',
-    referenceLabel: 'Payment reference',
-    referenceHint: 'Type this at the start of the UPI note (optional, helps us verify faster)',
   },
   claim: {
     didYouPay: 'Did you pay?',
     yesIPaid: 'Yes, I Paid',
     referenceLabel: 'UPI transaction ID (12 digits)',
     referenceHint:
-      "12 digits, from your UPI app's payment details. Also called UPI Reference ID. Optional, but it helps us verify faster.",
+      "From your UPI app's payment details, also called UPI Reference ID. Optional, but it helps us verify faster.",
     referenceInvalid: 'Enter exactly 12 digits, or leave this empty.',
     submit: 'Submit',
     submitting: 'Submitting…',
@@ -274,7 +272,7 @@ export const copy = {
     },
     privacy: {
       title: 'Privacy',
-      updated: 'Last updated: 23 November 2026',
+      updated: 'Last updated: 24 November 2026',
       sections: [
         {
           heading: 'Who looks after your details',
@@ -292,7 +290,7 @@ export const copy = {
         {
           heading: 'If you register as a monthly donor',
           paragraphs: [
-            'We keep: your mobile number (it is your login), your password (kept only in scrambled form, so nobody can read it), the name and optional “care of” name of each donor profile, the number of shares of each profile, and a short reference code for each profile.',
+            'We keep: your mobile number (it is your login), your password (kept only in scrambled form, so nobody can read it), the name and optional “care of” name of each donor profile, the number of shares of each profile, and a short reference code for each profile (it is put in the note of your payment QR and shown to the Trust office, only to help find your payment).',
             'We also keep each payment report you send: the amount, the time, the UPI transaction ID if you entered it, and what the Trust office decided (verified, not accepted, or reversed) with the reason it wrote. We keep the messages made for you, and a log of actions taken on your account by the Trust office, for example verifying a payment, resetting a password or correcting a name.',
             'We do not see your UPI PIN or your account details. The payment itself happens in your UPI app with your payment provider.',
           ],

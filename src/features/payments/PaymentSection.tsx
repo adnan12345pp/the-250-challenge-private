@@ -10,13 +10,13 @@ interface PaymentSectionProps {
   upi: RemoteState<GuestUpiInfo>;
   onRetry: () => void;
   amount: number | null;
-  // registered users only (see PaymentPanel)
+  // registered users only: goes into the QR note, not shown (see PaymentPanel)
   reference?: string | null;
 }
 
 // Loading placeholder with the same structure as PaymentPanel, so nothing moves when the UPI details
 // arrive. The hint texts are the real strings, hidden, so they wrap and take the same height.
-function PaymentSkeleton({ hasReference }: { hasReference: boolean }) {
+function PaymentSkeleton() {
   return (
     <div className="payment-panel" aria-busy="true">
       <span className="visually-hidden" role="status">
@@ -41,16 +41,6 @@ function PaymentSkeleton({ hasReference }: { hasReference: boolean }) {
       <div className="payment-panel__id-row">
         <Skeleton variant="control" />
       </div>
-      {hasReference && (
-        <>
-          <div className="payment-panel__id-row">
-            <Skeleton variant="control" />
-          </div>
-          <p className="payment-panel__hint payment-panel__ghost" aria-hidden="true">
-            {copy.payment.referenceHint}
-          </p>
-        </>
-      )}
       <p className="payment-panel__feedback" aria-hidden="true" />
       <p className="payment-panel__hint payment-panel__ghost" aria-hidden="true">
         {copy.payment.tryAnotherApp}
@@ -61,7 +51,7 @@ function PaymentSkeleton({ hasReference }: { hasReference: boolean }) {
 
 // Loading / error / ready wrapper for the UPI details used by the payment panel.
 export function PaymentSection({ upi, onRetry, amount, reference = null }: PaymentSectionProps) {
-  if (upi.status === 'loading') return <PaymentSkeleton hasReference={Boolean(reference)} />;
+  if (upi.status === 'loading') return <PaymentSkeleton />;
   if (upi.status === 'error') return <ErrorState message={copy.states.upiError} onRetry={onRetry} />;
   return <PaymentPanel upiId={upi.data.upi_id} amount={amount} reference={reference} />;
 }
