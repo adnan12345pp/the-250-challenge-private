@@ -18,25 +18,40 @@ Al Athariya Educational Trust. Keep this page where you work. Fill in the blanks
 
 Write the admin password nowhere on this page.
 
-## 2. First thing: the statement check (must be done before the site is announced)
+## 2. How to read the statement, and the check on the live account
 
-Verification works only by comparing a claim with the **account statement**. So before launch:
+Verification works only by comparing a claim with the **account statement**.
+
+**What a UPI line looks like (SIB statement, checked on 3 sample payments):**
+
+`UPI/<payer bank>/<12-digit UTR>/<payer name>/<note>/<code>/<payer UPI ID>`
+
+| Part | How to use it |
+|---|---|
+| **UTR** (12 digits) | The main thing to match. It must equal the UPI transaction ID in the donor's claim. |
+| **Payer name** | The name of the **UPI account holder**, not necessarily the donor (a son may pay from his father's account). A **hint only**: a different name is not a reason to reject if the UTR and amount match and the donor explains. |
+| **Note** | The statement **cuts the note at about 16 characters** (for example "The 250 Challeng"). The donor's 6-letter code is put at the **start** of the note ("K7M4XQ The 250 Challenge"), so it still shows. A guest payment shows only "The 250 Challenge". If the donor typed their own note, the code may be missing: then rely on UTR and amount. |
+| **Payer UPI ID** | The last part; useful to tell two payers with the same name apart. |
+
+The code in the note is a **hint to find the line, never proof**. Anyone can type any code.
+
+**Status of the check:** done on the SIB account (3 sample rows, format above). **Repeat it on the account that is live at go-live** (the HDFC statement may look different), before the site is announced:
 
 1. Pay Rs 1 (or the smallest amount allowed) by UPI to the Trust's UPI ID from a personal phone, with a short note in the payment.
 2. Look at that payment in the statement of the account that is live at launch: ____________________.
 3. Tick what the statement shows:
    - [ ] the **amount**
-   - [ ] the payer's **name**
    - [ ] the **UTR** (the 12-digit transaction number)
-   - [ ] the **note** that was typed with the payment
-4. If the name or the UTR is missing, tell the developer before launching. If only the note is missing, launch can go on: the 6-letter donor code is a hint for you, never proof.
+   - [ ] the payer's **name** (the account holder's name)
+   - [ ] the **note**, and where it is cut off (the 6-letter code must still show)
+4. If the **UTR** or the amount is missing, tell the developer before launching: verification needs them. If the name or the note is missing, launch can go on: both are hints for you, never proof.
 
 Date checked: ____________  By: ____________
 
 ## 3. Every day (about 10 minutes)
 
 1. Open the site, log in as admin, open **Payments**. The list shows this month's payments waiting for review ("Pending").
-2. For each pending payment, open the account statement and check, in this order: the **amount** is the full amount, the **UTR** is there, the **payer name** is sensible for that donor. The donor code (6 letters) in the note only helps you find the line; it never proves a payment.
+2. For each pending payment, open the account statement and check, in this order: the **amount** is the full amount, the **UTR** matches the claim. The **payer name** is the account holder, who may not be the donor, so it is a hint only. The donor code (6 letters) at the start of the note only helps you find the line; it never proves a payment.
 3. If it matches: **Verify**. If it does not: **Reject** and write a reason the donor can understand. The donor **reads this reason** on their own screen. Never write anything private in it.
 4. Use bulk verify only after you have checked every single line in the statement.
 5. If a payment was verified by mistake: **Reverse** it, with a reason. Reversing a payment of an earlier month shows an extra warning; read it.
@@ -85,7 +100,7 @@ Every week, on ____________ (day):
 
 ## 9. Go-live checklist (tick on the day)
 
-- [ ] Statement check of section 2 done on the live account, all four items ticked or accepted by the developer.
+- [ ] Statement check of section 2 repeated on the account that is live (SIB was done; HDFC may differ): amount and UTR shown, name and note format written down.
 - [ ] The Trust office number is filled in on the site (the developer changes it in one place).
 - [ ] The real UPI ID is set and a Rs 1 test payment arrived in the account.
 - [ ] Admin login works, the first-login password change worked, the old password is destroyed.

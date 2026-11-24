@@ -87,7 +87,7 @@ describe('the QR encodes exactly the payload string', () => {
     const decoded = decode(renderQrBitmap(makeQr(REGISTERED_LINK), 6));
     expect(decoded).toBe(REGISTERED_LINK);
     const params = new URL(decoded ?? '').searchParams;
-    expect(params.get('tn')).toBe('The 250 Challenge K7M4XQ');
+    expect(params.get('tn')).toBe('K7M4XQ The 250 Challenge');
     expect(params.get('am')).toBe('750.00');
     expect(params.get('pa')).toBe('trust@upi');
   });

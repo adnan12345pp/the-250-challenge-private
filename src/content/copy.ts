@@ -60,7 +60,7 @@ export const copy = {
     saveQr: 'Save QR image',
     saveFailed: 'Could not save the image.',
     referenceLabel: 'Payment reference',
-    referenceHint: 'Add this in the UPI note (optional, helps us verify faster)',
+    referenceHint: 'Type this at the start of the UPI note (optional, helps us verify faster)',
   },
   claim: {
     didYouPay: 'Did you pay?',

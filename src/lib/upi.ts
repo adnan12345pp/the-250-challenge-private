@@ -7,11 +7,12 @@ export interface UpiLinkInput {
   note?: string;
 }
 
-// UPI note (tn). Registered users get their payment reference appended; guests get the generic note.
-// The reference is a hint for the Trust office, never proof of payment.
+// UPI note (tn). Registered users get their payment reference FIRST ("K7M4XQ The 250 Challenge"); guests get the
+// generic note. The account statement cuts the note at about 16 characters ("The 250 Challeng"), so a reference at
+// the end would be lost. The reference is a hint for the Trust office, never proof of payment.
 export function composeUpiNote(baseNote: string, reference?: string | null): string {
   const ref = reference?.trim();
-  return ref ? `${baseNote} ${ref}` : baseNote;
+  return ref ? `${ref} ${baseNote}` : baseNote;
 }
 
 // Used only as the QR payload. A tapped upi:// link is rejected by GPay, Supermoney and BHIM

@@ -65,8 +65,18 @@ describe('composeUpiNote', () => {
     expect(composeUpiNote('The 250 Challenge', '   ')).toBe('The 250 Challenge');
   });
 
-  it('appends the payment reference for registered users', () => {
-    expect(composeUpiNote('The 250 Challenge', 'K7M4XQ')).toBe('The 250 Challenge K7M4XQ');
+  it('puts the payment reference first for registered users', () => {
+    expect(composeUpiNote('The 250 Challenge', 'K7M4XQ')).toBe('K7M4XQ The 250 Challenge');
+  });
+
+  it('keeps the reference inside the first 16 characters the statement shows', () => {
+    const note = composeUpiNote('The 250 Challenge', 'K7M4XQ');
+    expect(note.slice(0, 16)).toContain('K7M4XQ');
+    expect(note.startsWith('K7M4XQ ')).toBe(true);
+  });
+
+  it('trims the reference before using it', () => {
+    expect(composeUpiNote('The 250 Challenge', '  K7M4XQ ')).toBe('K7M4XQ The 250 Challenge');
   });
 
   it('ends up in tn without a plus sign', () => {
@@ -76,7 +86,7 @@ describe('composeUpiNote', () => {
       amount: 500,
       note: composeUpiNote('The 250 Challenge', 'K7M4XQ'),
     });
-    expect(link).toContain('tn=The%20250%20Challenge%20K7M4XQ');
+    expect(link).toContain('tn=K7M4XQ%20The%20250%20Challenge');
     expect(link).not.toContain('+');
   });
 });
