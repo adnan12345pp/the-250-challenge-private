@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AdminDashboard } from '../features/admin/AdminDashboard';
 import { AdminLayout } from '../features/admin/AdminLayout';
 import { HistoryPage } from '../features/admin/HistoryPage';
@@ -14,13 +14,20 @@ import { GuestDashboard } from '../features/guest/GuestDashboard';
 import { AddMember } from '../features/settings/AddMember';
 import { EditProfile } from '../features/settings/EditProfile';
 import { Settings } from '../features/settings/Settings';
+import { AboutPage } from '../features/info/AboutPage';
+import { CrashScreen } from '../features/info/CrashScreen';
+import { NotFoundPage } from '../features/info/NotFoundPage';
+import { PrivacyPage } from '../features/info/PrivacyPage';
 import { Splash } from '../features/splash/Splash';
 
 // "/" is the splash, which hands off to "/home" (guest dashboard).
 // /dashboard and /settings are the signed-in user screens; /admin (dashboard, payments) is the admin area, guarded.
-export const router = createBrowserRouter([
+// /about and /privacy are public reading pages; any unknown URL shows the not-found page.
+const routes: RouteObject[] = [
   { path: '/', element: <Splash /> },
   { path: '/home', element: <GuestDashboard /> },
+  { path: '/about', element: <AboutPage /> },
+  { path: '/privacy', element: <PrivacyPage /> },
   {
     path: '/login',
     element: (
@@ -99,4 +106,9 @@ export const router = createBrowserRouter([
       { path: 'history', element: <HistoryPage /> },
     ],
   },
-]);
+  { path: '*', element: <NotFoundPage /> },
+];
+
+// One pathless parent carries the error screen, so a crash in ANY page shows a friendly screen (no error details)
+// instead of the router's default one.
+export const router = createBrowserRouter([{ errorElement: <CrashScreen />, children: routes }]);

@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
-import { getOverview, getQueue } from './api';
+import { getEarlierPending, getOverview, getQueue } from './api';
 import { BulkBar } from './BulkBar';
+import { EARLIER_PENDING_LINK, earlierPendingMessage } from './earlierPending';
+import { currentCycleIST } from './history';
 import { useListParams } from './listParams';
 import { Pager } from './Pager';
 import { PaymentCard } from './PaymentCard';
@@ -62,6 +65,11 @@ export function PaymentsPage() {
   const loadQueue = useCallback(() => getQueue({ filter, search, includeInactive, page }), [filter, search, includeInactive, page]);
   const queue = useKeptRemote(loadQueue);
   const overview = useKeptRemote(getOverview);
+  // Earlier months' pending claims are not in this queue; say so. The month comes from the database's cycle when known.
+  const currentCycle = overview.data?.cycle.id ?? currentCycleIST();
+  const loadEarlier = useCallback(() => getEarlierPending(currentCycle), [currentCycle]);
+  const earlier = useKeptRemote(loadEarlier);
+  const earlierText = earlier.data ? earlierPendingMessage(earlier.data) : null;
 
   const rows = queue.data?.rows ?? [];
   const total = queue.data?.total ?? 0;
@@ -75,6 +83,7 @@ export function PaymentsPage() {
   function refresh() {
     queue.reload();
     overview.reload();
+    earlier.reload();
   }
 
   function handleDone(notice: string | null) {
@@ -113,6 +122,15 @@ export function PaymentsPage() {
     <>
       <h1 className="admin-title">{copy.admin.payments.title}</h1>
       <p className="admin-intro">{copy.admin.payments.intro}</p>
+
+      {earlierText && (
+        <Notice tone="error" title={copy.admin.payments.earlierPending.title}>
+          <p>{earlierText}</p>
+          <p className="earlier-pending__link">
+            <Link to={EARLIER_PENDING_LINK}>{copy.admin.payments.earlierPending.open}</Link>
+          </p>
+        </Notice>
+      )}
 
       <div className="admin-filters" role="group" aria-label={copy.admin.payments.filters.label}>
         {QUEUE_FILTERS.map((value) => {

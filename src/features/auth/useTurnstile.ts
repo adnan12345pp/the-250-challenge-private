@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CAPTCHA_SLOW_MS } from './captchaStatus';
 
 // Cloudflare Turnstile, loaded only on the pages that use it (/login, /signup) and only when a
 // site key is configured. No dependency: the script is added on demand.
@@ -36,6 +37,7 @@ function loadTurnstileScript(): Promise<void> {
       script.onload = () => resolve();
       script.onerror = () => {
         scriptPromise = null;
+        script.remove(); // so a retry adds a fresh tag
         reject(new Error('Turnstile script failed to load'));
       };
       document.head.appendChild(script);
@@ -48,6 +50,10 @@ export interface TurnstileState {
   enabled: boolean;
   token: string | null;
   failed: boolean;
+  // no token and no error after CAPTCHA_SLOW_MS: most likely blocked
+  slow: boolean;
+  // load the script and draw the widget again (after a failure or a block)
+  retry: () => void;
   reset: () => void;
   containerRef: React.RefObject<HTMLDivElement | null>;
 }
@@ -57,6 +63,19 @@ export function useTurnstile(siteKey: string | null): TurnstileState {
   const widgetId = useRef<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  // A widget that neither answers nor fails is treated as blocked after a while.
+  useEffect(() => {
+    if (!siteKey || token || failed) return undefined;
+    // A widget that is drawn is working, even if the visitor still has to tick it. Turnstile puts its frame in a
+    // closed shadow root, so look for any child element of the slot instead of an iframe.
+    const timer = window.setTimeout(() => {
+      if ((containerRef.current?.childElementCount ?? 0) === 0) setSlow(true);
+    }, CAPTCHA_SLOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [siteKey, token, failed, attempt]);
 
   useEffect(() => {
     if (!siteKey) return;
@@ -69,6 +88,7 @@ export function useTurnstile(siteKey: string | null): TurnstileState {
           sitekey: siteKey,
           callback: (value) => {
             setFailed(false);
+            setSlow(false);
             setToken(value);
           },
           'expired-callback': () => setToken(null),
@@ -87,7 +107,7 @@ export function useTurnstile(siteKey: string | null): TurnstileState {
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
     };
-  }, [siteKey]);
+  }, [siteKey, attempt]);
 
   // Tokens are single use: call after every attempt.
   const reset = useCallback(() => {
@@ -95,5 +115,12 @@ export function useTurnstile(siteKey: string | null): TurnstileState {
     if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
   }, []);
 
-  return { enabled: siteKey !== null, token, failed, reset, containerRef };
+  const retry = useCallback(() => {
+    setToken(null);
+    setFailed(false);
+    setSlow(false);
+    setAttempt((n) => n + 1);
+  }, []);
+
+  return { enabled: siteKey !== null, token, failed, slow, retry, reset, containerRef };
 }

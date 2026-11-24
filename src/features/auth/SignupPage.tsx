@@ -347,6 +347,9 @@ export function SignupPage() {
         <p className="auth-links">
           <Link to="/login">{copy.auth.signup.toLogin}</Link>
         </p>
+        <p className="auth-links auth-links--privacy">
+          <Link to="/privacy">{copy.pages.privacyLink}</Link>
+        </p>
       </Card>
     </main>
   );

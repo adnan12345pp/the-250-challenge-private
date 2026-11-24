@@ -1,6 +1,7 @@
 import { getSupabase } from '../../lib/supabase';
 import { isNetworkError } from '../auth/errors';
 import { mapAdminError, parseBulkResult, type AdminErrorKey, type BulkResult } from './errors';
+import { EARLIER_PENDING_LIMIT, readEarlierPending, type EarlierPending } from './earlierPending';
 import { historyRpcStatus, parseHistory, type HistoryFilter, type HistoryPage } from './history';
 import { parseImpact, type LoginImpact } from './impact';
 import { mapReleaseFailure, parseReleaseResult, type ReleaseErrorKey, type ReleaseResult } from './releaseAnswers';
@@ -89,6 +90,20 @@ export async function getDirectory(params: DirectoryParams): Promise<DirectoryPa
   });
   if (error) throw new Error(error.message);
   return parseDirectory(data);
+}
+
+// PENDING claims of earlier months (they are not in the current-month queue). Read only; a failure just hides the banner.
+export async function getEarlierPending(current: string): Promise<EarlierPending> {
+  const { data, error } = await getSupabase().rpc('admin_claim_history', {
+    p_profile_id: null,
+    p_cycle_id: null,
+    p_status: 'PENDING',
+    p_search: null,
+    p_limit: EARLIER_PENDING_LIMIT,
+    p_offset: 0,
+  });
+  if (error) throw new Error(error.message);
+  return readEarlierPending(data, current);
 }
 
 export interface HistoryParams {

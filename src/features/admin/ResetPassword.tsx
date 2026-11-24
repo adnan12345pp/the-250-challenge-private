@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { copy, fill } from '../../content/copy';
+import { copyText } from '../../lib/clipboard';
 import { resetPassword } from './api';
 import { formatPhone } from './format';
 import type { DirectoryRow } from './profiles';
@@ -58,12 +59,8 @@ export function ResetPassword({ profile, onClose }: ResetPasswordProps) {
 
   async function copyIt() {
     if (password === null) return;
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopyState('copied');
-    } catch {
-      setCopyState('failed');
-    }
+    // copyText tries the clipboard API, then the older execCommand route, and never throws.
+    setCopyState((await copyText(password)) ? 'copied' : 'failed');
   }
 
   function close() {

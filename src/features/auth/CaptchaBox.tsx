@@ -1,14 +1,35 @@
-import { copy } from '../../content/copy';
+import { copy, fill } from '../../content/copy';
+import { captchaView, needsHelp } from './captchaStatus';
 import type { TurnstileState } from './useTurnstile';
 
-// Renders the Turnstile widget slot. Nothing is shown when no site key is configured.
+// Renders the Turnstile widget slot. Nothing is shown when no site key is configured. When the check cannot load
+// (blocked script, content blocker, network) or never appears, it says so, tells the visitor what to try and
+// offers a retry; the form stays disabled until a token exists.
 export function CaptchaBox({ captcha }: { captcha: TurnstileState }) {
-  if (!captcha.enabled) return null;
+  const view = captchaView(captcha);
+  if (view === 'hidden') return null;
   return (
     <div className="auth-captcha">
       <div ref={captcha.containerRef} />
-      {captcha.failed && <p className="auth-field__error">{copy.auth.common.captchaUnavailable}</p>}
-      {!captcha.failed && !captcha.token && <p className="auth-field__hint">{copy.auth.common.captchaHint}</p>}
+      {view === 'failed' && (
+        <p className="auth-field__error" role="alert">
+          {copy.auth.common.captchaUnavailable}
+        </p>
+      )}
+      {view === 'slow' && (
+        <p className="auth-field__error" role="alert">
+          {copy.auth.common.captchaSlow}
+        </p>
+      )}
+      {view === 'waiting' && <p className="auth-field__hint">{copy.auth.common.captchaHint}</p>}
+      {needsHelp(view) && (
+        <>
+          <p className="auth-field__hint">{fill(copy.auth.common.captchaHelp, { phone: copy.auth.contact.officePhone })}</p>
+          <button type="button" className="btn btn--secondary btn--block" onClick={captcha.retry}>
+            {copy.auth.common.captchaRetry}
+          </button>
+        </>
+      )}
     </div>
   );
 }

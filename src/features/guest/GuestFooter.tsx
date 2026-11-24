@@ -1,11 +1,15 @@
+import { Link } from 'react-router';
 import { copy } from '../../content/copy';
 
-// "About" is plain text on purpose: the /about route does not exist yet.
+// The footer links to the two reading pages: About and Privacy.
 export function GuestFooter() {
   return (
     <footer className="guest-footer">
       <p className="guest-footer__name">{copy.footer.name}</p>
-      <p className="guest-footer__about">{copy.footer.about}</p>
+      <nav className="guest-footer__links" aria-label={copy.footer.navLabel}>
+        <Link to="/about">{copy.footer.about}</Link>
+        <Link to="/privacy">{copy.footer.privacy}</Link>
+      </nav>
     </footer>
   );
 }

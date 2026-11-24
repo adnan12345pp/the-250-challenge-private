@@ -9,6 +9,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import { AppProviders } from './app/providers';
 import { router } from './app/router';
+import { RootErrorBoundary } from './features/info/RootErrorBoundary';
 import { getEnv } from './lib/env';
 
 function ConfigError({ message }: { message: string }) {
@@ -36,9 +37,11 @@ createRoot(rootElement).render(
     {configError ? (
       <ConfigError message={configError} />
     ) : (
-      <AppProviders>
-        <RouterProvider router={router} />
-      </AppProviders>
+      <RootErrorBoundary>
+        <AppProviders>
+          <RouterProvider router={router} />
+        </AppProviders>
+      </RootErrorBoundary>
     )}
   </StrictMode>,
 );

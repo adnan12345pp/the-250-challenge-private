@@ -227,6 +227,114 @@ export const copy = {
   footer: {
     name: 'Al Athariya Educational Trust',
     about: 'About',
+    privacy: 'Privacy',
+    navLabel: 'About and privacy',
+  },
+  // Static pages. The text of /about and /privacy is meant to be read and approved by the Trust before launch.
+  // {phone} is the Trust office number (copy.auth.contact.officePhone).
+  pages: {
+    backHome: 'Back to home',
+    privacyLink: 'How we use your details',
+    notFound: {
+      title: 'Page not found',
+      body: 'This page does not exist or has moved.',
+      home: 'Go to the home page',
+    },
+    crash: {
+      title: 'Something went wrong',
+      body: 'The page could not be shown. Please reload it. If it keeps happening, contact the Trust office on {phone}.',
+      reload: 'Reload the page',
+      home: 'Go to the home page',
+    },
+    about: {
+      title: 'About The 250 Challenge',
+      sections: [
+        {
+          heading: 'What it is',
+          paragraphs: [
+            'The 250 Challenge is a community programme of Al Athariya Educational Trust to support education through monthly shares.',
+            'One share is ₹250 a month. There are 4,000 shares in all, so the monthly target is ₹10,00,000. You choose how many shares to take, and you can change them later.',
+          ],
+        },
+        {
+          heading: 'How it works',
+          paragraphs: [
+            'You can pay in two ways. As a guest you can donate any amount by UPI without an account: nothing is recorded about you. As a monthly donor you register with your mobile number, choose your shares and pay the full amount for your shares each month.',
+            'Payments are made in your own UPI app, outside this app. After you pay, you tell us by pressing "Yes, I Paid" and, if you can, entering the UPI transaction ID. The Trust office then checks your payment against the Trust’s account statement and marks it as verified. A payment is counted only after the Trust office has checked it.',
+            'A family can use one mobile number for several donor profiles, each with its own shares and its own monthly payment.',
+          ],
+        },
+        {
+          heading: 'Questions or help',
+          paragraphs: [
+            'If you forgot your password, or something looks wrong, call the Trust office on {phone}. We will check who you are before we reset a password.',
+          ],
+        },
+      ],
+    },
+    privacy: {
+      title: 'Privacy',
+      updated: 'Last updated: 23 November 2026',
+      sections: [
+        {
+          heading: 'Who looks after your details',
+          paragraphs: [
+            'Al Athariya Educational Trust (“the Trust”) runs The 250 Challenge. This page explains in plain words what this app keeps about you, why, who can see it and how long it is kept.',
+            'Questions about your details: call the Trust office on {phone}.',
+          ],
+        },
+        {
+          heading: 'If you only visit or donate as a guest',
+          paragraphs: [
+            'Nothing is recorded about you. We do not ask your name or number, we do not use cookies or tracking on the home page, and opening a UPI app from here is not saved.',
+          ],
+        },
+        {
+          heading: 'If you register as a monthly donor',
+          paragraphs: [
+            'We keep: your mobile number (it is your login), your password (kept only in scrambled form, so nobody can read it), the name and optional “care of” name of each donor profile, the number of shares of each profile, and a short reference code for each profile.',
+            'We also keep each payment report you send: the amount, the time, the UPI transaction ID if you entered it, and what the Trust office decided (verified, not accepted, or reversed) with the reason it wrote. We keep the messages made for you, and a log of actions taken on your account by the Trust office, for example verifying a payment, resetting a password or correcting a name.',
+            'We do not see your UPI PIN or your account details. The payment itself happens in your UPI app with your payment provider.',
+          ],
+        },
+        {
+          heading: 'Why we keep it',
+          paragraphs: [
+            'To run the monthly programme: to show you your status, to let the Trust office check your payment against its account statement, to contact you about a payment, to keep accounts correct and to stop misuse. We do not sell your details and we do not use them for advertising.',
+          ],
+        },
+        {
+          heading: 'Who can see it',
+          paragraphs: [
+            'You can see your own profiles and this month’s status. The Trust office can see all donor details and payment records, because it must check and record payments.',
+            'The app is shown to you through Cloudflare. Your details are stored with Supabase, in a database in India (Mumbai). The login and sign-up pages also load a security check from Cloudflare (Turnstile) to keep bots out of the sign-up form. These providers handle the details for us and may not use them for their own purposes.',
+          ],
+        },
+        {
+          heading: 'How long we keep it',
+          paragraphs: [
+            'Payment records and the log of actions taken by the Trust office are kept and cannot be edited or deleted from the app, because they are the Trust’s accounting record. Your profile and login details are kept while you take part.',
+            'If a login is closed, for example because someone registered a number that is not theirs, the profile records stay without a login so the payment history is not lost.',
+          ],
+        },
+        {
+          heading: 'Correcting or asking about your details',
+          paragraphs: [
+            'You can change the name and “care of” name of your profiles yourself in Settings. For anything else, such as your mobile number, a forgotten password or closing your login, call the Trust office on {phone}. There is no button to delete your account, because payment records must be kept; ask the Trust office what can be done.',
+          ],
+        },
+        {
+          heading: 'Keeping it safe',
+          paragraphs: [
+            'The app is only used over a secure (HTTPS) connection, passwords are kept in scrambled form and every action of the Trust office on an account is logged. No system is perfectly safe. Anyone can register a mobile number, so the Trust office may close a login that was registered by someone who does not own the number.',
+          ],
+        },
+        {
+          heading: 'Changes',
+          paragraphs: ['If this page changes, the date at the top changes. Please read it again from time to time.'],
+        },
+      ],
+    },
   },
   auth: {
     common: {
@@ -244,7 +352,11 @@ export const copy = {
       resendIn: 'Resend code in {seconds} s',
       logout: 'Log out',
       captchaHint: 'Complete the security check to continue.',
-      captchaUnavailable: 'The security check could not load. Check your connection and reload the page.',
+      captchaUnavailable: 'The security check could not load. Check your connection and try again.',
+      captchaSlow: 'The security check is taking long to appear.',
+      captchaHelp:
+        'If it keeps failing, turn off any ad or content blocker for this site, try another browser, or call the Trust office on {phone}.',
+      captchaRetry: 'Try the security check again',
     },
     contact: {
       // Placeholder number: replace with the Trust office number.
@@ -603,6 +715,14 @@ export const copy = {
         next: 'Next',
       },
       refreshed: 'The list was refreshed.',
+      earlierPending: {
+        title: 'Payments from earlier months are still waiting',
+        // {count} claims, the oldest from {month}
+        one: '1 payment from {month} is still waiting for review. It is not in this list because this list shows the current month only.',
+        many: '{count} payments are still waiting for review, the oldest from {month}. They are not in this list because this list shows the current month only.',
+        atLeast: 'At least {count} payments are still waiting for review, the oldest from {month}. They are not in this list because this list shows the current month only.',
+        open: 'Open them in History',
+      },
     },
     errors: {
       alreadyHandled: 'This payment was already handled. The list has been refreshed.',

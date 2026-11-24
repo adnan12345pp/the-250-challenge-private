@@ -874,3 +874,17 @@
     flex: none;
   }
 }
+
+/* "Open them in History" under the earlier-month banner: readable on the red notice, full-size tap target */
+.earlier-pending__link {
+  margin: var(--space-8) 0 0;
+}
+
+.earlier-pending__link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
