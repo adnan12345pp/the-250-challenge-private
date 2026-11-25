@@ -117,6 +117,11 @@ DECLARE
   v_fn_trigger text[] := ARRAY[
     'enforce_table_immutability()', 'trg_donor_profiles_assign_payment_ref()',
     'trg_donor_profiles_payment_ref_immutable()'];
+  -- PLATFORM-OWNED functions: created by the hosting platform, not by our migrations (hosted Postgres 17 has
+  -- rls_auto_enable(), an event-trigger helper; local Postgres 15 does not). Exact signature only, no pattern.
+  -- Allowlisted does NOT mean unchecked: it must not be executable by anon, authenticated or PUBLIC. It does not
+  -- have to exist (a server without it passes silently).
+  v_fn_platform text[] := ARRAY['rls_auto_enable()'];
   -- helpers created by this test file itself
   v_test_helpers text[] := ARRAY[
     '_t_as(uuid,text)', '_t_expect_error(text,text)', '_t_expect_denied(text)', '_t_expect_eq(text,text)',
@@ -186,6 +191,20 @@ BEGIN
   LOOP
     IF r.sig = ANY (v_test_helpers) THEN CONTINUE; END IF;
     v_seen := v_seen || r.sig;
+
+    -- platform-owned: no decision of ours, but it must never be callable by the API roles or by PUBLIC
+    IF r.sig = ANY (v_fn_platform) THEN
+      IF EXISTS (SELECT 1 FROM aclexplode(r.acl) a WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE') THEN
+        v := v || format('PUBLIC can execute platform function %s', r.sig);
+      END IF;
+      IF has_function_privilege('anon', r.oid, 'EXECUTE') THEN
+        v := v || format('anon can execute platform function %s', r.sig);
+      END IF;
+      IF has_function_privilege('authenticated', r.oid, 'EXECUTE') THEN
+        v := v || format('authenticated can execute platform function %s', r.sig);
+      END IF;
+      CONTINUE;
+    END IF;
 
     v_class := CASE
       WHEN r.sig = ANY (v_fn_anon) THEN 'ANON'
@@ -277,6 +296,7 @@ DECLARE
   v_col text;
   v_msg text;
   v_select_ok text[] := ARRAY['donor_profiles', 'notifications'];
+  v_existed boolean;
 BEGIN
   INSERT INTO auth.users (id, email, role, aud) VALUES
     (v_admin, 'admin16@alathariya.org', 'authenticated', 'authenticated'),
@@ -405,6 +425,56 @@ BEGIN
     RAISE EXCEPTION 'Meta-test failed: a PUBLIC EXECUTE grant was not reported: %', v_viol;
   END IF;
   EXECUTE 'REVOKE EXECUTE ON FUNCTION public.lock_campaign() FROM PUBLIC';
+
+  -- ----- platform-owned function rls_auto_enable(): allowlisted, but with an ACL check -----
+  -- Local Postgres 15 does not have it, hosted Postgres 17 does. When it is missing it is created here and dropped
+  -- again below; when it exists (hosted) the real one is used and only its grants are toggled, inside this
+  -- rolled-back transaction, and ended with the same ACL it had (nothing for PUBLIC, anon, authenticated).
+  v_existed := to_regprocedure('public.rls_auto_enable()') IS NOT NULL;
+  IF NOT v_existed THEN
+    EXECUTE 'CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger LANGUAGE plpgsql AS ''BEGIN NULL; END;''';
+  END IF;
+
+  -- (a) PUBLIC execute, which is the Postgres default for a new function, must FAIL the guard
+  EXECUTE 'GRANT EXECUTE ON FUNCTION public.rls_auto_enable() TO PUBLIC';
+  v_viol := public._t_grants_audit();
+  IF array_to_string(v_viol, '|') NOT LIKE '%PUBLIC can execute platform function rls_auto_enable()%' THEN
+    RAISE EXCEPTION 'Meta-test failed: PUBLIC EXECUTE on the platform function was not reported: %', v_viol;
+  END IF;
+  IF array_to_string(v_viol, '|') LIKE '%function without a decision: rls_auto_enable()%' THEN
+    RAISE EXCEPTION 'Meta-test failed: rls_auto_enable() is on the allowlist but was reported as undecided: %', v_viol;
+  END IF;
+
+  -- (a2) anon and authenticated EXECUTE must fail it too
+  EXECUTE 'GRANT EXECUTE ON FUNCTION public.rls_auto_enable() TO anon, authenticated';
+  v_viol := public._t_grants_audit();
+  IF array_to_string(v_viol, '|') NOT LIKE '%anon can execute platform function rls_auto_enable()%'
+     OR array_to_string(v_viol, '|') NOT LIKE '%authenticated can execute platform function rls_auto_enable()%' THEN
+    RAISE EXCEPTION 'Meta-test failed: anon / authenticated EXECUTE on the platform function was not reported: %', v_viol;
+  END IF;
+
+  -- (b) revoked from PUBLIC, anon and authenticated: the guard has nothing to say about it
+  EXECUTE 'REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated';
+  v_viol := public._t_grants_audit();
+  IF array_to_string(v_viol, '|') LIKE '%rls_auto_enable%' THEN
+    RAISE EXCEPTION 'Meta-test failed: a locked-down platform function was still reported: %', v_viol;
+  END IF;
+
+  -- (d) the allowlist is an exact signature: another argument list or a similar name is still undecided
+  EXECUTE 'CREATE FUNCTION public.rls_auto_enable(int) RETURNS int LANGUAGE sql AS ''SELECT 1''';
+  EXECUTE 'CREATE FUNCTION public.rls_auto_enable_x() RETURNS int LANGUAGE sql AS ''SELECT 1''';
+  v_viol := public._t_grants_audit();
+  IF array_to_string(v_viol, '|') NOT LIKE '%function without a decision: rls_auto_enable(integer)%'
+     OR array_to_string(v_viol, '|') NOT LIKE '%function without a decision: rls_auto_enable_x()%' THEN
+    RAISE EXCEPTION 'Meta-test failed: the platform allowlist matched more than the exact signature: %', v_viol;
+  END IF;
+  EXECUTE 'DROP FUNCTION public.rls_auto_enable(int)';
+  EXECUTE 'DROP FUNCTION public.rls_auto_enable_x()';
+
+  -- (c) clean up what this test created
+  IF NOT v_existed THEN
+    EXECUTE 'DROP FUNCTION public.rls_auto_enable()';
+  END IF;
 
   EXECUTE 'DROP TABLE public._t_new_table';
   EXECUTE 'DROP FUNCTION public._t_new_fn()';

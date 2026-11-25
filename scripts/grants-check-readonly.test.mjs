@@ -17,6 +17,7 @@ const NAMES = [
   'v_fn_admin',
   'v_fn_internal',
   'v_fn_trigger',
+  'v_fn_platform',
 ];
 
 // the SQL without comments and string literals, so words in a message do not count
@@ -34,6 +35,27 @@ describe('grants-check-readonly.sql', () => {
       expect(a.length, name).toBeGreaterThan(0);
       expect(list(readonly, name), name).toEqual(a);
     }
+  });
+
+  it('allowlists exactly one platform function, by exact signature, and still checks its grants', () => {
+    for (const sql of [full, readonly]) {
+      expect(list(sql, 'v_fn_platform')).toEqual(['rls_auto_enable()']);
+      expect(sql).toContain('IF r.sig = ANY (v_fn_platform) THEN');
+      for (const who of ['PUBLIC', 'anon', 'authenticated']) {
+        expect(sql).toContain(`${who} can execute platform function %s`);
+      }
+      // the platform list is never required to exist (a server without the function passes)
+      expect(sql).not.toMatch(/v_fn_anon \|\| v_fn_auth \|\| v_fn_admin \|\| v_fn_internal \|\| v_fn_trigger \|\| v_fn_platform/);
+      // no pattern or wildcard matching on function names
+      expect(sql).not.toMatch(/r\.sig\s+(LIKE|ILIKE|~)/i);
+    }
+  });
+
+  it('test 16 proves the platform rule: PUBLIC fails, locked down passes, similar names stay undecided', () => {
+    expect(full).toContain('PUBLIC can execute platform function rls_auto_enable()');
+    expect(full).toContain('function without a decision: rls_auto_enable(integer)');
+    expect(full).toContain('function without a decision: rls_auto_enable_x()');
+    expect(full).toContain('to_regprocedure(\'public.rls_auto_enable()\')');
   });
 
   it('writes nothing: no INSERT, UPDATE, DELETE, TRUNCATE, CREATE, ALTER, DROP, GRANT or REVOKE statements', () => {

@@ -63,6 +63,11 @@ DECLARE
   v_fn_trigger text[] := ARRAY[
     'enforce_table_immutability()', 'trg_donor_profiles_assign_payment_ref()',
     'trg_donor_profiles_payment_ref_immutable()'];
+  -- PLATFORM-OWNED functions: created by the hosting platform, not by our migrations (hosted Postgres 17 has
+  -- rls_auto_enable(), an event-trigger helper; local Postgres 15 does not). Exact signature only, no pattern.
+  -- Allowlisted does NOT mean unchecked: it must not be executable by anon, authenticated or PUBLIC. It does not
+  -- have to exist (a server without it passes silently).
+  v_fn_platform text[] := ARRAY['rls_auto_enable()'];
 BEGIN
   -- Any write below would now fail. (set_config, not a write to data; it lasts for this transaction only.)
   PERFORM set_config('transaction_read_only', 'on', true);
@@ -130,6 +135,20 @@ BEGIN
       AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
   LOOP
     v_seen := v_seen || r.sig;
+
+    -- platform-owned: no decision of ours, but it must never be callable by the API roles or by PUBLIC
+    IF r.sig = ANY (v_fn_platform) THEN
+      IF EXISTS (SELECT 1 FROM aclexplode(r.acl) a WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE') THEN
+        v := v || format('PUBLIC can execute platform function %s', r.sig);
+      END IF;
+      IF has_function_privilege('anon', r.oid, 'EXECUTE') THEN
+        v := v || format('anon can execute platform function %s', r.sig);
+      END IF;
+      IF has_function_privilege('authenticated', r.oid, 'EXECUTE') THEN
+        v := v || format('authenticated can execute platform function %s', r.sig);
+      END IF;
+      CONTINUE;
+    END IF;
 
     v_class := CASE
       WHEN r.sig = ANY (v_fn_anon) THEN 'ANON'
