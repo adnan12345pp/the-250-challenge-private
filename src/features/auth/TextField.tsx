@@ -6,19 +6,36 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
   error?: string | null;
   // a small control placed inside the right end of the input (for example the show/hide password button)
   trailing?: ReactNode;
+  // a short chip beside the label, for example "Recommended"
+  badge?: string;
 }
 
-export function TextField({ label, hint, error, trailing, ...inputProps }: TextFieldProps) {
+export function TextField({ label, hint, error, trailing, badge, ...inputProps }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+  const badgeId = `${id}-badge`;
+  const describedBy =
+    [badge ? badgeId : null, hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+
+  const labelElement = (
+    <label className="auth-field__label" htmlFor={id}>
+      {label}
+    </label>
+  );
 
   return (
     <div className="auth-field">
-      <label className="auth-field__label" htmlFor={id}>
-        {label}
-      </label>
+      {badge ? (
+        <div className="auth-field__label-row">
+          {labelElement}
+          <span id={badgeId} className="auth-field__badge">
+            {badge}
+          </span>
+        </div>
+      ) : (
+        labelElement
+      )}
       <div className="auth-field__control">
         <input
           id={id}

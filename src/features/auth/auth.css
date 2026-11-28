@@ -57,6 +57,24 @@
   font-weight: 600;
 }
 
+/* Label with a short chip beside it ("Recommended") */
+.auth-field__label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.auth-field__badge {
+  padding: 2px var(--space-8);
+  background: var(--color-primary-dark);
+  border-radius: var(--radius-pill);
+  color: var(--color-surface);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 /* The input and an optional control inside its right end (the show/hide password button). A flex row, so the input
    fills the width exactly as it did when it was a direct child of the column. */
 .auth-field__control {

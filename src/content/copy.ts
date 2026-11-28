@@ -64,8 +64,10 @@ export const copy = {
     didYouPay: 'Did you pay?',
     yesIPaid: 'Yes, I Paid',
     referenceLabel: 'UPI transaction ID (12 digits)',
+    referenceBadge: 'Recommended',
+    // The names of this number in each app (GPay, PhonePe, Paytm) are to be checked by the owner on his own phones.
     referenceHint:
-      "From your UPI app's payment details, also called UPI Reference ID. Optional, but it helps us verify faster.",
+      'In your UPI app’s payment details: GPay “UPI transaction ID”, PhonePe “UTR”, Paytm “UPI Ref No”, others “UPI Reference ID”.',
     referenceInvalid: 'Enter exactly 12 digits, or leave this empty.',
     submit: 'Submit',
     submitting: 'Submitting…',

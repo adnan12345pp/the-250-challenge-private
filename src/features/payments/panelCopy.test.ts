@@ -28,10 +28,22 @@ describe('donor payment panel', () => {
 });
 
 describe('claim form UPI transaction ID', () => {
-  it('keeps the prominent label and the agreed hint', () => {
+  it('keeps the prominent label and shows a "Recommended" chip instead of "Optional"', () => {
     expect(copy.claim.referenceLabel).toBe('UPI transaction ID (12 digits)');
-    expect(copy.claim.referenceHint).toBe(
-      "From your UPI app's payment details, also called UPI Reference ID. Optional, but it helps us verify faster.",
-    );
+    expect(copy.claim.referenceBadge).toBe('Recommended');
+    expect(copy.claim.referenceHint).not.toMatch(/optional/i);
+  });
+
+  it('names the number the way each UPI app does, in one short hint', () => {
+    const hint = copy.claim.referenceHint;
+    expect(hint).toContain('GPay “UPI transaction ID”');
+    expect(hint).toContain('PhonePe “UTR”');
+    expect(hint).toContain('Paytm “UPI Ref No”');
+    expect(hint).toContain('others “UPI Reference ID”');
+    expect(hint.length).toBeLessThan(150);
+  });
+
+  it('asks for no screenshot or upload', () => {
+    expect(copy.claim.referenceHint).not.toMatch(/screenshot|upload|photo|image/i);
   });
 });

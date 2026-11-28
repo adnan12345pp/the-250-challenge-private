@@ -6,7 +6,7 @@ import { TextField } from '../auth/TextField';
 import { useRemote } from '../guest/hooks';
 import { PaymentSection } from '../payments/PaymentSection';
 import { getMyStatus, getPaymentInstructions, submitClaim } from './api';
-import { claimReducer, initialClaimFlow, resolveDuplicate, validateUpiReference } from './claim';
+import { claimReducer, digitsOnly12, initialClaimFlow, resolveDuplicate, validateUpiReference } from './claim';
 import type { MyStatus, PaymentStatus } from './status';
 import '../auth/auth.css';
 
@@ -88,19 +88,21 @@ export function PayCard({ status, onDone }: PayCardProps) {
         {flow.step !== 'idle' && (
           <form className="pay-card__form" onSubmit={(event) => void handleSubmit(event)} noValidate>
             {flow.error && <Notice tone="error">{copy.claim.errors[flow.error]}</Notice>}
-            {/* Optional, but the most useful detail the Trust office can match when verifying. */}
+            {/* Not required, but the most useful detail the Trust office can match when verifying: "Recommended".
+                No maxLength on purpose: the browser would count spaces and letters of a pasted "1234 5678 9012" and cut
+                it before digitsOnly12 sees it. digitsOnly12 keeps at most 12 digits. */}
             <div className="pay-card__utr">
               <TextField
                 label={copy.claim.referenceLabel}
+                badge={copy.claim.referenceBadge}
                 hint={copy.claim.referenceHint}
                 error={referenceError}
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-                maxLength={12}
                 value={reference}
                 disabled={flow.step === 'submitting'}
-                onChange={(event) => setReference(event.target.value)}
+                onChange={(event) => setReference(digitsOnly12(event.target.value))}
               />
             </div>
             <button type="submit" className="btn btn--primary btn--block" disabled={flow.step === 'submitting'}>

@@ -2,6 +2,12 @@
 import { isNetworkError } from '../auth/errors';
 import type { PaymentStatus } from './status';
 
+// What is kept while the donor types or pastes the UPI transaction ID: ASCII digits only, at most 12. Spaces, letters
+// and full-width digits are dropped, so "1234 5678 9012" pasted from a UPI app becomes 123456789012.
+export function digitsOnly12(value: string): string {
+  return value.replace(/[^0-9]/g, '').slice(0, 12);
+}
+
 // Optional UPI reference (UTR). Empty is fine; otherwise exactly 12 digits.
 export function validateUpiReference(input: string): { ok: true; value: string | null } | { ok: false } {
   const trimmed = input.trim();

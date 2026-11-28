@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   claimReducer,
+  digitsOnly12,
   initialClaimFlow,
   mapClaimError,
   resolveDuplicate,
@@ -25,6 +26,30 @@ describe('validateUpiReference', () => {
       expect(validateUpiReference(value)).toEqual({ ok: false });
     },
   );
+});
+
+describe('digitsOnly12 (what the field keeps while typing or pasting)', () => {
+  it.each([
+    ['', ''],
+    ['123456789012', '123456789012'],
+    ['1234 5678 9012', '123456789012'],
+    ['1234-5678-9012', '123456789012'],
+    ['UTR 123456789012', '123456789012'],
+    ['12a34b', '1234'],
+    ['１２３４５６７８９０１２', ''],
+    ['1234567890123456', '123456789012'],
+    ['  7  ', '7'],
+  ])('%j becomes %j', (typed, kept) => {
+    expect(digitsOnly12(typed)).toBe(kept);
+  });
+
+  it('whatever it keeps is either empty or accepted by the existing validation once it has 12 digits', () => {
+    for (const typed of ['1234 5678 9012', 'ref: 987654321098 ok', '5']) {
+      const kept = digitsOnly12(typed);
+      const result = validateUpiReference(kept);
+      expect(result.ok).toBe(kept.length === 12 || kept === '');
+    }
+  });
 });
 
 describe('mapClaimError', () => {
