@@ -10,6 +10,7 @@ import { CaptchaBox } from './CaptchaBox';
 import { ContactOffice } from './ContactOffice';
 import type { AuthErrorKey } from './errors';
 import { postLoginTarget } from './redirect';
+import { PasswordField } from './PasswordField';
 import { TextField } from './TextField';
 import { useTurnstile } from './useTurnstile';
 import './auth.css';
@@ -76,10 +77,9 @@ export function LoginPage() {
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
           />
-          <TextField
+          <PasswordField
             label={copy.auth.common.passwordLabel}
             error={passwordError}
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

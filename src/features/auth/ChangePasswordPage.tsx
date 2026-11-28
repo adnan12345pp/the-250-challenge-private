@@ -7,7 +7,7 @@ import { validatePassword } from '../../lib/password';
 import { completePasswordChange, fetchIsAdmin } from './api';
 import type { AuthErrorKey } from './errors';
 import { LogoutButton } from './LogoutButton';
-import { TextField } from './TextField';
+import { PasswordField } from './PasswordField';
 import './auth.css';
 
 function messageFor(reason: 'empty' | 'too_short' | 'too_long' | 'mismatch'): string {
@@ -65,19 +65,17 @@ export function ChangePasswordPage() {
         <p className="auth-intro">{copy.auth.changePassword.intro}</p>
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
-          <TextField
+          <PasswordField
             label={copy.auth.common.passwordLabel}
             hint={copy.auth.common.passwordHint}
             error={passwordError}
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <TextField
+          <PasswordField
             label={copy.auth.common.confirmPasswordLabel}
             error={confirmError}
-            type="password"
             autoComplete="new-password"
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}

@@ -22,6 +22,7 @@ import { CaptchaBox } from './CaptchaBox';
 import type { AuthErrorKey } from './errors';
 import { OtpStep } from './OtpStep';
 import { SharesSection } from './SharesSection';
+import { PasswordField } from './PasswordField';
 import { TextField } from './TextField';
 import { useTurnstile } from './useTurnstile';
 import { validateCareOf, validateFullName, validateShares } from './validation';
@@ -307,19 +308,17 @@ export function SignupPage() {
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
             />
-            <TextField
+            <PasswordField
               label={copy.auth.common.passwordLabel}
               hint={copy.auth.common.passwordHint}
               error={errors.password}
-              type="password"
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <TextField
+            <PasswordField
               label={copy.auth.common.confirmPasswordLabel}
               error={errors.confirm}
-              type="password"
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}

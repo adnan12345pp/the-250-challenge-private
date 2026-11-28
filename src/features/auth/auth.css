@@ -57,6 +57,39 @@
   font-weight: 600;
 }
 
+/* The input and an optional control inside its right end (the show/hide password button). A flex row, so the input
+   fills the width exactly as it did when it was a direct child of the column. */
+.auth-field__control {
+  position: relative;
+  display: flex;
+}
+
+.auth-field__control > .auth-field__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-field__input--with-trailing {
+  padding-right: 52px;
+}
+
+.auth-field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-primary-dark);
+  cursor: pointer;
+}
+
 .auth-field__input {
   min-height: var(--control-height);
   padding: 0 var(--space-16);

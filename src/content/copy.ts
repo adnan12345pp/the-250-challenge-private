@@ -341,6 +341,8 @@ export const copy = {
       passwordLabel: 'Password',
       passwordHint: 'At least 8 characters',
       confirmPasswordLabel: 'Confirm password',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
       continue: 'Continue',
       verify: 'Verify',
       otpLabel: '6-digit code',

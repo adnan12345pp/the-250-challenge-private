@@ -1,12 +1,14 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> {
   label: string;
   hint?: string;
   error?: string | null;
+  // a small control placed inside the right end of the input (for example the show/hide password button)
+  trailing?: ReactNode;
 }
 
-export function TextField({ label, hint, error, ...inputProps }: TextFieldProps) {
+export function TextField({ label, hint, error, trailing, ...inputProps }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -17,13 +19,16 @@ export function TextField({ label, hint, error, ...inputProps }: TextFieldProps)
       <label className="auth-field__label" htmlFor={id}>
         {label}
       </label>
-      <input
-        id={id}
-        className="auth-field__input"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...inputProps}
-      />
+      <div className="auth-field__control">
+        <input
+          id={id}
+          className={trailing ? 'auth-field__input auth-field__input--with-trailing' : 'auth-field__input'}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          {...inputProps}
+        />
+        {trailing}
+      </div>
       {hint && (
         <p id={hintId} className="auth-field__hint">
           {hint}

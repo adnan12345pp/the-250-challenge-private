@@ -10,6 +10,7 @@ import { requestResetOtp, signOutUser, updatePassword, verifyPhoneOtp } from './
 import { ContactOffice } from './ContactOffice';
 import type { AuthErrorKey } from './errors';
 import { OtpStep } from './OtpStep';
+import { PasswordField } from './PasswordField';
 import { TextField } from './TextField';
 import './auth.css';
 
@@ -143,19 +144,17 @@ export function ForgotPasswordPage() {
           </h1>
           <form className="auth-form" onSubmit={handleNewPassword} noValidate>
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
-            <TextField
+            <PasswordField
               label={copy.auth.common.passwordLabel}
               hint={copy.auth.common.passwordHint}
               error={passwordError}
-              type="password"
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <TextField
+            <PasswordField
               label={copy.auth.common.confirmPasswordLabel}
               error={confirmError}
-              type="password"
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
