@@ -71,6 +71,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
         <TextField
           label={copy.profile.careOfLabel}
           hint={copy.profile.careOfHint}
+          placeholder={copy.auth.signup.careOfPlaceholder}
           error={careOfError}
           type="text"
           autoComplete="off"

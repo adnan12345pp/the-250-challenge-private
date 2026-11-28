@@ -34,13 +34,12 @@ describe('claim form UPI transaction ID', () => {
     expect(copy.claim.referenceHint).not.toMatch(/optional/i);
   });
 
-  it('names the number the way each UPI app does, in one short hint', () => {
+  it('has the agreed hint text and no per-app names', () => {
     const hint = copy.claim.referenceHint;
-    expect(hint).toContain('GPay “UPI transaction ID”');
-    expect(hint).toContain('PhonePe “UTR”');
-    expect(hint).toContain('Paytm “UPI Ref No”');
-    expect(hint).toContain('others “UPI Reference ID”');
-    expect(hint.length).toBeLessThan(150);
+    expect(hint).toBe(
+      "Helps us confirm your payment faster. Find the 12 digits in your UPI app's payment details. It may be called UTR, UPI transaction ID or UPI Ref No.",
+    );
+    expect(hint).not.toMatch(/GPay|PhonePe|Paytm|Supermoney|BHIM/i);
   });
 
   it('asks for no screenshot or upload', () => {
