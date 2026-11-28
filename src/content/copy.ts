@@ -385,6 +385,8 @@ export const copy = {
       nameLabel: 'Full name',
       careOfLabel: 'Care of (C/o)',
       careOfHint: 'Optional',
+      // shown only while the field is empty
+      careOfPlaceholder: 'e.g., Muhammed (Father)',
       sharesLabel: 'Number of shares',
       sharesHint: 'Up to {max} shares are available.',
       decreaseShares: 'Decrease shares',

@@ -145,6 +145,7 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
       <TextField
         label={copy.auth.signup.careOfLabel}
         hint={copy.auth.signup.careOfHint}
+        placeholder={copy.auth.signup.careOfPlaceholder}
         error={careOfError}
         type="text"
         autoComplete="off"

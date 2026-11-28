@@ -292,6 +292,7 @@ export function SignupPage() {
             <TextField
               label={copy.auth.signup.careOfLabel}
               hint={copy.auth.signup.careOfHint}
+              placeholder={copy.auth.signup.careOfPlaceholder}
               error={errors.careOf}
               type="text"
               autoComplete="off"

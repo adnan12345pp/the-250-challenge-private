@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
@@ -14,7 +14,7 @@ import { listMyProfiles } from '../dashboard/api';
 import { useProfiles } from '../dashboard/useProfiles';
 import { getPublicStats } from '../guest/api';
 import { usePublicStats } from '../guest/hooks';
-import { canAddProfile, profileLimitText } from './profiles';
+import { canAddProfile, defaultCareOf, profileLimitText } from './profiles';
 import '../auth/auth.css';
 import '../dashboard/dashboard.css';
 import './settings.css';
@@ -27,13 +27,21 @@ interface FormProps {
   userId: string;
   phone: string | null;
   backTo: string;
+  // suggested "care of": the name of the primary account holder ('' until the profile list has loaded)
+  suggestedCareOf: string;
 }
 
-function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, backTo }: FormProps) {
+function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, backTo, suggestedCareOf }: FormProps) {
   const navigate = useNavigate();
   const loading = remaining === null;
   const [name, setName] = useState('');
   const [careOf, setCareOf] = useState('');
+  // The form is on screen (disabled) before the profile list arrives. The suggestion is filled in when it does,
+  // but never over something the donor has typed or cleared.
+  const careOfTouched = useRef(false);
+  useEffect(() => {
+    if (!careOfTouched.current && suggestedCareOf !== '') setCareOf(suggestedCareOf);
+  }, [suggestedCareOf]);
   const [shares, setShares] = useState(1);
   const [accepted, setAccepted] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -153,11 +161,15 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
         <TextField
           label={copy.auth.signup.careOfLabel}
           hint={copy.auth.signup.careOfHint}
+          placeholder={copy.auth.signup.careOfPlaceholder}
           error={careOfError}
           type="text"
           autoComplete="off"
           value={careOf}
-          onChange={(event) => setCareOf(event.target.value)}
+          onChange={(event) => {
+            careOfTouched.current = true;
+            setCareOf(event.target.value);
+          }}
         />
         <SharesSection
           shares={Math.min(shares, available)}
@@ -230,6 +242,7 @@ export function AddMember() {
               userId={auth.user?.id ?? ''}
               phone={phone}
               backTo={backTo}
+              suggestedCareOf={state.status === 'ready' ? defaultCareOf(profiles) : ''}
             />
           </Card>
         )}
