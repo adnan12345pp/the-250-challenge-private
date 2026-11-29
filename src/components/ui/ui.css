@@ -108,6 +108,11 @@
   border-radius: var(--radius-pill);
 }
 
+/* the second bar on the donor dashboard (shares paid this month) */
+.progress__fill--paid {
+  background: var(--color-accent);
+}
+
 .skeleton {
   background: var(--color-surface-tint);
   border-radius: var(--radius-control);

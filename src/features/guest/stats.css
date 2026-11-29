@@ -1,0 +1,55 @@
+/* Campaign stats (target, shares remaining, progress): shared by the guest page and the donor dashboard.
+   Moved out of guest.css so the donor page does not depend on the guest page's stylesheet being bundled. */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.stat__label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.stat__value {
+  margin: var(--space-8) 0 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+.progress-card__taken {
+  margin: var(--space-12) 0 var(--space-8);
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+/* the second bar (donor dashboard only): shares paid this month */
+.progress-card__paid {
+  margin: var(--space-16) 0 var(--space-8);
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+.progress-card__participants {
+  margin: var(--space-12) 0 0;
+  color: var(--color-muted);
+}
+
+/* Loading placeholder: the SAME markup and the real strings (so the lines wrap and the blocks are exactly as tall as
+   when loaded), with the text made invisible and tinted like a skeleton. */
+.is-skeleton .stat__label,
+.is-skeleton .stat__value,
+.is-skeleton .card__title,
+.is-skeleton .progress-card__taken,
+.is-skeleton .progress-card__paid,
+.is-skeleton .progress-card__participants {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: transparent;
+  user-select: none;
+}

@@ -8,9 +8,12 @@ import { copy } from '../../content/copy';
 import { e164FromAuthPhone } from '../../lib/phone';
 import { CompleteRegistration } from '../auth/CompleteRegistration';
 import { LogoutButton } from '../auth/LogoutButton';
+import { GuestFooter } from '../guest/GuestFooter';
+import { PublicStatsSection } from '../guest/PublicStatsSection';
 import { ProfileSwitcher } from './ProfileSwitcher';
 import { ProfileView } from './ProfileView';
 import { useProfiles } from './useProfiles';
+import '../guest/guest.css'; // the footer (About and Privacy links) is the guest footer
 import './dashboard.css';
 
 // /dashboard: the signed-in user's current-month status, one donor profile at a time.
@@ -70,9 +73,12 @@ export function Dashboard() {
           <>
             {profiles.length > 1 && <ProfileSwitcher profiles={profiles} selectedId={selectedId} onSelect={select} />}
             <ProfileView key={selectedId} profileId={selectedId} />
+            {/* Below the pay card, so the QR stays high on a phone. Aggregate numbers only (no personal data). */}
+            <PublicStatsSection withPaid />
           </>
         )}
       </main>
+      <GuestFooter />
     </div>
   );
 }

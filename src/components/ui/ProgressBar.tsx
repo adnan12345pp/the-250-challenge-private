@@ -5,9 +5,11 @@ interface ProgressBarProps {
   value: number;
   max: number;
   label: string;
+  // 'paid' is the orange second bar (shares paid this month); the default is the green main bar
+  tone?: 'primary' | 'paid';
 }
 
-export function ProgressBar({ value, max, label }: ProgressBarProps) {
+export function ProgressBar({ value, max, label, tone = 'primary' }: ProgressBarProps) {
   const percent = percentOf(value, max);
   return (
     <div
@@ -19,7 +21,7 @@ export function ProgressBar({ value, max, label }: ProgressBarProps) {
       aria-valuenow={Math.min(Math.max(value, 0), max)}
       aria-valuetext={`${percent}%`}
     >
-      <div className="progress__fill" style={{ width: `${percent}%` }} />
+      <div className={tone === 'paid' ? 'progress__fill progress__fill--paid' : 'progress__fill'} style={{ width: `${percent}%` }} />
     </div>
   );
 }

@@ -75,12 +75,14 @@ DECLARE
   v_b uuid := 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb';
   v_c uuid := 'cccccccc-cccc-4ccc-cccc-cccccccccccc';
   v_d uuid := 'dddddddd-dddd-4ddd-dddd-dddddddddddd';
+  v_e uuid := 'eeeeeeee-eeee-4eee-eeee-eeeeeeeeeeee';
   v_rand uuid := 'deadbeef-dead-4bee-adbe-efdeadbeef00';
   v_cycle text := public.current_cycle_id();
   v_prev text;
   v_a1 uuid; v_a2 uuid; v_b1 uuid; v_c1 uuid; v_d1 uuid;
   v_a1c uuid; v_a2c uuid; v_b1c uuid; v_b1c2 uuid; v_c1c uuid;
   v_vp uuid;
+  v_e1 uuid; v_e1c uuid; v_vp_e uuid;
   v_res jsonb;
   v_stats jsonb;
   v_term text;
@@ -95,7 +97,8 @@ BEGIN
     (v_a, 'a11@alathariya.org', 'authenticated', 'authenticated'),
     (v_b, 'b11@alathariya.org', 'authenticated', 'authenticated'),
     (v_c, 'c11@alathariya.org', 'authenticated', 'authenticated'),
-    (v_d, 'd11@alathariya.org', 'authenticated', 'authenticated')
+    (v_d, 'd11@alathariya.org', 'authenticated', 'authenticated'),
+    (v_e, 'e11@alathariya.org', 'authenticated', 'authenticated')
   ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO public.admin_account (user_id, label) VALUES (v_admin, 'Test Admin')
@@ -128,7 +131,8 @@ BEGIN
   PERFORM public._t_as(NULL, 'anon');
   v_stats := public.get_public_campaign_stats();
   IF (v_stats->>'shares_taken')::int <> 15 OR (v_stats->>'shares_remaining')::int <> 3985
-     OR (v_stats->>'total_participants')::int <> 5 OR (v_stats->>'max_shares')::int <> 4000 THEN
+     OR (v_stats->>'total_participants')::int <> 5 OR (v_stats->>'max_shares')::int <> 4000
+     OR (v_stats->>'shares_paid')::int <> 0 THEN
     RAISE EXCEPTION 'Assertion Failed: pre-init stats wrong: %', v_stats;
   END IF;
   PERFORM public._t_as(v_b);
@@ -246,12 +250,14 @@ BEGIN
   PERFORM public._t_as(NULL, 'anon');
   v_stats := public.get_public_campaign_stats();
   IF (v_stats->>'shares_taken')::int <> 15 OR (v_stats->>'shares_remaining')::int <> 3985
-     OR (v_stats->>'total_participants')::int <> 5 THEN
+     OR (v_stats->>'total_participants')::int <> 5
+     -- paid = A1 only (2 shares, VERIFIED). B1 is PENDING (3 shares), A2 rejected, C1 reversed: none of them count
+     OR (v_stats->>'shares_paid')::int <> 2 THEN
     RAISE EXCEPTION 'Assertion Failed: post-init stats wrong: %', v_stats;
   END IF;
   PERFORM public._t_expect_eq(
     'SELECT string_agg(k, '','' ORDER BY k COLLATE "C") FROM jsonb_object_keys(public.get_public_campaign_stats()) k',
-    'max_shares,shares_remaining,shares_taken,target_monthly_amount,total_participants,trust_name');
+    'max_shares,shares_paid,shares_remaining,shares_taken,target_monthly_amount,total_participants,trust_name');
   FOREACH v_term IN ARRAY ARRAY['amina', 'khan', 'zaid', 'bilal', 'chand', 'dawood', 'hameed', '987654',
                                 v_a1::text, v_a2::text, v_b1::text, v_c1::text, v_d1::text,
                                 v_a::text, v_b::text, v_c::text, v_d::text]
@@ -471,6 +477,36 @@ BEGIN
   PERFORM public._t_expect_error(format('UPDATE public.commitments SET status = ''SCHEDULED'' WHERE donor_profile_id = %L', v_d1), '%commitments_status_check%');
   PERFORM public._t_expect_error(format('UPDATE public.commitments SET status = ''DEACTIVATED'' WHERE donor_profile_id = %L', v_d1), '%commitments_status_check%');
   UPDATE public.commitments SET status = 'ENDED' WHERE donor_profile_id = v_d1;
+
+  -- ===== shares_paid: only VERIFIED counts, with the EFFECTIVE shares; a reversal removes it =====
+  -- Profile E registers 4 shares (snapshot 4), then lowers to 2 before any claim (an adjustment row: effective 2).
+  PERFORM public._t_as(v_e);
+  v_e1 := (public.register_donor_profile('Esha Verma', NULL, '+919876543219', 4, true)->>'profile_id')::uuid;
+  PERFORM public.request_share_change(v_e1, 2);
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_eq('SELECT (public.get_public_campaign_stats()->>''shares_paid'')', '2');   -- registered, nothing paid yet
+
+  PERFORM public._t_as(v_e);
+  v_e1c := (public.submit_payment_claim(v_e1, v_cycle, 'UPI', 'TXNE1000001')->>'claim_id')::uuid;
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_eq('SELECT (public.get_public_campaign_stats()->>''shares_paid'')', '2');   -- PENDING does not count
+
+  PERFORM public._t_as(v_admin);
+  v_vp_e := (public.verify_payment_claim(v_e1c)->>'verified_payment_id')::uuid;
+  PERFORM public._t_as(NULL, 'anon');
+  -- 2 (A1) + 2 (E, effective after the adjustment) = 4; counting the snapshot would give 6
+  PERFORM public._t_expect_eq('SELECT (public.get_public_campaign_stats()->>''shares_paid'')', '4');
+  PERFORM public._t_as(v_e);
+  PERFORM public._t_expect_eq('SELECT (public.get_public_campaign_stats()->>''shares_paid'')', '4');  -- signed-in donors see the same figure
+
+  PERFORM public._t_as(v_admin);
+  PERFORM public.reverse_verified_payment(v_vp_e, 'Reversal for the paid shares test');
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_eq('SELECT (public.get_public_campaign_stats()->>''shares_paid'')', '2');   -- reversal removes it again
+  v_stats := public.get_public_campaign_stats();
+  IF (v_stats->>'shares_paid')::int > (v_stats->>'shares_taken')::int THEN
+    RAISE EXCEPTION 'Assertion Failed: more shares paid than taken: %', v_stats;
+  END IF;
 
   RAISE NOTICE 'Test Suite 11: admin stats, lists, bulk actions, notifications and reminders PASSED.';
 END;

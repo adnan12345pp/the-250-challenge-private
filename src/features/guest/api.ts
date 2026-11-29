@@ -8,6 +8,9 @@ export interface PublicStats {
   shares_taken: number;
   shares_remaining: number;
   total_participants: number;
+  // shares paid this month (verified), an aggregate. null when the server does not send it yet (a frontend deployed
+  // before the migration): the paid bar is then simply not shown.
+  shares_paid: number | null;
 }
 
 export interface GuestUpiInfo {
@@ -30,7 +33,7 @@ function isFiniteNumber(value: unknown): value is number {
 // get_public_campaign_stats returns ONE jsonb object.
 export function parsePublicStats(data: unknown): PublicStats {
   if (!isRecord(data)) throw new Error('Unexpected response shape: stats');
-  const { trust_name, target_monthly_amount, max_shares, shares_taken, shares_remaining, total_participants } = data;
+  const { trust_name, target_monthly_amount, max_shares, shares_taken, shares_remaining, total_participants, shares_paid } = data;
   if (
     !isNonEmptyString(trust_name) ||
     !isFiniteNumber(target_monthly_amount) ||
@@ -42,7 +45,9 @@ export function parsePublicStats(data: unknown): PublicStats {
   ) {
     throw new Error('Unexpected response shape: stats');
   }
-  return { trust_name, target_monthly_amount, max_shares, shares_taken, shares_remaining, total_participants };
+  // tolerant on purpose: a missing, non-numeric or negative value means "not available", never an error
+  const paid = isFiniteNumber(shares_paid) && shares_paid >= 0 ? shares_paid : null;
+  return { trust_name, target_monthly_amount, max_shares, shares_taken, shares_remaining, total_participants, shares_paid: paid };
 }
 
 // get_guest_upi_info returns an ARRAY of rows; the first row is used.

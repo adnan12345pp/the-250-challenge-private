@@ -31,6 +31,8 @@ export const copy = {
     taken: 'Shares taken {taken} / {max} ({percent}%)',
     participants: 'Total participants {count}',
     aria: 'Shares taken',
+    paid: 'Paid this month {paid} / {max} ({percent}%)',
+    paidAria: 'Shares paid this month',
   },
   guest: {
     title: 'Contribute as Guest',
