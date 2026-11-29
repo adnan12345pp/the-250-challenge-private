@@ -139,6 +139,8 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
       setError(profileLimitText());
     } else if (outcome.kind === 'loginInactive') {
       setError(copy.auth.errors.loginInactive);
+    } else if (outcome.kind === 'duplicateMember') {
+      setError(copy.auth.errors.duplicateMember);
     } else {
       setError(copy.addMember.errors.generic);
     }

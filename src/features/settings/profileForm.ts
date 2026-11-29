@@ -30,7 +30,7 @@ export function profileFormChanged(saved: { full_name: string; care_of: string |
   return values.name.trim() !== saved.full_name || careOf !== saved.care_of;
 }
 
-export type ProfileErrorKey = 'notFound' | 'network' | 'generic';
+export type ProfileErrorKey = 'notFound' | 'duplicateMember' | 'network' | 'generic';
 
 export function mapProfileError(error: unknown): ProfileErrorKey {
   const message =
@@ -38,6 +38,8 @@ export function mapProfileError(error: unknown): ProfileErrorKey {
       ? (error as { message: string }).message
       : '';
   if (/profile not found or unauthorized/i.test(message)) return 'notFound';
+  // another profile of this login already has the same name and C/o
+  if (/already on your login/i.test(message)) return 'duplicateMember';
   if (isNetworkError(error)) return 'network';
   return 'generic';
 }

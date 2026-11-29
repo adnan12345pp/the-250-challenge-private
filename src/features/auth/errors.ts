@@ -10,6 +10,7 @@ export type AuthErrorKey =
   | 'captchaFailed'
   | 'maxProfiles'
   | 'loginInactive'
+  | 'duplicateMember'
   | 'signupUnavailable'
   | 'network'
   | 'generic';
@@ -80,13 +81,17 @@ export function mapAuthError(error: unknown): AuthErrorKey {
   return 'generic';
 }
 
-export function mapRegisterError(error: unknown): 'capacity' | 'maxProfiles' | 'loginInactive' | 'network' | 'generic' {
+export function mapRegisterError(
+  error: unknown,
+): 'capacity' | 'maxProfiles' | 'loginInactive' | 'duplicateMember' | 'network' | 'generic' {
   const e = read(error);
   if (!e) return 'generic';
   if (/not enough shares available/i.test(e.message)) return 'capacity';
   if (/profile limit reached/i.test(e.message)) return 'maxProfiles';
   // a login the Trust office released (or banned): its old session can no longer register profiles
   if (/login is no longer active/i.test(e.message)) return 'loginInactive';
+  // the same person (normalized name and C/o) is already on this login
+  if (/already on your login/i.test(e.message)) return 'duplicateMember';
   if (isNetwork(e)) return 'network';
   return 'generic';
 }

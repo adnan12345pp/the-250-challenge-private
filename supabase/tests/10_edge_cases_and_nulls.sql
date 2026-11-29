@@ -149,8 +149,10 @@ BEGIN
   PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, 'Edge Claimant', '987654321'), '%Invalid phone number format%');
   PERFORM public._t_expect_error(format('SELECT public.update_donor_profile(%L, %L, %L)', v_cl, 'Edge Claimant', '1234567890123456'), '%Invalid phone number format%');
 
-  PERFORM public.update_donor_profile(v_cl, 'Ab', '+919876543210');
-  PERFORM public._t_expect_eq(format('SELECT full_name FROM public.donor_profiles WHERE id = %L', v_cl), 'Ab');
+  -- two-character name accepted ('Cd', not 'Ab': another profile of this login is already 'Ab' with no C/o, and since
+  -- migration 20261129000001 the same name and C/o twice on one login hits the unique person index)
+  PERFORM public.update_donor_profile(v_cl, 'Cd', '+919876543210');
+  PERFORM public._t_expect_eq(format('SELECT full_name FROM public.donor_profiles WHERE id = %L', v_cl), 'Cd');
   PERFORM public.update_donor_profile(v_cl, 'Edge Claimant', '9876543212');
   PERFORM public._t_expect_eq(format('SELECT phone_number FROM public.donor_profiles WHERE id = %L', v_cl), '9876543212');
   PERFORM public.update_donor_profile(v_cl, 'Edge Claimant', '123456789012345');

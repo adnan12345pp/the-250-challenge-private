@@ -165,7 +165,9 @@ BEGIN
   PERFORM public._t_expect_error(format('SELECT public._t_upd(%L, %L, %L)', v_p1, 'Amina K Khan', repeat('c', 101)), '%Care of must be at most 100 characters%');
   -- exactly 100 is accepted for both, also with multibyte characters and padding
   PERFORM public._t_upd(v_p1, repeat('a', 100), repeat('c', 100));
-  PERFORM public._t_upd(v_p1, repeat(chr(233), 100), repeat(chr(233), 100));
+  -- (C/o uses chr(232), not chr(233): another profile of this login is already 100 x chr(233) / 100 x chr(233), and since
+  -- migration 20261129000001 the same name and C/o twice on one login is refused)
+  PERFORM public._t_upd(v_p1, repeat(chr(233), 100), repeat(chr(232), 100));
   PERFORM public._t_upd(v_p1, ' ' || repeat('n', 100) || ' ', ' ' || repeat('c', 100) || ' ');
   PERFORM public._t_as(NULL, 'postgres');
   PERFORM public._t_expect_eq(format('SELECT length(full_name)::text || ''/'' || length(care_of)::text FROM public.donor_profiles WHERE id = %L', v_p1), '100/100');

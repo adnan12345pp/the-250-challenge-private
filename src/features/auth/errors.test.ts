@@ -63,6 +63,10 @@ describe('mapRegisterError', () => {
     expect(mapRegisterError({ message: 'This login is no longer active. Please contact the Trust office.' })).toBe('loginInactive');
   });
 
+  it('detects a family member who is already on the login', () => {
+    expect(mapRegisterError({ message: 'This family member is already on your login.' })).toBe('duplicateMember');
+  });
+
   it('detects network errors', () => {
     expect(mapRegisterError(new TypeError('Failed to fetch'))).toBe('network');
   });

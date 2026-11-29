@@ -55,13 +55,14 @@ describe('profileFormChanged', () => {
 describe('mapProfileError', () => {
   it('maps the RPC messages', () => {
     expect(mapProfileError({ message: 'Profile not found or unauthorized.' })).toBe('notFound');
+    expect(mapProfileError({ message: 'This family member is already on your login.' })).toBe('duplicateMember');
     expect(mapProfileError({ message: 'Failed to fetch' })).toBe('network');
     expect(mapProfileError({ message: 'boom' })).toBe('generic');
     expect(mapProfileError(null)).toBe('generic');
   });
 
   it('has friendly text and no banned wording', () => {
-    for (const key of ['notFound', 'network', 'generic'] as const) {
+    for (const key of ['notFound', 'duplicateMember', 'network', 'generic'] as const) {
       expect(profileErrorText(key).length).toBeGreaterThan(5);
       expect(profileErrorText(key)).not.toMatch(new RegExp('ban' + 'k', 'i'));
     }

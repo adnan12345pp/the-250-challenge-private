@@ -85,7 +85,7 @@ export function SignupPage() {
   const [errors, setErrors] = useState<FieldErrors>(NO_ERRORS);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const [registerKind, setRegisterKind] = useState<'network' | 'generic' | 'maxProfiles' | 'loginInactive'>('generic');
+  const [registerKind, setRegisterKind] = useState<'network' | 'generic' | 'maxProfiles' | 'loginInactive' | 'duplicateMember'>('generic');
 
   // The account data needed after the code is verified. In memory only; the password is not kept.
   const pending = useRef<Pending | null>(null);

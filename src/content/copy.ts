@@ -153,6 +153,7 @@ export const copy = {
     saved: 'Profile saved.',
     notFound: 'This profile was not found.',
     errors: {
+      duplicateMember: 'This person is already on your login. If this is someone different, change the “care of” name and try again.',
       network: 'Network problem. Check your connection and try again.',
       generic: 'Something went wrong. Please try again.',
     },
@@ -437,6 +438,7 @@ export const copy = {
       captchaFailed: 'The security check failed. Please try again.',
       maxProfiles: 'One login can have at most 10 donor profiles.',
       loginInactive: 'This login is no longer active. Please contact the Trust office.',
+      duplicateMember: 'This person is already on your login. If this is someone different, change the “care of” name and try again.',
       signupUnavailable: 'Registration is not available right now. Please contact the Trust office.',
       smsRateLimit: 'Too many requests. Please wait a little and try again.',
       weakPassword: 'Choose a stronger password (at least 8 characters).',
