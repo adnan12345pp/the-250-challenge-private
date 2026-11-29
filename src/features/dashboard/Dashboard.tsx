@@ -9,9 +9,11 @@ import { e164FromAuthPhone } from '../../lib/phone';
 import { CompleteRegistration } from '../auth/CompleteRegistration';
 import { LogoutButton } from '../auth/LogoutButton';
 import { GuestFooter } from '../guest/GuestFooter';
-import { PublicStatsSection } from '../guest/PublicStatsSection';
+import { usePublicStats } from '../guest/hooks';
+import { PublicStatsView } from '../guest/PublicStatsSection';
 import { ProfileSwitcher } from './ProfileSwitcher';
 import { ProfileView } from './ProfileView';
+import type { ProfileSummary } from './status';
 import { useProfiles } from './useProfiles';
 import '../guest/guest.css'; // the footer (About and Privacy links) is the guest footer
 import './dashboard.css';
@@ -70,15 +72,31 @@ export function Dashboard() {
         )}
 
         {state.status === 'ready' && selectedId !== null && (
-          <>
-            {profiles.length > 1 && <ProfileSwitcher profiles={profiles} selectedId={selectedId} onSelect={select} />}
-            <ProfileView key={selectedId} profileId={selectedId} />
-            {/* Below the pay card, so the QR stays high on a phone. Aggregate numbers only (no personal data). */}
-            <PublicStatsSection withPaid />
-          </>
+          <DonorView profiles={profiles} selectedId={selectedId} select={select} />
         )}
       </main>
       <GuestFooter />
     </div>
+  );
+}
+
+// Order (as in docs/design/user-dashboard.png): profile chooser, status card, campaign stats, pay card. The stats are
+// fetched here, once, so a profile switch (which remounts ProfileView) does not refetch or flash a skeleton.
+// Aggregate numbers only (no personal data).
+function DonorView({
+  profiles,
+  selectedId,
+  select,
+}: {
+  profiles: readonly ProfileSummary[];
+  selectedId: string;
+  select: (id: string) => void;
+}) {
+  const stats = usePublicStats();
+  return (
+    <>
+      {profiles.length > 1 && <ProfileSwitcher profiles={profiles} selectedId={selectedId} onSelect={select} />}
+      <ProfileView key={selectedId} profileId={selectedId} between={<PublicStatsView stats={stats} withPaid />} />
+    </>
   );
 }

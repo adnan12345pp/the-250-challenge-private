@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { copy } from '../../content/copy';
 import dashboardPage from '../dashboard/Dashboard.tsx?raw';
+import profileView from '../dashboard/ProfileView.tsx?raw';
 import guestPage from './GuestDashboard.tsx?raw';
 import progressCard from './ProgressCard.tsx?raw';
 import statCards from './StatCards.tsx?raw';
@@ -8,11 +9,19 @@ import statsSection from './PublicStatsSection.tsx?raw';
 
 // No DOM test setup in this project: the wiring is guarded by reading the source.
 describe('campaign stats on the donor dashboard and the guest page', () => {
-  it('the donor dashboard shows the shared section BELOW the pay card, with the paid bar, and the About/Privacy footer', () => {
-    expect(dashboardPage).toContain('<PublicStatsSection withPaid />');
-    expect(dashboardPage.indexOf('<ProfileView')).toBeGreaterThan(-1);
-    expect(dashboardPage.indexOf('<PublicStatsSection withPaid />')).toBeGreaterThan(dashboardPage.indexOf('<ProfileView'));
+  it('the donor dashboard shows the stats ABOVE the pay card (under the status card), with the paid bar, and the About/Privacy footer', () => {
+    // the stats are passed into ProfileView, which draws them between StatusCard and PayCard (mock order)
+    expect(dashboardPage).toContain('between={<PublicStatsView stats={stats} withPaid />}');
+    expect(dashboardPage).toContain('const stats = usePublicStats();');
+    expect(dashboardPage.indexOf('<ProfileSwitcher')).toBeLessThan(dashboardPage.indexOf('<ProfileView'));
     expect(dashboardPage).toContain('<GuestFooter />');
+    expect(dashboardPage.indexOf('<GuestFooter />')).toBeGreaterThan(dashboardPage.indexOf('<main'));
+    const order = profileView.indexOf('<StatusCard status={status} />');
+    expect(order).toBeGreaterThan(-1);
+    expect(profileView.indexOf('{between}', order)).toBeGreaterThan(order);
+    expect(profileView.indexOf('<PayCard', order)).toBeGreaterThan(profileView.indexOf('{between}', order));
+    // drawn only with the loaded status card: under the skeleton they would jump when its notices change the height
+    expect(profileView.match(/\{between\}/g)?.length).toBe(1);
   });
 
   it('the guest page uses the same section without the paid bar', () => {

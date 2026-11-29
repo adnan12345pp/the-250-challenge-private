@@ -30,11 +30,10 @@ export function StatsSkeleton({ withPaid = false }: { withPaid?: boolean }) {
   );
 }
 
-// Campaign target, shares remaining and progress, from the public stats RPC (aggregate numbers only). Used by the guest
-// home page (no paid bar) and by the donor dashboard (`withPaid`: also the shares paid this month).
-export function PublicStatsSection({ withPaid = false }: { withPaid?: boolean }) {
-  const stats = usePublicStats();
-
+// Campaign target, shares remaining and progress, from the public stats RPC (aggregate numbers only), drawn from a
+// stats result the caller owns. The donor dashboard owns it (one fetch that survives a profile switch) and places the
+// view between the status card and the pay card; `withPaid` also shows the shares paid this month.
+export function PublicStatsView({ stats, withPaid = false }: { stats: ReturnType<typeof usePublicStats>; withPaid?: boolean }) {
   if (stats.state.status === 'loading') return <StatsSkeleton withPaid={withPaid} />;
 
   if (stats.state.status === 'error') {
@@ -51,4 +50,10 @@ export function PublicStatsSection({ withPaid = false }: { withPaid?: boolean })
       <ProgressCard stats={stats.state.data} withPaid={withPaid} />
     </>
   );
+}
+
+// The guest home page: fetches its own stats, no paid bar.
+export function PublicStatsSection({ withPaid = false }: { withPaid?: boolean }) {
+  const stats = usePublicStats();
+  return <PublicStatsView stats={stats} withPaid={withPaid} />;
 }
