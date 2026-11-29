@@ -10,7 +10,8 @@ export function CaptchaBox({ captcha }: { captcha: TurnstileState }) {
   if (view === 'hidden') return null;
   return (
     <div className="auth-captcha">
-      <div ref={captcha.containerRef} />
+      {/* the widget's slot: same on Login and Signup, with a fixed minimum height (the default widget is always visible) */}
+      <div ref={captcha.containerRef} className="auth-captcha__slot" />
       {view === 'failed' && (
         <p className="auth-field__error" role="alert">
           {copy.auth.common.captchaUnavailable}

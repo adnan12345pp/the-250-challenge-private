@@ -147,6 +147,12 @@
   gap: var(--space-8);
 }
 
+/* The Turnstile widget (default appearance: always visible) is 65px high. Its slot keeps that height from the first
+   render, so the form below does not jump when the widget appears. Same slot on Login and Signup. */
+.auth-captcha__slot {
+  min-height: 65px;
+}
+
 .auth-contact {
   padding: var(--space-12) var(--space-16);
   background: var(--color-surface-tint);

@@ -360,7 +360,7 @@ export const copy = {
       logout: 'Log out',
       captchaHint: 'Complete the security check to continue.',
       captchaUnavailable: 'The security check could not load. Check your connection and try again.',
-      captchaSlow: 'The security check is taking long to appear.',
+      captchaSlow: 'The security check is taking longer than usual. Please wait a moment, or try again.',
       captchaHelp:
         'If it keeps failing, turn off any ad or content blocker for this site, try another browser, or call the Trust office on {phone}.',
       captchaRetry: 'Try the security check again',
