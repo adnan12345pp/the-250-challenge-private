@@ -1,6 +1,7 @@
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy } from '../../content/copy';
+import { qrShareAvailable } from '../../lib/shareQr';
 import type { GuestUpiInfo } from '../guest/api';
 import type { RemoteState } from '../guest/hooks';
 import { PaymentPanel } from './PaymentPanel';
@@ -17,8 +18,10 @@ interface PaymentSectionProps {
 // Loading placeholder with the same structure as PaymentPanel, so nothing moves when the UPI details
 // arrive. The hint texts are the real strings, hidden, so they wrap and take the same height.
 function PaymentSkeleton() {
+  // the same decision as PaymentPanel, so the placeholder has the same buttons and hint as the real panel
+  const canShare = qrShareAvailable();
   return (
-    <div className="payment-panel" aria-busy="true">
+    <div className={canShare ? 'payment-panel payment-panel--share' : 'payment-panel'} aria-busy="true">
       <span className="visually-hidden" role="status">
         {copy.states.loading}
       </span>
@@ -29,11 +32,12 @@ function PaymentSkeleton() {
         <Skeleton variant="qr" />
       </div>
       <p className="payment-panel__hint payment-panel__ghost payment-panel__only-phone" aria-hidden="true">
-        {copy.payment.stepsPhone}
+        {canShare ? copy.payment.stepsPhoneShare : copy.payment.stepsPhone}
       </p>
       <p className="payment-panel__hint payment-panel__ghost payment-panel__only-desktop" aria-hidden="true">
         {copy.payment.scanDesktop}
       </p>
+      {canShare && <Skeleton variant="control" />}
       <Skeleton variant="control" />
       <p className="payment-panel__hint payment-panel__ghost" aria-hidden="true">
         {copy.payment.upiIdOption}

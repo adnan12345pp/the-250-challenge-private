@@ -80,14 +80,27 @@
     display: none;
   }
 
-  .payment-panel .payment-panel__save {
+  /* Save QR image is the main action; when Share QR is offered, Share is the main one and Save stays the quiet second */
+  .payment-panel:not(.payment-panel--share) .payment-panel__save {
     align-self: stretch;
     background: var(--color-primary-dark);
     color: var(--color-surface);
     box-shadow: var(--shadow-cta);
   }
 
-  .payment-panel .payment-panel__save:disabled {
+  .payment-panel--share .payment-panel__save {
+    align-self: stretch;
+  }
+
+  .payment-panel .payment-panel__share {
+    align-self: stretch;
+    background: var(--color-primary-dark);
+    color: var(--color-surface);
+    box-shadow: var(--shadow-cta);
+  }
+
+  .payment-panel .payment-panel__share:disabled,
+  .payment-panel:not(.payment-panel--share) .payment-panel__save:disabled {
     background: var(--color-border);
     color: var(--color-muted);
     box-shadow: none;

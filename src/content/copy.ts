@@ -60,6 +60,9 @@ export const copy = {
     copied: 'Copied',
     copyFailed: 'Could not copy. Select the UPI ID and copy it by hand.',
     saveQr: 'Save QR image',
+    shareQr: 'Share QR',
+    stepsPhoneShare: 'Tap Share QR and choose your UPI app, or save the QR and choose it from the gallery.',
+    shareFailed: 'Could not share the image. Use Save QR image instead.',
     saveFailed: 'Could not save the image.',
   },
   claim: {
