@@ -234,6 +234,10 @@ export const copy = {
     about: 'About',
     privacy: 'Privacy',
     navLabel: 'About and privacy',
+    // the dashboards' footer also carries the feedback link
+    navLabelWithFeedback: 'About, privacy and feedback',
+    feedback: 'Send feedback',
+    feedbackAria: 'Send feedback (opens in a new tab)',
   },
   // Static pages. The text of /about and /privacy is meant to be read and approved by the Trust before launch.
   // {phone} is the Trust office number (copy.auth.contact.officePhone).
@@ -279,7 +283,7 @@ export const copy = {
     },
     privacy: {
       title: 'Privacy',
-      updated: 'Last updated: 24 November 2026',
+      updated: 'Last updated: 30 November 2026',
       sections: [
         {
           heading: 'Who looks after your details',
@@ -313,6 +317,7 @@ export const copy = {
           paragraphs: [
             'You can see your own profiles and this month’s status. The Trust office can see all donor details and payment records, because it must check and record payments.',
             'The app is shown to you through Cloudflare. Your details are stored with Supabase, in a database in India (Mumbai). The login and sign-up pages also load a security check from Cloudflare (Turnstile) to keep bots out of the sign-up form. These providers handle the details for us and may not use them for their own purposes.',
+            'The “Send feedback” link opens an outside form (Tally) in a new tab. This app does not send any of your details to it.',
           ],
         },
         {
