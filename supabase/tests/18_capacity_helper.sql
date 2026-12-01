@@ -1,5 +1,7 @@
 -- Test Suite 18: one capacity formula (campaign_remaining_shares) for the public shares_remaining and the gates.
--- After a mid-month deactivation whose shares were reused, shares_remaining equals real capacity and is never negative.
+-- After a mid-month deactivation whose shares were reused, shares_remaining equals real capacity and is never negative,
+-- and shares_taken = 4000 - shares_remaining in every state (migration 20261201000002): unpaid deactivation frees now,
+-- verified-then-deactivated still holds, reactivation, PENDING blocking deactivation, a released verified profile.
 BEGIN;
 
 -- The helpers below (public._t_*) are created by this transaction and are called after SET ROLE anon/authenticated.
@@ -40,6 +42,27 @@ BEGIN
 END;
 $$;
 
+-- The invariant of the public figures, in every state: taken + remaining = max_shares, nothing negative, paid never
+-- above taken, and no more participants than shares taken (each active profile holds at least one share).
+CREATE FUNCTION public._t_stats_ok(p_label text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE s jsonb := public.get_public_campaign_stats();
+BEGIN
+  IF (s->>'shares_taken')::int + (s->>'shares_remaining')::int <> (s->>'max_shares')::int THEN
+    RAISE EXCEPTION 'Invariant failed (%): taken + remaining <> max: %', p_label, s;
+  END IF;
+  IF (s->>'shares_taken')::int < 0 OR (s->>'shares_remaining')::int < 0 OR (s->>'shares_paid')::int < 0 OR (s->>'total_participants')::int < 0 THEN
+    RAISE EXCEPTION 'Invariant failed (%): negative figure: %', p_label, s;
+  END IF;
+  IF (s->>'shares_paid')::int > (s->>'shares_taken')::int THEN
+    RAISE EXCEPTION 'Invariant failed (%): paid > taken: %', p_label, s;
+  END IF;
+  IF (s->>'total_participants')::int > (s->>'shares_taken')::int THEN
+    RAISE EXCEPTION 'Invariant failed (%): participants > taken: %', p_label, s;
+  END IF;
+END;
+$$;
+
 -- The public figures, read as a guest (anon), like the home screen does
 CREATE FUNCTION public._t_pub(p_key text)
 RETURNS text LANGUAGE plpgsql AS $$
@@ -60,6 +83,7 @@ DECLARE
   v_c uuid := 'cccccccc-1818-4ccc-cccc-cccccccccccc';
   v_cycle text := public.current_cycle_id();
   v_pf uuid; v_p2 uuid; v_p3 uuid;
+  v_cl3 uuid;
 BEGIN
   INSERT INTO auth.users (id, email, role, aud) VALUES
     (v_admin, 'admin18@alathariya.org', 'authenticated', 'authenticated'),
@@ -88,6 +112,8 @@ BEGIN
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(false)::text', '4000');
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(true)::text', '4000');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '4000');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '0');
+  PERFORM public._t_stats_ok('empty');
 
   -- ===== 2. Fixture: F 3000 (A), P2 5 (B), P3 3 (C) = 3008, then the cycle is initialized =====
   PERFORM public._t_as(v_a);
@@ -104,8 +130,9 @@ BEGIN
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3008');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '992');
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(false)::text', '992');
+  PERFORM public._t_stats_ok('initialized');
 
-  -- ===== 3. Mid-month deactivation (unpaid: effective now): the figure follows real capacity =====
+  -- ===== 3. Mid-month deactivation (unpaid: effective now): taken AND remaining follow real capacity =====
   PERFORM public._t_as(v_b);
   IF public.deactivate_donor_profile(v_p2)->>'status' <> 'DEACTIVATED' THEN
     RAISE EXCEPTION 'Assertion Failed: P2 should be deactivated now';
@@ -113,15 +140,19 @@ BEGIN
   PERFORM public._t_as(NULL, 'postgres');
   PERFORM public._t_expect_eq('SELECT public.allocated_shares()::text', '3003');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '997');
-  -- shares_taken is still the month's snapshot (unchanged on purpose)
-  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3008');
+  -- shares_taken follows the same helper (not the month's snapshot, which still holds the deactivated 5 shares):
+  -- taken + remaining = 4000, and the participants are the two profiles left (F and P3)
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3003');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''total_participants'')', '2');
+  PERFORM public._t_stats_ok('unpaid deactivation');
 
-  -- ===== 4. The freed shares are reused: the snapshot total passes 4000, shares_remaining stays 0, never negative =====
+  -- ===== 4. The freed shares are reused: taken is exactly 4000, remaining 0, never negative =====
   PERFORM public._t_as(v_c);
   PERFORM public.register_donor_profile('Profile Four', NULL, NULL, 997, true);
   PERFORM public._t_as(NULL, 'postgres');
   PERFORM public._t_expect_eq('SELECT public.allocated_shares()::text', '4000');
-  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '4005');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '4000');
+  PERFORM public._t_stats_ok('reused');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '0');
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(false)::text', '0');
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(true)::text', '0');
@@ -144,6 +175,9 @@ BEGIN
   PERFORM public._t_as(NULL, 'postgres');
   PERFORM public._t_expect_eq('SELECT public.allocated_shares()::text', '3995');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '5');
+  -- reactivation: P2's 5 shares are held again, taken follows (3990 after the unpaid change, 3995 now)
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3995');
+  PERFORM public._t_stats_ok('reactivated');
 
   -- ===== 6. Next month is tighter than this month: the public figure is the smaller one =====
   -- F has 2990 now and 2995 queued for next month: this month 5 free, next month 0 free
@@ -151,6 +185,9 @@ BEGIN
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(false)::text', '5');
   PERFORM public._t_expect_eq('SELECT public.campaign_remaining_shares(true)::text', '0');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '0');
+  -- the queued increase already reduced the public remaining figure, so taken follows it (taken + remaining = 4000)
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '4000');
+  PERFORM public._t_stats_ok('next month tighter');
   -- register: this-month check passes (1 <= 5), the next-month check refuses, with the same numbers
   PERFORM public._t_as(v_c);
   PERFORM public._t_expect_error('SELECT public.register_donor_profile(''Nobody'', NULL, NULL, 1, true)', '%Not enough shares available for next month. Remaining: 0.%');
@@ -163,6 +200,47 @@ BEGIN
   -- other stats are untouched
   PERFORM public._t_expect_eq('SELECT public._t_pub(''max_shares'')', '4000');
   PERFORM public._t_expect_eq('SELECT public._t_pub(''total_participants'')', '4');
+  PERFORM public._t_stats_ok('end of section 7');
+
+  -- ===== 8. Verified this month, then deactivated: effective NEXT month, so the shares still hold capacity now =====
+  -- (clear the queued change of section 6 first: this month 3995 taken, 5 free)
+  UPDATE public.commitments SET next_shares_count = NULL WHERE donor_profile_id = v_pf;
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3995');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_paid'')', '0');
+  PERFORM public._t_as(v_c);
+  v_cl3 := (public.submit_payment_claim(v_p3, v_cycle, 'UPI', '900000000018')->>'claim_id')::uuid;
+  -- a PENDING claim blocks the deactivation: nothing moves
+  PERFORM public._t_expect_error(format('SELECT public.deactivate_donor_profile(%L)', v_p3), '%Deactivation blocked: a payment claim is awaiting admin verification.%');
+  PERFORM public._t_as(NULL, 'postgres');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3995');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_paid'')', '0');
+  PERFORM public._t_stats_ok('pending blocks deactivation');
+  -- verified: paid = P3's 3 shares
+  PERFORM public._t_as(v_admin);
+  PERFORM public.verify_payment_claim(v_cl3, NULL);
+  PERFORM public._t_as(NULL, 'postgres');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_paid'')', '3');
+  PERFORM public._t_stats_ok('verified');
+  -- now the deactivation is only SCHEDULED: P3 stays active this month, its shares are still taken and still paid
+  PERFORM public._t_as(v_c);
+  IF public.deactivate_donor_profile(v_p3)->>'status' <> 'SCHEDULED' THEN
+    RAISE EXCEPTION 'Assertion Failed: verified P3 should only be scheduled for deactivation';
+  END IF;
+  PERFORM public._t_as(NULL, 'postgres');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3995');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '5');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_paid'')', '3');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''total_participants'')', '4');
+  PERFORM public._t_stats_ok('verified then deactivated');
+
+  -- ===== 9. A verified profile that no longer holds capacity (login released with the override) leaves taken AND paid =====
+  UPDATE public.donor_profiles SET is_active = false WHERE id = v_p3;
+  UPDATE public.commitments SET status = 'ENDED' WHERE donor_profile_id = v_p3;
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_taken'')', '3992');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_remaining'')', '8');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''shares_paid'')', '0');
+  PERFORM public._t_expect_eq('SELECT public._t_pub(''total_participants'')', '3');
+  PERFORM public._t_stats_ok('verified profile released');
 END $$;
 
 ROLLBACK;

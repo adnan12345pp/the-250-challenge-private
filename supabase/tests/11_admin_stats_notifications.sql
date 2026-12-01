@@ -68,6 +68,27 @@ BEGIN
 END;
 $$;
 
+-- The invariant of the public figures, in every state: taken + remaining = max_shares, nothing negative, paid never
+-- above taken, and no more participants than shares taken (each active profile holds at least one share).
+CREATE FUNCTION public._t_stats_ok(p_label text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE s jsonb := public.get_public_campaign_stats();
+BEGIN
+  IF (s->>'shares_taken')::int + (s->>'shares_remaining')::int <> (s->>'max_shares')::int THEN
+    RAISE EXCEPTION 'Invariant failed (%): taken + remaining <> max: %', p_label, s;
+  END IF;
+  IF (s->>'shares_taken')::int < 0 OR (s->>'shares_remaining')::int < 0 OR (s->>'shares_paid')::int < 0 OR (s->>'total_participants')::int < 0 THEN
+    RAISE EXCEPTION 'Invariant failed (%): negative figure: %', p_label, s;
+  END IF;
+  IF (s->>'shares_paid')::int > (s->>'shares_taken')::int THEN
+    RAISE EXCEPTION 'Invariant failed (%): paid > taken: %', p_label, s;
+  END IF;
+  IF (s->>'total_participants')::int > (s->>'shares_taken')::int THEN
+    RAISE EXCEPTION 'Invariant failed (%): participants > taken: %', p_label, s;
+  END IF;
+END;
+$$;
+
 DO $$
 DECLARE
   v_admin uuid := '11111111-1111-4111-a111-111111111111';
@@ -135,6 +156,7 @@ BEGIN
      OR (v_stats->>'shares_paid')::int <> 0 THEN
     RAISE EXCEPTION 'Assertion Failed: pre-init stats wrong: %', v_stats;
   END IF;
+  PERFORM public._t_stats_ok('before init');
   PERFORM public._t_as(v_b);
   PERFORM public.get_public_campaign_stats();
 
@@ -255,6 +277,7 @@ BEGIN
      OR (v_stats->>'shares_paid')::int <> 2 THEN
     RAISE EXCEPTION 'Assertion Failed: post-init stats wrong: %', v_stats;
   END IF;
+  PERFORM public._t_stats_ok('after init');
   PERFORM public._t_expect_eq(
     'SELECT string_agg(k, '','' ORDER BY k COLLATE "C") FROM jsonb_object_keys(public.get_public_campaign_stats()) k',
     'max_shares,shares_paid,shares_remaining,shares_taken,target_monthly_amount,total_participants,trust_name');
@@ -273,12 +296,36 @@ BEGIN
   PERFORM public._t_as(v_a);
   PERFORM public.deactivate_donor_profile(v_a1);
 
-  -- Snapshots are immutable, so shares_taken stays 15; participants drops to 4 (D1 inactive).
+  -- shares_taken follows the capacity helper (not the immutable snapshot): D1's 5 shares are free at once (unpaid
+  -- deactivation), A1's 2 shares still hold capacity this month (verified: effective next month). So taken = 15 - 5 = 10,
+  -- participants drop to 4 (D1 inactive), taken + remaining = 4000 and paid (A1's 2) is not above taken.
   PERFORM public._t_as(NULL, 'anon');
   v_stats := public.get_public_campaign_stats();
-  IF (v_stats->>'shares_taken')::int <> 15 OR (v_stats->>'total_participants')::int <> 4 THEN
+  IF (v_stats->>'shares_taken')::int <> 10 OR (v_stats->>'shares_remaining')::int <> 3990
+     OR (v_stats->>'total_participants')::int <> 4 OR (v_stats->>'shares_paid')::int <> 2 THEN
     RAISE EXCEPTION 'Assertion Failed: stats after deactivation wrong: %', v_stats;
   END IF;
+  PERFORM public._t_stats_ok('unpaid and verified deactivation');
+
+  -- A PENDING claim blocks the deactivation (B1 is PENDING): nothing moves.
+  PERFORM public._t_as(v_b);
+  PERFORM public._t_expect_error(format('SELECT public.deactivate_donor_profile(%L)', v_b1), '%Deactivation blocked: a payment claim is awaiting admin verification.%');
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_eq('SELECT public.get_public_campaign_stats()->>''shares_taken''', '10');
+  PERFORM public._t_stats_ok('pending blocks deactivation');
+
+  -- Reactivating D1 holds its 5 shares again (taken 15), deactivating it again frees them again (taken 10).
+  PERFORM public._t_as(v_d);
+  PERFORM public.reactivate_donor_profile(v_d1);
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_eq('SELECT public.get_public_campaign_stats()->>''shares_taken''', '15');
+  PERFORM public._t_expect_eq('SELECT public.get_public_campaign_stats()->>''total_participants''', '5');
+  PERFORM public._t_stats_ok('reactivated');
+  PERFORM public._t_as(v_d);
+  PERFORM public.deactivate_donor_profile(v_d1);
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_eq('SELECT public.get_public_campaign_stats()->>''shares_taken''', '10');
+  PERFORM public._t_stats_ok('deactivated again');
   -- Pledged drops to 10 (D1's 5 shares gone); realized and paid unchanged.
   PERFORM public._t_as(v_admin);
   v_res := public.admin_dashboard_summary();
@@ -507,6 +554,7 @@ BEGIN
   IF (v_stats->>'shares_paid')::int > (v_stats->>'shares_taken')::int THEN
     RAISE EXCEPTION 'Assertion Failed: more shares paid than taken: %', v_stats;
   END IF;
+  PERFORM public._t_stats_ok('after the paid shares test');
 
   RAISE NOTICE 'Test Suite 11: admin stats, lists, bulk actions, notifications and reminders PASSED.';
 END;
