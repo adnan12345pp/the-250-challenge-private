@@ -53,7 +53,6 @@ export const copy = {
     scanDesktop: 'Scan with any UPI app.',
     stepsPhone: 'Save the QR, open your UPI app, tap Scan, choose from gallery.',
     upiIdOption: 'Or pay to this UPI ID and enter the amount.',
-    tryAnotherApp: 'If a payment does not go through, try another UPI app, or use the QR or the UPI ID.',
     qrAlt: 'UPI payment QR code for ₹{amount}',
     upiIdLabel: 'UPI ID',
     copy: 'Copy',

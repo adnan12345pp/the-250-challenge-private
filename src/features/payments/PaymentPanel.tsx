@@ -160,8 +160,6 @@ export function PaymentPanel({ upiId, amount, reference = null }: PaymentPanelPr
         {feedback === 'saveFailed' && copy.payment.saveFailed}
         {feedback === 'shareFailed' && copy.payment.shareFailed}
       </p>
-
-      <p className="payment-panel__hint">{copy.payment.tryAnotherApp}</p>
     </div>
   );
 }

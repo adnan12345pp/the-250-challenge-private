@@ -46,9 +46,6 @@ function PaymentSkeleton() {
         <Skeleton variant="control" />
       </div>
       <p className="payment-panel__feedback" aria-hidden="true" />
-      <p className="payment-panel__hint payment-panel__ghost" aria-hidden="true">
-        {copy.payment.tryAnotherApp}
-      </p>
     </div>
   );
 }

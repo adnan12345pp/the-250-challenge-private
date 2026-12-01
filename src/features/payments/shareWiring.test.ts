@@ -63,3 +63,11 @@ describe('Share QR on the guest and donor payment panels', () => {
     expect(copy.payment.shareFailed).toContain('Save QR image'); // names the other way
   });
 });
+
+describe('the "try another UPI app" sentence is gone', () => {
+  it('is in neither the panel, its loading placeholder nor copy.ts', () => {
+    for (const source of [panelSource, sectionSource]) expect(source).not.toContain('tryAnotherApp');
+    expect(Object.keys(copy.payment)).not.toContain('tryAnotherApp');
+    expect(JSON.stringify(copy.payment)).not.toMatch(/does not go through|try another UPI app/i);
+  });
+});
