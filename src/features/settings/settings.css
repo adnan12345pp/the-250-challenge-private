@@ -109,7 +109,7 @@
   margin-top: var(--space-8);
 }
 
-/* Rows: Edit profile / Add family member */
+/* Rows: Edit profile / Add a new member */
 .settings-rows {
   padding: 0;
   overflow: hidden;
@@ -192,7 +192,7 @@
 
 /* .btn--danger, .btn--danger-solid and .is-loading are shared with the admin screens: see components/ui/ui.css */
 
-/* Edit profile and add family member forms */
+/* Edit profile and add a new member forms */
 .edit-profile__fields {
   display: flex;
   flex-direction: column;

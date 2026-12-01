@@ -10,7 +10,7 @@ interface ProfileLinksProps {
   profileCount: number;
 }
 
-// "Edit profile" and "Add family member" rows. At the limit the second row is a plain text row, not a link.
+// "Edit profile" and "Add a new member" rows. At the limit the second row is a plain text row, not a link.
 export function ProfileLinks({ profileId, profileCount }: ProfileLinksProps) {
   const query = `?p=${encodeURIComponent(profileId)}`;
   const canAdd = canAddProfile(profileCount);

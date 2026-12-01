@@ -114,7 +114,7 @@ export const copy = {
     active: 'Active',
     editRow: 'Edit profile',
     editRowSub: 'Name and care of',
-    addRow: 'Add family member',
+    addRow: 'Add a new member',
     addRowSub: '{count} of {max} profiles on this login',
     addRowFull: 'You have reached the limit of {max} profiles on this login.',
     sharesTitle: 'Monthly shares',
@@ -167,7 +167,7 @@ export const copy = {
     },
   },
   addMember: {
-    title: 'Add family member',
+    title: 'Add a new member',
     back: 'Back to settings',
     intro: 'Add another donor profile on this login. Each profile has its own shares and its own monthly payment.',
     submit: 'Add profile',

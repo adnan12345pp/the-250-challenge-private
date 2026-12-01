@@ -11,7 +11,7 @@ import { SettingsProfile } from './SettingsProfile';
 import '../dashboard/dashboard.css';
 import './settings.css';
 
-// /settings: per-profile settings (edit, add a family member, shares, deactivate / reactivate) and log out.
+// /settings: per-profile settings (edit, add a new member, shares, deactivate / reactivate) and log out.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
   const location = useLocation();
