@@ -216,3 +216,14 @@
   margin-top: var(--space-4);
   accent-color: var(--color-primary-dark);
 }
+
+/* "Back to settings" on the voluntary change-password page */
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  margin-bottom: var(--space-8);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}

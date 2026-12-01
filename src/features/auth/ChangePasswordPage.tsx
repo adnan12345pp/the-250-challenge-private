@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
@@ -7,6 +7,8 @@ import { validatePassword } from '../../lib/password';
 import { completePasswordChange, fetchIsAdmin } from './api';
 import type { AuthErrorKey } from './errors';
 import { LogoutButton } from './LogoutButton';
+import { mustChangePassword } from './mustChange';
+import { useAuth } from './useAuth';
 import { PasswordField } from './PasswordField';
 import './auth.css';
 
@@ -26,6 +28,11 @@ function messageFor(reason: 'empty' | 'too_short' | 'too_long' | 'mismatch'): st
 // Shown after an admin reset (must_change_password) and also reachable by any signed-in user.
 export function ChangePasswordPage() {
   const navigate = useNavigate();
+  const auth = useAuth();
+  // After an admin reset the page is forced and works exactly as before; opened from Settings it is the voluntary flow
+  // (own title, a Back link, and a confirmation on Settings afterwards).
+  const forced = mustChangePassword(auth.user);
+  const backTo = auth.isAdmin === true ? '/admin' : '/settings';
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -53,16 +60,25 @@ export function ChangePasswordPage() {
     setPassword('');
     setConfirm('');
     const isAdmin = await fetchIsAdmin();
-    navigate(isAdmin ? '/admin' : '/dashboard', { replace: true });
+    if (forced) {
+      navigate(isAdmin ? '/admin' : '/dashboard', { replace: true });
+    } else {
+      navigate(isAdmin ? '/admin' : '/settings', { replace: true, state: isAdmin ? undefined : { notice: copy.auth.changePassword.done } });
+    }
   }
 
   return (
     <main className="auth-page">
       <Card aria-labelledby="change-password-title">
+        {!forced && (
+          <Link className="auth-back" to={backTo}>
+            <span aria-hidden="true">←</span> {copy.auth.changePassword.back}
+          </Link>
+        )}
         <h1 id="change-password-title" className="auth-title">
-          {copy.auth.changePassword.title}
+          {forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle}
         </h1>
-        <p className="auth-intro">{copy.auth.changePassword.intro}</p>
+        <p className="auth-intro">{forced ? copy.auth.changePassword.intro : copy.auth.changePassword.voluntaryIntro}</p>
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
           <PasswordField

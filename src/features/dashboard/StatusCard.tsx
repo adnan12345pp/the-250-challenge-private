@@ -1,9 +1,11 @@
+import { Link } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
 import { formatNumber, formatShares } from '../../lib/format';
 import {
   describeState,
+  changeSharesPath,
   earlierPendingNotice,
   formatCycleLabel,
   nextMonthAmount,
@@ -75,6 +77,12 @@ export function StatusCard({ status }: { status: MyStatus }) {
           <dd>{status.expected_amount === null ? '—' : `₹${formatNumber(status.expected_amount)}`}</dd>
         </div>
       </dl>
+
+      {status.is_active && (
+        <Link className="status-card__change-shares" to={changeSharesPath(status.profile_id)}>
+          {copy.dashboard.changeShares}
+        </Link>
+      )}
 
       {status.next_shares !== null && (
         <p className="status-card__next">

@@ -3,6 +3,7 @@ import logo from '../../assets/logo.webp';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
+import { GearIcon } from '../../components/ui/icons';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy } from '../../content/copy';
 import { e164FromAuthPhone } from '../../lib/phone';
@@ -32,8 +33,9 @@ export function Dashboard() {
           <span className="dash-header__name">{copy.brand.headerName}</span>
         </div>
         {selectedId ? (
-          <Link className="btn btn--secondary" to={`/settings?p=${encodeURIComponent(selectedId)}`}>
-            {copy.dashboard.settingsLink}
+          <Link className="btn btn--secondary dash-header__settings" to={`/settings?p=${encodeURIComponent(selectedId)}`}>
+            <GearIcon />
+            <span>{copy.dashboard.settingsLink}</span>
           </Link>
         ) : (
           <LogoutButton />

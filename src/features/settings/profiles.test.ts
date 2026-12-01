@@ -72,8 +72,8 @@ describe('profile limit', () => {
     expect(canAddProfile(11)).toBe(false);
   });
 
-  it('shows "N of 10 profiles" and the limit message', () => {
-    expect(profileCountText(3)).toBe('3 of 10 profiles on this login');
-    expect(profileLimitText()).toBe('You have reached the limit of 10 profiles on this login.');
+  it('shows "N of 10 members" and the limit message', () => {
+    expect(profileCountText(3)).toBe('3 of 10 members on this login');
+    expect(profileLimitText()).toBe('You have reached the limit of 10 members on this login.');
   });
 });

@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -8,6 +9,7 @@ import { formatNumber } from '../../lib/format';
 import { getMyStatus } from '../dashboard/api';
 import { SHARE_PRICE_RUPEES, type MyStatus } from '../dashboard/status';
 import { usePublicStats, useRemote } from '../guest/hooks';
+import { scrollToShares, wantsSharesCard } from './anchor';
 import { LifecycleCard } from './LifecycleCard';
 import { ProfileLinks } from './ProfileLinks';
 import { ShareCard } from './ShareCard';
@@ -134,6 +136,15 @@ export function SettingsProfile({ profileId, profileCount, initialNotice, onProf
   const { state, reload } = useRemote(load);
   const stats = usePublicStats();
   const [notice, setNotice] = useState<string | null>(initialNotice);
+  const { hash } = useLocation();
+  const scrolled = useRef(false);
+
+  // /settings?p=<id>#shares: scroll to the share card ONCE, after the status has loaded and the card is drawn (never
+  // again after a save, which redraws the card).
+  useEffect(() => {
+    if (scrolled.current || state.status !== 'ready' || !wantsSharesCard(hash)) return;
+    scrolled.current = scrollToShares();
+  }, [state.status, hash]);
 
   if (state.status === 'loading') return <SettingsSkeleton profileCount={profileCount} />;
 

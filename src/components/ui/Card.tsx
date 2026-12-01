@@ -4,12 +4,13 @@ import './ui.css';
 interface CardProps {
   children: ReactNode;
   className?: string;
+  id?: string;
   'aria-labelledby'?: string;
 }
 
-export function Card({ children, className, 'aria-labelledby': labelledBy }: CardProps) {
+export function Card({ children, className, id, 'aria-labelledby': labelledBy }: CardProps) {
   return (
-    <section className={className ? `card ${className}` : 'card'} aria-labelledby={labelledBy}>
+    <section id={id} className={className ? `card ${className}` : 'card'} aria-labelledby={labelledBy}>
       {children}
     </section>
   );

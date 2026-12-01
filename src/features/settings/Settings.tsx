@@ -67,6 +67,18 @@ export function Settings() {
           </>
         )}
 
+        <Card className="settings-rows">
+          <Link className="settings-row" to="/change-password">
+            <span className="settings-row__text">
+              <span className="settings-row__title">{copy.settings.changePasswordRow}</span>
+              <span className="settings-row__sub">{copy.settings.changePasswordSub}</span>
+            </span>
+            <span className="settings-row__chevron" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </Card>
+
         <div className="settings-logout">
           <LogoutButton />
         </div>

@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/Card';
 import { copy, fill } from '../../content/copy';
 import { formatNumber, formatShares } from '../../lib/format';
 import { SHARE_PRICE_RUPEES, formatCycleLabel, type MyStatus } from '../dashboard/status';
+import { SHARES_ANCHOR } from './anchor';
 import { requestShareChange } from './api';
 import {
   effectiveText,
@@ -62,7 +63,7 @@ export function ShareCard({ status, remaining, onRetryStats, onStart, onChanged 
   }
 
   return (
-    <Card className="share-card" aria-labelledby={`${ids}-title`}>
+    <Card id={SHARES_ANCHOR} className="share-card" aria-labelledby={`${ids}-title`}>
       <h2 id={`${ids}-title`} className="card__title">
         {copy.settings.sharesTitle}
       </h2>

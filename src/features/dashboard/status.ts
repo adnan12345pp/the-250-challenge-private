@@ -162,6 +162,11 @@ export function earlierPendingNotice(status: MyStatus): string | null {
   return `${earlier} ${fill(copy.dashboard.earlierPendingPay, { month: formatCycleLabel(status.cycle_id) })}`;
 }
 
+// The Settings page at one member's share card: /settings?p=<id>#shares (Settings scrolls to the card once it is drawn).
+export function changeSharesPath(profileId: string): string {
+  return `/settings?p=${encodeURIComponent(profileId)}#shares`;
+}
+
 // "2026-11" -> "November 2026". Anything that is not YYYY-MM is returned unchanged.
 export function formatCycleLabel(cycleId: string): string {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(cycleId);

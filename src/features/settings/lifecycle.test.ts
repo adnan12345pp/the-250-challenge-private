@@ -56,7 +56,7 @@ describe('confirmText', () => {
   it('says when it stops, what happens to the shares, and that a verified month needs nothing more', () => {
     expect(confirmText(status(), 'deactivateNow')).toMatch(/stops now/);
     expect(confirmText(status(), 'deactivateNow')).toContain('2 shares');
-    expect(confirmText(status({ shares: 1 }), 'deactivateNow')).toContain('1 share go');
+    expect(confirmText(status({ shares: 1 }), 'deactivateNow')).toContain('(1 share) go back');
     const next = confirmText(status({ payment_status: 'VERIFIED' }), 'deactivateNext');
     expect(next).toContain('November 2026');
     expect(next).toContain('December 2026');
