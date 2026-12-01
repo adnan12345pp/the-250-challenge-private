@@ -33,3 +33,5 @@ pnpm-debug.log*
 code.md
 
 launch.json
+# Screenshots taken to review the UI (never committed)
+screenshots/

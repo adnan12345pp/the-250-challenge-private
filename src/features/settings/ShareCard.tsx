@@ -1,9 +1,7 @@
 import { useId, useRef, useState } from 'react';
-import { Card } from '../../components/ui/Card';
 import { copy, fill } from '../../content/copy';
 import { formatNumber, formatShares } from '../../lib/format';
 import { SHARE_PRICE_RUPEES, formatCycleLabel, type MyStatus } from '../dashboard/status';
-import { SHARES_ANCHOR } from './anchor';
 import { requestShareChange } from './api';
 import {
   effectiveText,
@@ -63,13 +61,13 @@ export function ShareCard({ status, remaining, onRetryStats, onStart, onChanged 
   }
 
   return (
-    <Card id={SHARES_ANCHOR} className="share-card" aria-labelledby={`${ids}-title`}>
-      <h2 id={`${ids}-title`} className="card__title">
+    <div className="settings-block share-block" role="group" aria-labelledby={`${ids}-title`}>
+      <h3 id={`${ids}-title`} className="share-block__title">
         {copy.settings.sharesTitle}
-      </h2>
-      <p className="share-card__hint">{copy.settings.sharesHint}</p>
+      </h3>
+      <p className="share-block__hint">{copy.settings.sharesHint}</p>
 
-      <div className="auth-stepper share-card__stepper" role="group" aria-labelledby={`${ids}-title`}>
+      <div className="auth-stepper share-block__stepper">
         <button
           type="button"
           className="btn btn--secondary auth-stepper__button"
@@ -93,16 +91,14 @@ export function ShareCard({ status, remaining, onRetryStats, onStart, onChanged 
         </button>
       </div>
 
-      <p className="auth-amount share-card__amount">
-        {fill(copy.settings.amountLine, { amount: formatNumber(plan.targetAmount) })}
-      </p>
+      <p className="share-block__amount">{fill(copy.settings.amountLine, { amount: formatNumber(plan.targetAmount) })}</p>
 
-      <p className="share-card__effective" aria-live="polite">
+      <p className="share-block__effective" aria-live="polite">
         {allowed ? effectiveText(plan, status) : copy.settings.inactiveNote}
       </p>
 
       {remaining === null && allowed && (
-        <p className="share-card__stats-error">
+        <p className="share-block__line">
           {copy.settings.statsError}{' '}
           <button type="button" className="share-card__link" onClick={onRetryStats}>
             {copy.states.retry}
@@ -110,38 +106,37 @@ export function ShareCard({ status, remaining, onRetryStats, onStart, onChanged 
         </p>
       )}
 
-      <p className="share-card__queued">
-        {status.next_shares !== null &&
-          fill(copy.settings.queuedNote, {
+      {/* the scheduled change is only repeated here while the stepper shows something else: when it shows the
+          scheduled number, the line above ("Takes effect from ...") already says it */}
+      {status.next_shares !== null && value !== status.next_shares && (
+        <p className="share-block__line share-block__queued">
+          {fill(copy.settings.queuedNote, {
             shares: formatShares(status.next_shares),
             amount: formatNumber(status.next_shares * SHARE_PRICE_RUPEES),
             month: formatCycleLabel(nextCycleOf(status.cycle_id)),
           })}
-      </p>
+        </p>
+      )}
 
-      <p className="share-card__error" role="alert">
+      {/* only drawn when there is an error: no reserved empty line */}
+      <p className="share-block__error" role="alert">
         {error}
       </p>
 
-      <button
-        type="button"
-        className="btn btn--primary btn--block"
-        disabled={!canSave}
-        onClick={() => void submit(value)}
-      >
+      <button type="button" className="btn btn--primary btn--block share-block__save" disabled={!canSave} onClick={() => void submit(value)}>
         {busy ? copy.settings.saving : copy.settings.save}
       </button>
 
       {status.next_shares !== null && allowed && (
         <button
           type="button"
-          className="btn btn--secondary btn--block share-card__cancel"
+          className="btn btn--secondary btn--block share-block__cancel"
           disabled={busy}
           onClick={() => void submit(status.shares ?? bounds.min)}
         >
           {copy.settings.cancelQueued}
         </button>
       )}
-    </Card>
+    </div>
   );
 }

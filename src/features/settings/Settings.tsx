@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
@@ -5,23 +6,26 @@ import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy } from '../../content/copy';
 import { GuestFooter } from '../guest/GuestFooter';
-import { ProfileSwitcher } from '../dashboard/ProfileSwitcher';
 import { useProfiles } from '../dashboard/useProfiles';
-import { AccountCard } from './AccountCard';
+import { AccountRows } from './AccountCard';
+import { MemberSelect } from './MemberSelect';
 import { AddMemberRow } from './ProfileLinks';
+import { SettingsGroup, SettingsSection } from './SettingsSection';
 import { SettingsProfile } from './SettingsProfile';
 import '../dashboard/dashboard.css';
 import '../guest/guest.css'; // the footer (About, Privacy, Send feedback) is the guest footer
 import './settings.css';
 
-// /settings, top to bottom: the member chooser, then for the chosen member the shares, Edit details and a quiet
-// Deactivate / Reactivate; then Add a new member; then Account (Change password, Log out); then the footer links.
+// /settings is a grouped list. Top to bottom: Back and the title; MEMBER (a one-row selector when there is more than
+// one member, then ONE card for the chosen member: name and shares, Edit details, Deactivate / Reactivate); MORE
+// (Add a new member); ACCOUNT (Change password, Log out); the footer links.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
   const location = useLocation();
   const handedOver = ((location.state ?? null) as { notice?: unknown } | null)?.notice;
-  const initialNotice = typeof handedOver === 'string' ? handedOver : null;
+  const [notice, setNotice] = useState<string | null>(typeof handedOver === 'string' ? handedOver : null);
   const back = selectedId ? `/dashboard?p=${encodeURIComponent(selectedId)}` : '/dashboard';
+  const selected = profiles.find((profile) => profile.id === selectedId) ?? null;
 
   return (
     <div className="dash-page">
@@ -32,7 +36,9 @@ export function Settings() {
         <h1 className="settings-header__title">{copy.settings.title}</h1>
       </header>
 
-      <main className="dash-main">
+      <main className="settings-main">
+        {notice && <Notice>{notice}</Notice>}
+
         {state.status === 'loading' && !hasData && (
           <Card>
             <span className="visually-hidden" role="status">
@@ -58,21 +64,38 @@ export function Settings() {
           </Notice>
         )}
 
-        {hasData && selectedId !== null && (
+        {hasData && selected !== null && (
           <>
-            {profiles.length > 1 && <ProfileSwitcher profiles={profiles} selectedId={selectedId} onSelect={select} />}
-            <SettingsProfile
-              key={selectedId}
-              profileId={selectedId}
-              initialNotice={initialNotice}
-              onProfilesChanged={reload}
-            />
+            <SettingsSection label={copy.settings.sectionMember}>
+              {profiles.length > 1 && (
+                <MemberSelect
+                  profiles={profiles}
+                  selectedId={selected.id}
+                  onSelect={(id) => {
+                    setNotice(null);
+                    select(id);
+                  }}
+                />
+              )}
+              <SettingsProfile key={selected.id} profile={selected} onNotice={setNotice} onProfilesChanged={reload} />
+            </SettingsSection>
+
+            <SettingsSection label={copy.settings.sectionMore}>
+              <SettingsGroup>
+                <AddMemberRow profileId={selected.id} profileCount={profiles.length} />
+              </SettingsGroup>
+            </SettingsSection>
           </>
         )}
 
-        {hasData && selectedId !== null && <AddMemberRow profileId={selectedId} profileCount={profiles.length} />}
-
-        <AccountCard />
+        {/* not while the member list is still loading, so nothing below the loading card moves when it arrives */}
+        {(hasData || state.status === 'error') && (
+          <SettingsSection label={copy.settings.accountTitle}>
+            <SettingsGroup>
+              <AccountRows />
+            </SettingsGroup>
+          </SettingsSection>
+        )}
       </main>
       <GuestFooter />
     </div>

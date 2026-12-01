@@ -27,3 +27,11 @@ export function profileCountText(count: number): string {
 export function profileLimitText(): string {
   return fill(copy.settings.addRowFull, { max: MAX_PROFILES });
 }
+
+// The text of one option in the member selector on Settings: "Name · C/o X". A deactivated member gets
+// "(Deactivated)" right after the name, so a long "care of" part is what a narrow row cuts off, never the marker.
+// Plain text (a native select cannot show a chip).
+export function memberOptionLabel(profile: { full_name: string; care_of: string | null; is_active: boolean }): string {
+  const name = profile.is_active ? profile.full_name : `${profile.full_name} ${copy.settings.optionDeactivated}`;
+  return profile.care_of ? `${name} · ${fill(copy.dashboard.careOf, { name: profile.care_of })}` : name;
+}

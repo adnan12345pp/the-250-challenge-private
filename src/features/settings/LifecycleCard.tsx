@@ -13,8 +13,9 @@ interface LifecycleCardProps {
   onChanged: (notice: string) => void;
 }
 
-// Deactivate / reactivate: a quiet line at the end of the member's section (not a card of its own), with confirm text
-// that depends on the payment status (rules: see lifecycle.ts). The rules and the API calls are unchanged.
+// The row of a member's group that deactivates or reactivates (rules: see lifecycle.ts, unchanged). It is the last
+// row of the group: red "Deactivate this member" (no subtitle while there is nothing to explain), "Reactivate this
+// member" or "Cancel deactivation" with a one-line explanation. Tapping it opens the same confirm step as before.
 export function LifecycleCard({ status, onStart, onChanged }: LifecycleCardProps) {
   const ids = useId();
   const kind = describeLifecycle(status);
@@ -40,72 +41,73 @@ export function LifecycleCard({ status, onStart, onChanged }: LifecycleCardProps
     }
   }
 
-  const info =
+  // the subtitle only when there is something to explain (nothing for a plain active member)
+  const sub =
     kind === 'blockedPending'
       ? copy.lifecycle.blockedPending
       : kind === 'scheduled'
         ? fill(copy.lifecycle.scheduledInfo, { month: formatCycleLabel(status.deactivated_from_cycle ?? '') })
         : kind === 'inactive'
           ? copy.lifecycle.inactiveInfo
-          : copy.lifecycle.activeInfo;
+          : null;
 
   const confirmKind = kind === 'deactivateNow' || kind === 'deactivateNext' || kind === 'inactive' ? kind : null;
 
+  if (confirming && confirmKind) {
+    return (
+      <div className="settings-block lifecycle-confirm" role="group" aria-label={confirmText(status, confirmKind)}>
+        <p className="lifecycle-confirm__text">{confirmText(status, confirmKind)}</p>
+        <button
+          type="button"
+          className={kind === 'inactive' ? 'btn btn--primary btn--block' : 'btn btn--danger-solid btn--block'}
+          disabled={busy}
+          onClick={() => void run(() => (kind === 'inactive' ? reactivateProfile(status.profile_id) : deactivateProfile(status.profile_id)))}
+        >
+          {busy ? copy.lifecycle.working : kind === 'inactive' ? copy.lifecycle.reactivateYes : copy.lifecycle.confirmYes}
+        </button>
+        <button type="button" className="btn btn--secondary btn--block" disabled={busy} onClick={() => setConfirming(false)}>
+          {kind === 'inactive' ? copy.lifecycle.cancel : copy.lifecycle.keep}
+        </button>
+        <p className="lifecycle-confirm__error" role="alert">
+          {error}
+        </p>
+      </div>
+    );
+  }
+
+  const title =
+    kind === 'scheduled'
+      ? copy.lifecycle.cancelScheduled
+      : kind === 'inactive'
+        ? copy.lifecycle.reactivateButton
+        : copy.lifecycle.deactivateButton;
+  const danger = kind === 'deactivateNow' || kind === 'deactivateNext' || kind === 'blockedPending';
+  // reactivating (or cancelling a scheduled deactivation) is the good direction: the brand green, not red
+  const disabled = kind === 'blockedPending' || (kind === 'scheduled' && busy);
+
   return (
-    <section className="lifecycle-quiet" aria-labelledby={`${ids}-title`}>
-      <h2 id={`${ids}-title`} className="visually-hidden">
+    <div className="settings-lifecycle" role="group" aria-labelledby={`${ids}-title`}>
+      <h3 id={`${ids}-title`} className="visually-hidden">
         {copy.lifecycle.title}
-      </h2>
-      <p className="lifecycle-quiet__info">{info}</p>
-
-      {confirming && confirmKind ? (
-        <div className="lifecycle-card__confirm" role="group" aria-label={confirmText(status, confirmKind)}>
-          <p className="lifecycle-card__confirm-text">{confirmText(status, confirmKind)}</p>
-          <button
-            type="button"
-            className={kind === 'inactive' ? 'btn btn--primary btn--block' : 'btn btn--danger-solid btn--block'}
-            disabled={busy}
-            onClick={() => void run(() => (kind === 'inactive' ? reactivateProfile(status.profile_id) : deactivateProfile(status.profile_id)))}
-          >
-            {busy ? copy.lifecycle.working : kind === 'inactive' ? copy.lifecycle.reactivateYes : copy.lifecycle.confirmYes}
-          </button>
-          <button type="button" className="btn btn--secondary btn--block" disabled={busy} onClick={() => setConfirming(false)}>
-            {kind === 'inactive' ? copy.lifecycle.cancel : copy.lifecycle.keep}
-          </button>
-        </div>
-      ) : (
-        <>
-          {(kind === 'deactivateNow' || kind === 'deactivateNext') && (
-            <button type="button" className="lifecycle-quiet__action lifecycle-quiet__action--danger" onClick={() => setConfirming(true)}>
-              {copy.lifecycle.deactivateButton}
-            </button>
-          )}
-          {kind === 'blockedPending' && (
-            <button type="button" className="lifecycle-quiet__action lifecycle-quiet__action--danger" disabled>
-              {copy.lifecycle.deactivateButton}
-            </button>
-          )}
-          {kind === 'scheduled' && (
-            <button
-              type="button"
-              className="lifecycle-quiet__action"
-              disabled={busy}
-              onClick={() => void run(() => reactivateProfile(status.profile_id))}
-            >
-              {busy ? copy.lifecycle.working : copy.lifecycle.cancelScheduled}
-            </button>
-          )}
-          {kind === 'inactive' && (
-            <button type="button" className="lifecycle-quiet__action" onClick={() => setConfirming(true)}>
-              {copy.lifecycle.reactivateButton}
-            </button>
-          )}
-        </>
-      )}
-
-      <p className="lifecycle-quiet__error" role="alert">
+      </h3>
+      <button
+        type="button"
+        className={`settings-row settings-row--button${danger ? ' settings-row--danger' : ' settings-row--positive'}`}
+        disabled={disabled}
+        onClick={() => {
+          if (kind === 'scheduled') void run(() => reactivateProfile(status.profile_id));
+          else setConfirming(true);
+        }}
+      >
+        <span className="settings-row__text">
+          <span className="settings-row__title">{kind === 'scheduled' && busy ? copy.lifecycle.working : title}</span>
+          {sub && <span className="settings-row__sub">{sub}</span>}
+        </span>
+      </button>
+      {/* only drawn when there is an error: no reserved empty line */}
+      <p className="settings-lifecycle__error" role="alert">
         {error}
       </p>
-    </section>
+    </div>
   );
 }

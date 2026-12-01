@@ -1,8 +1,12 @@
+/* Settings is a grouped list: small capital labels, one card per group, rows with dividers inside a card.
+   One spacing scale: 24px between sections, 8px from a label to its card, 20px inner padding (the same as the
+   dashboard cards), rows at least 56px high. */
+
 .settings-header {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  padding: var(--space-12) 0 var(--space-8);
+  padding: var(--space-12) 0 var(--space-16);
 }
 
 .settings-header__back {
@@ -21,108 +25,118 @@
   font-size: var(--text-title-page);
 }
 
-/* Share card */
-.share-card {
+.settings-main {
   display: flex;
   flex-direction: column;
+  gap: var(--space-24);
 }
 
-.share-card__hint {
-  margin: var(--space-4) 0 var(--space-16);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
-.share-card__stepper {
-  justify-content: center;
-}
-
-.share-card__stepper-skeleton {
+.settings-section {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
 }
 
-.share-card__stepper-skeleton .skeleton {
-  width: 100%;
-  max-width: 220px;
-}
-
-.share-card__amount {
-  margin: var(--space-12) 0 var(--space-4);
-  text-align: center;
-}
-
-/* Two lines are reserved for the effective-date text, so the card does not move while the stepper changes it. */
-.share-card__effective {
-  min-height: calc(2 * 1.5em);
-  margin: 0 0 var(--space-8);
+.settings-label {
+  margin: 0;
+  padding: 0 var(--space-4);
   color: var(--color-muted);
   font-size: var(--text-caption);
-  text-align: center;
-}
-
-.share-card__stats-error {
-  margin: 0 0 var(--space-8);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
-.share-card__link {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--color-primary-dark);
-  font: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.share-card__queued {
-  min-height: var(--space-20);
-  margin: 0 0 var(--space-8);
-  color: var(--color-heading);
-  font-size: var(--text-caption);
-  text-align: center;
-}
-
-.share-card__error {
-  min-height: var(--space-20);
-  margin: 0 0 var(--space-8);
-  color: var(--color-error);
-  font-size: var(--text-caption);
-  text-align: center;
-}
-
-.share-card__cancel {
-  margin-top: var(--space-8);
-}
-
-/* Rows: Edit profile / Add a new member */
-.settings-rows {
+/* A grouped card: blocks and rows separated by hairlines, nothing else floating around them */
+.settings-group {
   padding: 0;
   overflow: hidden;
 }
 
+/* "Change shares" opens Settings at this card: leave a little air above it */
+.settings-group[id] {
+  scroll-margin-top: var(--space-16);
+}
+
+.settings-group.card > * + * {
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-block {
+  padding: var(--space-16) var(--space-20);
+}
+
+/* The member selector: one row, a native select, same card look as a group */
+.settings-select {
+  position: relative;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.settings-select__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 calc(var(--space-20) + 28px) 0 var(--space-20);
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--color-heading);
+  font: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+}
+
+.settings-select__chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-20);
+  display: flex;
+  color: var(--color-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The one row pattern: title, optional subtitle, optional chevron; at least 56px high, 20px side padding */
 .settings-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
-  min-height: calc(var(--control-height) + var(--space-16));
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
   padding: var(--space-12) var(--space-20);
+  background: none;
+  border: 0;
+  border-radius: 0;
   color: var(--color-heading);
+  font: inherit;
+  text-align: left;
   text-decoration: none;
 }
 
-.settings-row + .settings-row {
-  border-top: 1px solid var(--color-border);
+a.settings-row,
+button.settings-row {
+  cursor: pointer;
+}
+
+.settings-row:focus-visible,
+.settings-select__input:focus-visible {
+  outline-offset: -2px;
 }
 
 .settings-row__text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 2px;
   min-width: 0;
 }
 
@@ -138,32 +152,170 @@
 .settings-row__chevron {
   color: var(--color-muted);
   font-size: var(--text-title-section);
+  line-height: 1;
 }
 
-.settings-row--disabled .settings-row__title {
+.settings-row--disabled .settings-row__title,
+.settings-row:disabled .settings-row__title {
   color: var(--color-muted);
 }
 
-/* Deactivate / reactivate */
-.lifecycle-card {
-  display: flex;
-  flex-direction: column;
+.settings-row:disabled {
+  cursor: default;
 }
 
-.lifecycle-card__info {
-  min-height: calc(3 * 1.5em);
-  margin: var(--space-8) 0 var(--space-12);
+.settings-row--danger .settings-row__title {
+  color: var(--color-error);
+}
+
+.settings-row--positive .settings-row__title {
+  color: var(--color-primary-dark);
+}
+
+.settings-row--danger:disabled .settings-row__title {
+  color: var(--color-muted);
+}
+
+/* The member's name and status */
+.member-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-bottom: var(--space-12);
+}
+
+.member-head__text {
+  min-width: 0;
+}
+
+.member-head__name {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  overflow-wrap: anywhere;
+}
+
+.member-head__sub {
+  margin: 2px 0 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
 }
 
-.lifecycle-card__confirm {
+/* Monthly shares: the same block as the member's name (no divider between them) */
+.settings-group > .share-block {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.share-block__title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.share-block__hint {
+  margin: 2px 0 var(--space-12);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.share-block__stepper {
+  justify-content: center;
+}
+
+.share-block__stepper-skeleton {
+  display: flex;
+  justify-content: center;
+}
+
+.share-block__stepper-skeleton .skeleton {
+  width: 100%;
+  max-width: 220px;
+}
+
+.share-block__amount {
+  margin: var(--space-8) 0 0;
+  color: var(--color-primary-dark);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ONE line is reserved for what the change means (a longer text may take a second line while it is shown) */
+.share-block__effective {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.share-block__line {
+  margin: var(--space-8) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.share-block__queued {
+  color: var(--color-heading);
+}
+
+.share-block__error {
+  margin: var(--space-8) 0 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.share-block__error:empty {
+  display: none;
+}
+
+.share-block__save {
+  margin-top: var(--space-16);
+}
+
+.share-block__cancel {
+  margin-top: var(--space-8);
+}
+
+.share-block > .skeleton--control:last-child {
+  margin-top: var(--space-16);
+}
+
+.share-card__link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Deactivate / reactivate: the last row of the member's group, with the confirm step opening in its place */
+.settings-lifecycle__error {
+  margin: 0;
+  padding: 0 var(--space-20) var(--space-12);
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.settings-lifecycle__error:empty {
+  display: none;
+}
+
+.lifecycle-confirm {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
 }
 
-.lifecycle-card__confirm-text {
+.lifecycle-confirm__text {
   margin: 0 0 var(--space-4);
   padding: var(--space-12);
   background: var(--color-surface-tint);
@@ -171,17 +323,20 @@
   color: var(--color-heading);
 }
 
-.lifecycle-card__error {
-  min-height: var(--space-20);
-  margin: var(--space-8) 0 0;
+.lifecycle-confirm__error {
+  margin: 0;
   color: var(--color-error);
   font-size: var(--text-caption);
   text-align: center;
 }
 
+.lifecycle-confirm__error:empty {
+  display: none;
+}
+
 /* .btn--danger, .btn--danger-solid and .is-loading are shared with the admin screens: see components/ui/ui.css */
 
-/* Edit profile and add a new member forms */
+/* Edit details and add a new member forms */
 .edit-profile__fields {
   display: flex;
   flex-direction: column;
@@ -202,76 +357,4 @@
 .add-member__intro {
   margin: 0;
   color: var(--color-muted);
-}
-
-
-/* Deactivate / reactivate as a quiet line at the end of the member's section (replaces the old card) */
-.lifecycle-quiet {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 0 var(--space-4);
-}
-
-.lifecycle-quiet__info {
-  min-height: calc(3 * 1.5em);
-  margin: 0 0 var(--space-4);
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
-.lifecycle-quiet__action {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--color-primary-dark);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.lifecycle-quiet__action--danger {
-  color: var(--color-error);
-}
-
-.lifecycle-quiet__action:disabled {
-  color: var(--color-muted);
-  cursor: default;
-  text-decoration: none;
-}
-
-.lifecycle-quiet .lifecycle-card__confirm {
-  align-self: stretch;
-}
-
-.lifecycle-quiet__error {
-  align-self: stretch;
-  min-height: var(--space-20);
-  margin: var(--space-4) 0 0;
-  color: var(--color-error);
-  font-size: var(--text-caption);
-}
-
-/* Section titles on Settings (Account) and the row that holds the Log out button */
-.settings-section-title {
-  margin: var(--space-8) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.settings-account {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.settings-row--action {
-  justify-content: flex-start;
 }

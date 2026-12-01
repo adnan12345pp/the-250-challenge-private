@@ -115,7 +115,12 @@ export const copy = {
     editRowSub: 'Name and care of',
     addRow: 'Add a new member',
     addRowSub: '{count} of {max} members on this login',
+    // section labels of the grouped list (shown in capitals by the stylesheet)
+    sectionMember: 'Member',
+    sectionMore: 'More',
     accountTitle: 'Account',
+    // marks a deactivated member in the member selector
+    optionDeactivated: '(Deactivated)',
     changePasswordRow: 'Change password',
     changePasswordSub: 'Choose a new password for your login',
     addRowFull: 'You have reached the limit of {max} members on this login.',
