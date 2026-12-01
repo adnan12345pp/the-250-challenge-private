@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import logo from '../../assets/logo.webp';
 import { Card } from '../../components/ui/Card';
 import { copy } from '../../content/copy';
+import { useHomePath } from '../auth/useHomePath';
 import { fillSection, type InfoSection } from './fillSection';
 import './info.css';
 
@@ -13,14 +14,15 @@ interface InfoPageProps {
 
 // A plain reading page (About, Privacy): brand header, one card, links between the pages.
 export function InfoPage({ title, updated, sections }: InfoPageProps) {
+  const home = useHomePath();
   return (
     <div className="info-page">
       <header className="info-header">
-        <Link className="info-header__brand" to="/home">
+        <Link className="info-header__brand" to={home}>
           <img className="info-header__logo" src={logo} alt="" />
           <span className="info-header__name">{copy.brand.headerName}</span>
         </Link>
-        <Link className="btn btn--secondary" to="/home">
+        <Link className="btn btn--secondary" to={home}>
           {copy.pages.backHome}
         </Link>
       </header>
