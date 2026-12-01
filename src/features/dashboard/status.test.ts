@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   describeState,
+  earlierPendingNotice,
   formatCycleLabel,
+  parseEarlierPendingCycle,
   parseMyStatus,
   parseProfiles,
   pickProfile,
@@ -23,6 +25,7 @@ const payload = {
   payment_ref: 'K7M4XQ',
   status_reason: null,
   status_reason_kind: null,
+  earlier_pending_cycle: null,
 };
 
 function status(overrides: Partial<MyStatus> = {}): MyStatus {
@@ -170,5 +173,46 @@ describe('pickProfile', () => {
   it('returns null for an empty list', () => {
     expect(pickProfile([], 'a')).toBeNull();
     expect(pickProfile([], null)).toBeNull();
+  });
+});
+
+describe('earlier_pending_cycle (a claim of an earlier month still being checked)', () => {
+  it('is read as a month, and missing, null or malformed means nothing earlier (never throws)', () => {
+    expect(parseMyStatus({ ...payload, earlier_pending_cycle: '2026-11' }).earlier_pending_cycle).toBe('2026-11');
+    const { earlier_pending_cycle: _omitted, ...older } = payload;
+    expect(parseMyStatus(older).earlier_pending_cycle).toBeNull(); // frontend deployed before the migration
+    expect(parseMyStatus({ ...payload, earlier_pending_cycle: null }).earlier_pending_cycle).toBeNull();
+    for (const bad of ['', 'November', '2026-13', '2026-00', '2026-1', '2026-11-01', ' 2026-11', 5, {}, [], true]) {
+      expect(parseMyStatus({ ...payload, earlier_pending_cycle: bad }).earlier_pending_cycle).toBeNull();
+      expect(parseEarlierPendingCycle(bad)).toBeNull();
+    }
+  });
+
+  it('shows nothing without an earlier pending month', () => {
+    expect(earlierPendingNotice(status())).toBeNull();
+  });
+
+  it('names the earlier month and says December (this month) still has to be paid, while the pay card is shown', () => {
+    const text = earlierPendingNotice(status({ cycle_id: '2026-12', earlier_pending_cycle: '2026-11' }));
+    expect(text).toBe('Your payment for November 2026 is still being checked by the Trust office. You still need to pay for December 2026.');
+    // a rejected claim of this month can pay again: the pay card is shown, so the sentence is too
+    expect(earlierPendingNotice(status({ cycle_id: '2026-12', earlier_pending_cycle: '2026-10', payment_status: 'REJECTED' }))).toContain('You still need to pay for December 2026.');
+  });
+
+  it('drops the "still need to pay" sentence when nothing can be paid now, and never says this month is paid', () => {
+    const base = { cycle_id: '2026-12', earlier_pending_cycle: '2026-11' } as const;
+    const only = 'Your payment for November 2026 is still being checked by the Trust office.';
+    expect(earlierPendingNotice(status({ ...base, payment_status: 'VERIFIED', can_pay: false }))).toBe(only);
+    expect(earlierPendingNotice(status({ ...base, payment_status: 'PENDING', can_pay: false }))).toBe(only);
+    expect(earlierPendingNotice(status({ ...base, can_pay: false }))).toBe(only); // month not open yet
+    expect(earlierPendingNotice(status({ ...base, is_active: false, can_pay: false }))).toBe(only); // deactivated
+    for (const s of [status(base), status({ ...base, payment_status: 'VERIFIED' }), status({ ...base, can_pay: false })]) {
+      expect(earlierPendingNotice(s)).not.toMatch(/\bpaid\b.*(December|this month)|is paid|verified/i);
+    }
+  });
+
+  it('does not change what the pay card does: showPay depends on the current month only', () => {
+    expect(describeState(status({ earlier_pending_cycle: '2026-11' })).showPay).toBe(true);
+    expect(describeState(status({ earlier_pending_cycle: '2026-11' }))).toEqual(describeState(status()));
   });
 });

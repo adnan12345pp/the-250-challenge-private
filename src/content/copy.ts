@@ -100,6 +100,9 @@ export const copy = {
     rejected: 'Your last claim was not accepted. You can pay and submit again.',
     reversed: 'Your earlier payment was reversed by the Trust office. You can pay and submit again.',
     statusReason: 'Reason from the Trust office: {reason}',
+    // a claim of an earlier month is still waiting for the Trust office (information only, it does not block paying)
+    earlierPending: 'Your payment for {month} is still being checked by the Trust office.',
+    earlierPendingPay: 'You still need to pay for {month}.',
     switcherTitle: 'Choose a profile',
     switcherDeactivated: 'Deactivated',
     noShares: 'No commitment found for this profile.',

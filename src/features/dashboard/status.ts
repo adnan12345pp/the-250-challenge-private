@@ -1,4 +1,5 @@
 // Current-month status of one donor profile (get_my_current_status) and the profile list.
+import { copy, fill } from '../../content/copy';
 
 export type PaymentStatus = 'NOT_PAID' | 'PENDING' | 'VERIFIED' | 'REJECTED';
 
@@ -20,6 +21,9 @@ export interface MyStatus {
   // the latest record of the month; null in every other state.
   status_reason: string | null;
   status_reason_kind: StatusReasonKind | null;
+  // The oldest EARLIER month (YYYY-MM) in which this profile's claim is still waiting for the Trust office, else null.
+  // Read tolerantly: a database without the field, or a value that is not a month, means no notice.
+  earlier_pending_cycle: string | null;
 }
 
 export type StatusReasonKind = 'REJECTED' | 'REVERSED';
@@ -83,7 +87,15 @@ export function parseMyStatus(data: unknown): MyStatus {
     payment_ref: (d.payment_ref ?? null) as string | null,
     status_reason: kind === null ? null : reason,
     status_reason_kind: kind,
+    earlier_pending_cycle: parseEarlierPendingCycle(d.earlier_pending_cycle),
   };
+}
+
+const CYCLE_ID = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// Tolerant on purpose (never throws): missing, null or anything that is not a YYYY-MM month is "nothing earlier".
+export function parseEarlierPendingCycle(value: unknown): string | null {
+  return typeof value === 'string' && CYCLE_ID.test(value) ? value : null;
 }
 
 export function parseProfiles(data: unknown): ProfileSummary[] {
@@ -138,6 +150,16 @@ export function describeState(status: MyStatus): DashboardState {
         ? { kind: 'pay', scheduledFrom, showPay: true }
         : { kind: 'notOpen', scheduledFrom, showPay: false };
   }
+}
+
+// The notice above the pay card for a claim of an EARLIER month that is still being checked, or null. It is only
+// information: it never blocks paying this month and never says this month is paid. The "still need to pay" sentence is
+// added only while the pay card is actually shown (not for a verified, pending, deactivated or not-yet-open month).
+export function earlierPendingNotice(status: MyStatus): string | null {
+  if (status.earlier_pending_cycle === null) return null;
+  const earlier = fill(copy.dashboard.earlierPending, { month: formatCycleLabel(status.earlier_pending_cycle) });
+  if (!describeState(status).showPay) return earlier;
+  return `${earlier} ${fill(copy.dashboard.earlierPendingPay, { month: formatCycleLabel(status.cycle_id) })}`;
 }
 
 // "2026-11" -> "November 2026". Anything that is not YYYY-MM is returned unchanged.

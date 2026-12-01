@@ -4,6 +4,7 @@ import { copy, fill } from '../../content/copy';
 import { formatNumber, formatShares } from '../../lib/format';
 import {
   describeState,
+  earlierPendingNotice,
   formatCycleLabel,
   nextMonthAmount,
   type DashboardState,
@@ -48,6 +49,7 @@ export function StatusCard({ status }: { status: MyStatus }) {
   const state = describeState(status);
   const badge = chip(status, state);
   const note = message(status, state);
+  const earlier = earlierPendingNotice(status);
 
   return (
     <Card className="status-card">
@@ -83,6 +85,7 @@ export function StatusCard({ status }: { status: MyStatus }) {
         </p>
       )}
 
+      {earlier !== null && <Notice>{earlier}</Notice>}
       {state.scheduledFrom && (
         <Notice>{fill(copy.dashboard.deactivationScheduled, { month: formatCycleLabel(state.scheduledFrom) })}</Notice>
       )}
