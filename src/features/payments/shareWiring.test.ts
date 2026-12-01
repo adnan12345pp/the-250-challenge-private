@@ -58,7 +58,7 @@ describe('Share QR on the guest and donor payment panels', () => {
 
   it('has plain copy for the share button, its hint and its failure', () => {
     expect(copy.payment.shareQr).toBe('Share QR');
-    expect(copy.payment.stepsPhoneShare).toBe('Tap Share QR and choose your UPI app, or save the QR and choose it from the gallery.');
+    expect(copy.payment.stepsPhoneShare).toBe('Share the QR or save it, then scan it from your gallery in your UPI app.');
     expect(copy.payment.shareFailed).toBe('Could not share the image. Use Save QR image instead.');
     expect(copy.payment.shareFailed).toContain('Save QR image'); // names the other way
   });
