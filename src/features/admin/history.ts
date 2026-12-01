@@ -98,6 +98,17 @@ export function parseMonthParam(value: string | null): string | null {
   return value !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null;
 }
 
+// The month the History page shows. ?month=all -> every month (null); ?month=2026-11 -> that month; no month in the
+// address -> the current month (so the admin sees this month's payments at once), except when one profile is opened
+// from "View history", which shows all of its months.
+export const ALL_MONTHS = 'all';
+export function resolveMonth(value: string | null, current: string, profileId: string | null): string | null {
+  if (value === ALL_MONTHS) return null;
+  const month = parseMonthParam(value);
+  if (month !== null) return month;
+  return profileId === null ? current : null;
+}
+
 // ?profile=<uuid> (from "View history" on a profile) -> the id; anything else -> null
 export function parseProfileParam(value: string | null): string | null {
   return value !== null && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;

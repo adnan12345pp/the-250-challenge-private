@@ -7,6 +7,7 @@ import {
   parseHistory,
   parseHistoryFilter,
   parseMonthParam,
+  resolveMonth,
   parseProfileParam,
   type HistoryRow,
 } from './history';
@@ -184,5 +185,19 @@ describe('reset password answers', () => {
     expect(readErrorCode({})).toBeNull();
     expect(readErrorCode(null)).toBeNull();
     expect(readErrorCode({ error: 5 })).toBeNull();
+  });
+});
+
+describe('resolveMonth (History month default)', () => {
+  it('defaults to the current month, "all" means every month, a valid month wins', () => {
+    expect(resolveMonth(null, '2026-12', null)).toBe('2026-12');
+    expect(resolveMonth('', '2026-12', null)).toBe('2026-12');
+    expect(resolveMonth('garbage', '2026-12', null)).toBe('2026-12');
+    expect(resolveMonth('all', '2026-12', null)).toBeNull();
+    expect(resolveMonth('2026-11', '2026-12', null)).toBe('2026-11');
+  });
+  it('one profile opened from "View history" still shows all its months', () => {
+    expect(resolveMonth(null, '2026-12', 'p')).toBeNull();
+    expect(resolveMonth('2026-11', '2026-12', 'p')).toBe('2026-11');
   });
 });

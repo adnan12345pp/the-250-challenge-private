@@ -5,7 +5,7 @@ import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
 import { getHistory } from './api';
 import { ClaimCard } from './ClaimCard';
-import { currentCycleIST, HISTORY_FILTERS, parseHistoryFilter, parseMonthParam, parseProfileParam, type HistoryRow } from './history';
+import { ALL_MONTHS, currentCycleIST, HISTORY_FILTERS, parseHistoryFilter, parseMonthParam, parseProfileParam, resolveMonth, type HistoryRow } from './history';
 import { useListParams } from './listParams';
 import { Pager } from './Pager';
 import { useKeptRemote } from './useKeptRemote';
@@ -39,10 +39,10 @@ function noop() {
 export function HistoryPage() {
   const { params, search, page, text, setText, update } = useListParams();
   const filter = parseHistoryFilter(params.get('status'));
-  const month = parseMonthParam(params.get('month'));
   const profileId = parseProfileParam(params.get('profile'));
   const [flash, setFlash] = useState<string | null>(null);
   const currentCycle = currentCycleIST();
+  const month = resolveMonth(params.get('month'), currentCycle, profileId);
 
   const load = useCallback(() => getHistory({ profileId, month, filter, search, page }), [profileId, month, filter, search, page]);
   const list = useKeptRemote(load);
@@ -113,7 +113,7 @@ export function HistoryPage() {
           className="admin-input"
           type="month"
           value={month ?? ''}
-          onChange={(event) => update({ month: parseMonthParam(event.target.value), page: null })}
+          onChange={(event) => update({ month: parseMonthParam(event.target.value) ?? ALL_MONTHS, page: null })}
         />
         <span className="pay-row__field-note">{copy.admin.history.monthHint}</span>
       </div>

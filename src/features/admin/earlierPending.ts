@@ -9,7 +9,7 @@ import { isPreviousMonth, parseHistory, type HistoryRow } from './history';
 export const EARLIER_PENDING_LIMIT = 200;
 
 // History with only the PENDING claims of every month
-export const EARLIER_PENDING_LINK = '/admin/history?status=PENDING';
+export const EARLIER_PENDING_LINK = '/admin/history?status=PENDING&month=all';
 
 export interface EarlierPending {
   count: number;
