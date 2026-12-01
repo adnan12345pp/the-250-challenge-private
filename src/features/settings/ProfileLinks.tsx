@@ -4,20 +4,11 @@ import { copy } from '../../content/copy';
 import { canAddProfile, profileCountText, profileLimitText } from './profiles';
 import './settings.css';
 
-interface ProfileLinksProps {
-  profileId: string;
-  // all profiles on this login, deactivated ones included (they count towards the limit)
-  profileCount: number;
-}
-
-// "Edit profile" and "Add a new member" rows. At the limit the second row is a plain text row, not a link.
-export function ProfileLinks({ profileId, profileCount }: ProfileLinksProps) {
-  const query = `?p=${encodeURIComponent(profileId)}`;
-  const canAdd = canAddProfile(profileCount);
-
+// "Edit details" row of the selected member.
+export function EditDetailsRow({ profileId }: { profileId: string }) {
   return (
     <Card className="settings-rows">
-      <Link className="settings-row" to={`/settings/profile${query}`}>
+      <Link className="settings-row" to={`/settings/profile?p=${encodeURIComponent(profileId)}`}>
         <span className="settings-row__text">
           <span className="settings-row__title">{copy.settings.editRow}</span>
           <span className="settings-row__sub">{copy.settings.editRowSub}</span>
@@ -26,8 +17,24 @@ export function ProfileLinks({ profileId, profileCount }: ProfileLinksProps) {
           ›
         </span>
       </Link>
+    </Card>
+  );
+}
+
+interface AddMemberRowProps {
+  // the selected member (the Add screen goes back to it)
+  profileId: string;
+  // all members on this login, deactivated ones included (they count towards the limit)
+  profileCount: number;
+}
+
+// "Add a new member" with the "x of 10 members" count. At the limit it is a plain text row, not a link.
+export function AddMemberRow({ profileId, profileCount }: AddMemberRowProps) {
+  const canAdd = canAddProfile(profileCount);
+  return (
+    <Card className="settings-rows">
       {canAdd ? (
-        <Link className="settings-row" to={`/settings/add-member${query}`}>
+        <Link className="settings-row" to={`/settings/add-member?p=${encodeURIComponent(profileId)}`}>
           <span className="settings-row__text">
             <span className="settings-row__title">{copy.settings.addRow}</span>
             <span className="settings-row__sub">{profileCountText(profileCount)}</span>

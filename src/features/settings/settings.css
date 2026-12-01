@@ -21,17 +21,6 @@
   font-size: var(--text-title-page);
 }
 
-.settings-summary {
-  margin: var(--space-12) 0 0;
-  color: var(--color-heading);
-  font-weight: 600;
-}
-
-.settings-logout {
-  display: flex;
-  justify-content: center;
-}
-
 /* Share card */
 .share-card {
   display: flex;
@@ -215,3 +204,74 @@
   color: var(--color-muted);
 }
 
+
+/* Deactivate / reactivate as a quiet line at the end of the member's section (replaces the old card) */
+.lifecycle-quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 var(--space-4);
+}
+
+.lifecycle-quiet__info {
+  min-height: calc(3 * 1.5em);
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.lifecycle-quiet__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lifecycle-quiet__action--danger {
+  color: var(--color-error);
+}
+
+.lifecycle-quiet__action:disabled {
+  color: var(--color-muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+.lifecycle-quiet .lifecycle-card__confirm {
+  align-self: stretch;
+}
+
+.lifecycle-quiet__error {
+  align-self: stretch;
+  min-height: var(--space-20);
+  margin: var(--space-4) 0 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+}
+
+/* Section titles on Settings (Account) and the row that holds the Log out button */
+.settings-section-title {
+  margin: var(--space-8) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.settings-account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.settings-row--action {
+  justify-content: flex-start;
+}

@@ -1,5 +1,4 @@
 import { useId, useRef, useState } from 'react';
-import { Card } from '../../components/ui/Card';
 import { copy, fill } from '../../content/copy';
 import { formatCycleLabel, type MyStatus } from '../dashboard/status';
 import { deactivateProfile, reactivateProfile, type LifecycleOutcome } from './api';
@@ -14,7 +13,8 @@ interface LifecycleCardProps {
   onChanged: (notice: string) => void;
 }
 
-// Deactivate / reactivate, with confirm text that depends on the payment status (rules: see lifecycle.ts).
+// Deactivate / reactivate: a quiet line at the end of the member's section (not a card of its own), with confirm text
+// that depends on the payment status (rules: see lifecycle.ts). The rules and the API calls are unchanged.
 export function LifecycleCard({ status, onStart, onChanged }: LifecycleCardProps) {
   const ids = useId();
   const kind = describeLifecycle(status);
@@ -52,11 +52,11 @@ export function LifecycleCard({ status, onStart, onChanged }: LifecycleCardProps
   const confirmKind = kind === 'deactivateNow' || kind === 'deactivateNext' || kind === 'inactive' ? kind : null;
 
   return (
-    <Card className="lifecycle-card" aria-labelledby={`${ids}-title`}>
-      <h2 id={`${ids}-title`} className="card__title">
+    <section className="lifecycle-quiet" aria-labelledby={`${ids}-title`}>
+      <h2 id={`${ids}-title`} className="visually-hidden">
         {copy.lifecycle.title}
       </h2>
-      <p className="lifecycle-card__info">{info}</p>
+      <p className="lifecycle-quiet__info">{info}</p>
 
       {confirming && confirmKind ? (
         <div className="lifecycle-card__confirm" role="group" aria-label={confirmText(status, confirmKind)}>
@@ -76,19 +76,19 @@ export function LifecycleCard({ status, onStart, onChanged }: LifecycleCardProps
       ) : (
         <>
           {(kind === 'deactivateNow' || kind === 'deactivateNext') && (
-            <button type="button" className="btn btn--danger btn--block" onClick={() => setConfirming(true)}>
+            <button type="button" className="lifecycle-quiet__action lifecycle-quiet__action--danger" onClick={() => setConfirming(true)}>
               {copy.lifecycle.deactivateButton}
             </button>
           )}
           {kind === 'blockedPending' && (
-            <button type="button" className="btn btn--danger btn--block" disabled>
+            <button type="button" className="lifecycle-quiet__action lifecycle-quiet__action--danger" disabled>
               {copy.lifecycle.deactivateButton}
             </button>
           )}
           {kind === 'scheduled' && (
             <button
               type="button"
-              className="btn btn--secondary btn--block"
+              className="lifecycle-quiet__action"
               disabled={busy}
               onClick={() => void run(() => reactivateProfile(status.profile_id))}
             >
@@ -96,16 +96,16 @@ export function LifecycleCard({ status, onStart, onChanged }: LifecycleCardProps
             </button>
           )}
           {kind === 'inactive' && (
-            <button type="button" className="btn btn--primary btn--block" onClick={() => setConfirming(true)}>
+            <button type="button" className="lifecycle-quiet__action" onClick={() => setConfirming(true)}>
               {copy.lifecycle.reactivateButton}
             </button>
           )}
         </>
       )}
 
-      <p className="lifecycle-card__error" role="alert">
+      <p className="lifecycle-quiet__error" role="alert">
         {error}
       </p>
-    </Card>
+    </section>
   );
 }

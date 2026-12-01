@@ -4,14 +4,18 @@ import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy } from '../../content/copy';
-import { LogoutButton } from '../auth/LogoutButton';
+import { GuestFooter } from '../guest/GuestFooter';
 import { ProfileSwitcher } from '../dashboard/ProfileSwitcher';
 import { useProfiles } from '../dashboard/useProfiles';
+import { AccountCard } from './AccountCard';
+import { AddMemberRow } from './ProfileLinks';
 import { SettingsProfile } from './SettingsProfile';
 import '../dashboard/dashboard.css';
+import '../guest/guest.css'; // the footer (About, Privacy, Send feedback) is the guest footer
 import './settings.css';
 
-// /settings: per-profile settings (edit, add a new member, shares, deactivate / reactivate) and log out.
+// /settings, top to bottom: the member chooser, then for the chosen member the shares, Edit details and a quiet
+// Deactivate / Reactivate; then Add a new member; then Account (Change password, Log out); then the footer links.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
   const location = useLocation();
@@ -60,29 +64,17 @@ export function Settings() {
             <SettingsProfile
               key={selectedId}
               profileId={selectedId}
-              profileCount={profiles.length}
               initialNotice={initialNotice}
               onProfilesChanged={reload}
             />
           </>
         )}
 
-        <Card className="settings-rows">
-          <Link className="settings-row" to="/change-password">
-            <span className="settings-row__text">
-              <span className="settings-row__title">{copy.settings.changePasswordRow}</span>
-              <span className="settings-row__sub">{copy.settings.changePasswordSub}</span>
-            </span>
-            <span className="settings-row__chevron" aria-hidden="true">
-              ›
-            </span>
-          </Link>
-        </Card>
+        {hasData && selectedId !== null && <AddMemberRow profileId={selectedId} profileCount={profiles.length} />}
 
-        <div className="settings-logout">
-          <LogoutButton />
-        </div>
+        <AccountCard />
       </main>
+      <GuestFooter />
     </div>
   );
 }

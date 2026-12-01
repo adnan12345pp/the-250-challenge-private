@@ -110,7 +110,6 @@ export const copy = {
   settings: {
     title: 'Settings',
     back: 'Back to dashboard',
-    summaryLine: 'Shares: {count} · ₹{amount} a month',
     active: 'Active',
     editRow: 'Edit details',
     editRowSub: 'Name and care of',
