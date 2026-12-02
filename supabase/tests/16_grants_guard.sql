@@ -91,7 +91,7 @@ DECLARE
   v_fn_anon text[] := ARRAY['get_guest_upi_info()', 'get_public_campaign_stats()'];
   -- AUTH: signed-in users; each body must check auth.uid()
   v_fn_auth text[] := ARRAY[
-    'deactivate_donor_profile(uuid)', 'get_my_current_status(uuid)', 'get_payment_instructions()', 'is_admin()',
+    'deactivate_donor_profile(uuid)', 'get_my_current_status(uuid)', 'get_my_payment_history(uuid,text,integer,integer)', 'get_payment_instructions()', 'is_admin()',
     'mark_notification_read(uuid)', 'reactivate_donor_profile(uuid)',
     'register_donor_profile(text,text,text,integer,boolean)', 'request_share_change(uuid,integer)',
     'submit_payment_claim(uuid,text,text,text,text,text)', 'update_donor_profile_details(uuid,text,text)'];
