@@ -101,7 +101,7 @@ DECLARE
     'admin_login_impact(uuid)',
     'admin_dashboard_summary()', 'admin_list_payments(text,text,text,integer,integer)',
     'admin_list_profiles(text,text,integer,integer)', 'admin_payment_history(text,integer,integer)',
-    'admin_payment_queue(text,text,boolean,integer,integer)', 'admin_profile_directory(text,text,integer,integer)',
+    'admin_payment_queue(text,text,boolean,integer,integer,text)', 'admin_profile_directory(text,text,integer,integer)',
     'admin_send_notification(text,uuid[],text,text)', 'admin_send_reminders(text,uuid[])',
     'bulk_reject_claims(uuid[],text)', 'bulk_verify_claims(uuid[],text)',
     'initialize_cycle_commitments(text)', 'reject_payment_claim(uuid,text)',

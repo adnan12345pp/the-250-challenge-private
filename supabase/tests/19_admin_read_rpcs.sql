@@ -48,6 +48,7 @@ DECLARE
   v_c uuid := 'cccccccc-1919-4ccc-cccc-cccccccccccc';
   v_d uuid := 'dddddddd-1919-4ddd-dddd-dddddddddddd';
   v_cycle text := public.current_cycle_id();
+  v_prev text := to_char(to_date(public.current_cycle_id() || '-01', 'YYYY-MM-DD') - interval '1 month', 'YYYY-MM');
   v_p1 uuid; v_p2 uuid; v_p3 uuid; v_p4 uuid; v_p5 uuid; v_p6 uuid; v_p7 uuid;
   v_c1 uuid; v_c2 uuid; v_c3 uuid; v_c4 uuid; v_c5 uuid; v_c7 uuid;
   v_vp7 uuid;
@@ -274,6 +275,58 @@ BEGIN
   PERFORM public._t_expect_eq('SELECT public.admin_cycle_overview()->''totals''->>''participants''', '6');
   PERFORM public._t_expect_eq('SELECT max(total_count)::text FROM public.admin_profile_directory()', '7');
   PERFORM public._t_expect_eq('SELECT max(total_count)::text FROM public.admin_claim_history()', '6');
+
+  -- ===== 6. The queue of an EARLIER month (p_cycle_id, migration 20261202000001) =====
+  -- Fixture: last month as it looks after the roll (initialized, no longer active), with snapshots of three profiles
+  -- and two claims: P1 still PENDING, P2 REJECTED, P6 (deactivated since, unpaid) no claim.
+  PERFORM public._t_as(NULL, 'postgres');
+  INSERT INTO public.campaign_cycles (id, cycle_label, start_date, end_date, due_date, initialization_status, is_active)
+  VALUES (v_prev, 'Previous test cycle', to_date(v_prev || '-01', 'YYYY-MM-DD'),
+          (to_date(v_prev || '-01', 'YYYY-MM-DD') + interval '1 month - 1 day')::date,
+          (to_date(v_prev || '-01', 'YYYY-MM-DD') + interval '9 days')::date, 'INITIALIZED', false);
+  INSERT INTO public.cycle_commitments (cycle_id, donor_profile_id, commitment_id, committed_shares, expected_amount)
+  SELECT v_prev, c.donor_profile_id, c.id, c.shares_count, (c.shares_count * 250.00)::numeric(12,2)
+  FROM public.commitments c WHERE c.donor_profile_id IN (v_p1, v_p2, v_p6);
+  INSERT INTO public.payment_claims (donor_profile_id, cycle_id, commitment_id, claimed_amount, shares_covered, payment_method, reference_no, status, rejection_reason)
+  SELECT c.donor_profile_id, v_prev, c.id, (c.shares_count * 250.00), c.shares_count, 'UPI',
+         CASE WHEN c.donor_profile_id = v_p1 THEN 'PREV00000001' ELSE 'PREV00000002' END,
+         CASE WHEN c.donor_profile_id = v_p1 THEN 'PENDING' ELSE 'REJECTED' END,
+         CASE WHEN c.donor_profile_id = v_p1 THEN NULL ELSE 'Amount does not match' END
+  FROM public.commitments c WHERE c.donor_profile_id IN (v_p1, v_p2);
+
+  PERFORM public._t_as(v_admin);
+  -- null, blank and the current month's own id all mean the current month, which is unaffected
+  PERFORM public._t_expect_eq('SELECT count(*)::text FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, NULL)', '6');
+  PERFORM public._t_expect_eq('SELECT count(*)::text FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, ''  '')', '6');
+  PERFORM public._t_expect_eq(format('SELECT count(*)::text FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, %L)', v_cycle), '6');
+  PERFORM public._t_expect_eq('SELECT count(*)::text FROM public.admin_payment_queue(''PENDING'')', '3');
+  -- the earlier month lists only that month's rows, with that month's claim and status
+  PERFORM public._t_expect_eq(
+    format('SELECT string_agg(full_name || ''/'' || payment_status || ''/'' || COALESCE(reference_no, ''-''), ''|'') FROM (SELECT * FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, %L)) s', v_prev),
+    'Amina Khan/PENDING/PREV00000001|Bilal Ahmed/REJECTED/PREV00000002');
+  PERFORM public._t_expect_eq(format('SELECT max(total_count)::text FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, %L)', v_prev), '2');
+  PERFORM public._t_expect_eq(format('SELECT string_agg(full_name, ''|'') FROM (SELECT full_name FROM public.admin_payment_queue(''PENDING'', NULL, false, 25, 0, %L)) s', v_prev), 'Amina Khan');
+  PERFORM public._t_expect_eq(format('SELECT count(*)::text FROM public.admin_payment_queue(NULL, ''amina khan'', false, 25, 0, %L)', v_prev), '1');
+  PERFORM public._t_expect_eq(format('SELECT count(*)::text FROM public.admin_payment_queue(NULL, ''111111111111'', false, 25, 0, %L)', v_prev), '0');
+  -- "include deactivated" keeps today's rule (today's state of the profile)
+  PERFORM public._t_expect_eq(format('SELECT count(*)::text FROM public.admin_payment_queue(NULL, NULL, true, 25, 0, %L)', v_prev), '3');
+  -- the tab counts of that month (admin_cycle_overview) agree with the queue
+  PERFORM public._t_expect_eq(format('SELECT public.admin_cycle_overview(%L)->''totals''->>''pending_count''', v_prev), '1');
+  PERFORM public._t_expect_eq(format('SELECT public.admin_cycle_overview(%L)->''totals''->>''rejected_count''', v_prev), '1');
+  PERFORM public._t_expect_eq(format('SELECT public.admin_cycle_overview(%L)->''totals''->>''participants''', v_prev), '2');
+  PERFORM public._t_expect_eq(format('SELECT public.admin_cycle_overview(%L)->''cycle''->>''is_current''', v_prev), 'false');
+  PERFORM public._t_expect_eq(format('SELECT public.admin_cycle_overview(%L)->''cycle''->>''claims_open''', v_prev), 'false');
+  -- a month with no cycle lists nothing; a bad month is refused
+  PERFORM public._t_expect_eq('SELECT count(*)::text FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, ''2020-01'')', '0');
+  PERFORM public._t_expect_error('SELECT * FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, ''2026-13'')', '%Invalid cycle ID format%');
+  PERFORM public._t_expect_error('SELECT * FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, ''november'')', '%Invalid cycle ID format%');
+  -- the earlier month is no less protected
+  PERFORM public._t_as(NULL, 'anon');
+  PERFORM public._t_expect_error(format('SELECT * FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, %L)', v_prev), '%permission denied%');
+  PERFORM public._t_as(v_a);
+  PERFORM public._t_expect_error(format('SELECT * FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, %L)', v_prev), 'Unauthorized%');
+  PERFORM public._t_as(NULL, 'service_role');
+  PERFORM public._t_expect_eq(format('SELECT count(*)::text FROM public.admin_payment_queue(NULL, NULL, false, 25, 0, %L)', v_prev), '2');
 END $$;
 
 ROLLBACK;
