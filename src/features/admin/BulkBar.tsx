@@ -14,12 +14,14 @@ interface BulkBarProps {
   onClear: () => void;
   // something changed on the server: reload the list
   onChanged: () => void;
+  // the label of the month when it is an EARLIER one, else null
+  earlierMonth?: string | null;
 }
 
 // Bulk verify / reject for ticked Pending rows only. There is no "verify all": the admin ticks rows, sees the count
 // and the total, and confirms that each one was checked against the account statement. The RPCs skip a claim that
 // is no longer pending and report which ones; skipped rows stay ticked.
-export function BulkBar({ selection, onClear, onChanged }: BulkBarProps) {
+export function BulkBar({ selection, onClear, onChanged, earlierMonth = null }: BulkBarProps) {
   const text = copy.admin.payments.bulk;
   const [mode, setMode] = useState<Mode>('idle');
   const [checked, setChecked] = useState(false);
@@ -115,6 +117,7 @@ export function BulkBar({ selection, onClear, onChanged }: BulkBarProps) {
       {mode === 'verify' && (
         <>
           <p className="pay-row__panel-title">{fill(text.verifyTitle, { count: formatNumber(count), amount })}</p>
+          {earlierMonth !== null && <p className="pay-row__warn">{fill(copy.admin.payments.earlier.bulkVerify, { month: earlierMonth })}</p>}
           <label className="admin-check">
             <input type="checkbox" checked={checked} disabled={busy} onChange={(event) => setChecked(event.target.checked)} />
             <span>{text.checked}</span>
@@ -133,6 +136,7 @@ export function BulkBar({ selection, onClear, onChanged }: BulkBarProps) {
       {mode === 'reject' && (
         <>
           <p className="pay-row__panel-title">{fill(text.rejectTitle, { count: formatNumber(count), amount })}</p>
+          {earlierMonth !== null && <p className="pay-row__warn">{fill(copy.admin.payments.earlier.bulkReject, { month: earlierMonth })}</p>}
           <ReasonField
             value={reason}
             onChange={(value) => {

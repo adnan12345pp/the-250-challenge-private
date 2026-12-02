@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { copy, fill } from '../../content/copy';
 import { formatNumber, formatRupees } from '../../lib/format';
 import { rejectClaim, reverseVerifiedPayment, verifyClaim, type ActionOutcome } from './api';
@@ -24,14 +25,15 @@ interface PaymentCardProps {
   onToggle: (row: QueueRow) => void;
   // an action finished: say what happened (or nothing, to just refresh the list)
   onDone: (notice: string | null) => void;
-  onFindUtr: (utr: string) => void;
+  // the label of the month ("November 2026") when it is an EARLIER one, else null
+  earlierMonth?: string | null;
   // loading placeholder: same card, nothing clickable
   ghost?: boolean;
 }
 
-// One profile's payment this month. The reference is shown next to the UTR as a hint; no button here ever
+// One profile's payment in the shown month. The reference is shown next to the UTR as a hint; no button here ever
 // acts on a reference, and every action asks again (inline, no modal) before it calls the database.
-export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost = false }: PaymentCardProps) {
+export function PaymentCard({ row, selected, onToggle, onDone, earlierMonth = null, ghost = false }: PaymentCardProps) {
   const [mode, setMode] = useState<Mode>('idle');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -135,9 +137,8 @@ export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost 
         {row.utr_other_claims > 0 && row.reference_no && (
           <div className="pay-row__warn">
             <span>{pluralText(row.utr_other_claims, payment.duplicateOne, payment.duplicateMany)}</span>
-            <button type="button" onClick={() => onFindUtr(row.reference_no ?? '')}>
-              {payment.findDuplicate}
-            </button>
+            {/* History searches every month, so the other claim is found wherever it is */}
+            <Link to={`/admin/history?month=all&q=${encodeURIComponent(row.reference_no)}`}>{payment.findDuplicate}</Link>
           </div>
         )}
         {reasonShown && <p className="pay-row__reason">{fill(payment.rejectedReason, { reason: reasonShown })}</p>}
@@ -169,6 +170,7 @@ export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost 
                 ? fill(payment.verifyConfirmUtr, { amount, utr: row.reference_no })
                 : fill(payment.verifyConfirmNoUtr, { amount, name: row.full_name })}
             </p>
+            {earlierMonth !== null && <p className="pay-row__warn">{fill(payment.earlier.verify, { month: earlierMonth })}</p>}
             <div className="pay-row__panel-buttons">
               <button
                 type="button"
@@ -188,6 +190,7 @@ export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost 
         {mode === 'reject' && (
           <>
             <p className="pay-row__panel-title">{payment.rejectIntro}</p>
+            {earlierMonth !== null && <p className="pay-row__warn">{fill(payment.earlier.reject, { month: earlierMonth })}</p>}
             <ReasonField
               value={reason}
               onChange={(value) => {
@@ -218,7 +221,8 @@ export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost 
         {mode === 'reverse' && (
           <>
             <p className="pay-row__panel-title">{payment.reverseIntro}</p>
-            <p className="pay-row__panel-text">{payment.reverseBody}</p>
+            {earlierMonth !== null && <p className="pay-row__warn">{fill(payment.earlier.reverse, { month: earlierMonth })}</p>}
+            <p className="pay-row__panel-text">{earlierMonth === null ? payment.reverseBody : payment.earlier.reverseBody}</p>
             <ReasonField
               value={reason}
               onChange={(value) => {
@@ -236,7 +240,10 @@ export function PaymentCard({ row, selected, onToggle, onDone, onFindUtr, ghost 
                 disabled={busy}
                 onClick={() =>
                   row.verified_payment_id &&
-                  submitReason((text) => reverseVerifiedPayment(row.verified_payment_id as string, text), payment.notices.reversed)
+                  submitReason(
+                    (text) => reverseVerifiedPayment(row.verified_payment_id as string, text),
+                    earlierMonth === null ? payment.notices.reversed : fill(payment.earlier.reversed, { month: earlierMonth }),
+                  )
                 }
               >
                 {busy ? payment.working : payment.reverseYes}

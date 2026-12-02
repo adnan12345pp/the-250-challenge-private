@@ -687,7 +687,7 @@ export const copy = {
       reported: 'Reported {date}',
       duplicateOne: 'This UTR is on 1 other claim.',
       duplicateMany: 'This UTR is on {count} other claims.',
-      findDuplicate: 'Find them',
+      findDuplicate: 'Find them in History',
       rejectedReason: 'Reason: {reason}',
       careOf: 'C/o {name}',
       status: {
@@ -715,6 +715,27 @@ export const copy = {
       rejectYes: 'Reject payment',
       reverseIntro: 'Reverse this verified payment?',
       reverseBody: 'The donor can report a new payment for this month. The old transaction ID stays blocked.',
+      // the month chooser of the queue
+      month: {
+        label: 'Month',
+        current: '{month} (current)',
+        waiting: '{month} ({count} waiting)',
+        waitingAtLeast: '{month} ({count}+ waiting)',
+        // {month} = "November 2026", {name} = "November"
+        viewing: 'You are looking at {month}. Changes here count for {name} only.',
+        emptyPending: 'No payments from {month} are waiting for review.',
+      },
+      // shown in the confirm panels when the payment is of an EARLIER month. That month is closed: after a rejection
+      // or a reversal the donor cannot send a new payment for it.
+      earlier: {
+        verify: 'This payment is for {month}. Verifying it counts for {month} only.',
+        reject: '{month} is closed. After rejecting, the donor cannot pay for {month} in the app.',
+        reverse: '{month} is closed. After reversing, the donor cannot pay for {month} in the app.',
+        bulkVerify: 'These payments are for {month}. Verifying them counts for {month} only.',
+        bulkReject: '{month} is closed. After rejecting, these donors cannot pay for {month} in the app.',
+        reverseBody: 'The old transaction ID stays blocked.',
+        reversed: 'Payment reversed. {month} is closed, so the donor cannot pay for it in the app.',
+      },
       reverseReasonHint: 'Write why it is reversed. This is kept in the audit trail.',
       reverseYes: 'Reverse payment',
       notices: {
@@ -748,10 +769,10 @@ export const copy = {
       earlierPending: {
         title: 'Payments from earlier months are still waiting',
         // {count} claims, the oldest from {month}
-        one: '1 payment from {month} is still waiting for review. It is not in this list because this list shows the current month only.',
-        many: '{count} payments are still waiting for review, the oldest from {month}. They are not in this list because this list shows the current month only.',
-        atLeast: 'At least {count} payments are still waiting for review, the oldest from {month}. They are not in this list because this list shows the current month only.',
-        open: 'Open them in History',
+        one: '1 payment from {month} is still waiting for review. Open that month to verify or reject it.',
+        many: '{count} payments are still waiting for review, the oldest from {month}. Open an earlier month to verify or reject them.',
+        atLeast: 'At least {count} payments are still waiting for review, the oldest from {month}. Open an earlier month to verify or reject them.',
+        open: 'Open {month}',
       },
     },
     errors: {

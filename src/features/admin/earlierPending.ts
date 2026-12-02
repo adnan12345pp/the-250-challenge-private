@@ -1,5 +1,5 @@
-// Claims still PENDING from an earlier month. They leave the verification queue when the month rolls (the queue is the
-// current month only) but they are still real payments waiting for the admin; History shows them.
+// Claims still PENDING from an earlier month. When the month rolls they are no longer in the queue of the current
+// month, but they are still real payments waiting for the admin: the Payments page says so and opens their month.
 
 import { copy, fill } from '../../content/copy';
 import { formatCycleLabel } from '../dashboard/status';
@@ -8,8 +8,10 @@ import { isPreviousMonth, parseHistory, type HistoryRow } from './history';
 // the history RPC accepts at most 200 rows per call
 export const EARLIER_PENDING_LIMIT = 200;
 
-// History with only the PENDING claims of every month
-export const EARLIER_PENDING_LINK = '/admin/history?status=PENDING&month=all';
+// The Payments queue of one earlier month, where its claims can be verified or rejected
+export function earlierPendingLink(month: string): string {
+  return `/admin/payments?month=${month}`;
+}
 
 export interface EarlierPending {
   count: number;
@@ -17,17 +19,22 @@ export interface EarlierPending {
   oldest: string | null;
   // more pending claims exist than one call returns: count is a lower bound
   atLeast: boolean;
+  // every earlier month that has one, with how many (newest first)
+  months: readonly { month: string; count: number }[];
 }
 
-export const NO_EARLIER_PENDING: EarlierPending = { count: 0, oldest: null, atLeast: false };
+export const NO_EARLIER_PENDING: EarlierPending = { count: 0, oldest: null, atLeast: false, months: [] };
 
 // rows: PENDING claims of all months (newest first), total: how many exist in all, current: "YYYY-MM" of now
 export function summarizeEarlierPending(rows: readonly HistoryRow[], total: number, current: string): EarlierPending {
   const earlier = rows.filter((row) => row.status === 'PENDING' && isPreviousMonth(row.cycle_id, current));
   const atLeast = total > rows.length;
-  if (earlier.length === 0) return atLeast ? { count: 0, oldest: null, atLeast } : NO_EARLIER_PENDING;
+  if (earlier.length === 0) return atLeast ? { count: 0, oldest: null, atLeast, months: [] } : NO_EARLIER_PENDING;
   const oldest = earlier.reduce((min, row) => (row.cycle_id < min ? row.cycle_id : min), earlier[0].cycle_id);
-  return { count: earlier.length, oldest, atLeast };
+  const perMonth = new Map<string, number>();
+  for (const row of earlier) perMonth.set(row.cycle_id, (perMonth.get(row.cycle_id) ?? 0) + 1);
+  const months = [...perMonth].map(([month, count]) => ({ month, count })).sort((a, b) => (a.month < b.month ? 1 : -1));
+  return { count: earlier.length, oldest, atLeast, months };
 }
 
 // The banner text, or null when there is nothing to say.

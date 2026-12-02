@@ -3,15 +3,17 @@ import { Link } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
-import { copy } from '../../content/copy';
+import { copy, fill } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
+import { formatCycleLabel } from '../dashboard/status';
 import { getEarlierPending, getOverview, getQueue } from './api';
 import { BulkBar } from './BulkBar';
-import { EARLIER_PENDING_LINK, earlierPendingMessage } from './earlierPending';
+import { earlierPendingLink, earlierPendingMessage, NO_EARLIER_PENDING } from './earlierPending';
 import { currentCycleIST } from './history';
 import { useListParams } from './listParams';
 import { Pager } from './Pager';
 import { PaymentCard } from './PaymentCard';
+import { monthOptions, parseQueueMonth } from './queueMonth';
 import {
   QUEUE_FILTERS,
   parseFilter,
@@ -52,7 +54,10 @@ function noop() {
 
 const NO_SELECTION: Selection = new Map();
 
-// /admin/payments: the verification queue for this month. Filters, search and page live in the URL.
+const NO_ROWS: readonly QueueRow[] = [];
+
+// /admin/payments: the verification queue of one month (the current one by default; an earlier one to handle claims
+// that were still waiting when the month rolled). Month, filters, search and page live in the URL.
 export function PaymentsPage() {
   const [selection, setSelection] = useState<Selection>(NO_SELECTION);
   const [flash, setFlash] = useState<string | null>(null);
@@ -61,24 +66,38 @@ export function PaymentsPage() {
   const { params, search, page, text, setText, update } = useListParams(clearSelection);
   const filter = parseFilter(params.get('status'));
   const includeInactive = params.get('inactive') === '1';
+  const currentCycle = currentCycleIST();
+  // null = the current month
+  const month = parseQueueMonth(params.get('month'), currentCycle);
+  const earlierMonth = month === null ? null : formatCycleLabel(month);
 
-  const loadQueue = useCallback(() => getQueue({ filter, search, includeInactive, page }), [filter, search, includeInactive, page]);
+  // the month travels with the rows, so rows of one month are never shown (or acted on) under another month's label
+  const loadQueue = useCallback(
+    async () => ({ month, ...(await getQueue({ filter, search, includeInactive, page, month })) }),
+    [filter, search, includeInactive, page, month],
+  );
   const queue = useKeptRemote(loadQueue);
-  const overview = useKeptRemote(getOverview);
-  // Earlier months' pending claims are not in this queue; say so. The month comes from the database's cycle when known.
-  const currentCycle = overview.data?.cycle.id ?? currentCycleIST();
+  const data = queue.data !== null && queue.data.month === month ? queue.data : null;
+  const loadOverview = useCallback(() => getOverview(month), [month]);
+  const overview = useKeptRemote(loadOverview);
+  const totals =
+    overview.data !== null && (month === null ? overview.data.cycle.is_current : overview.data.cycle.id === month)
+      ? overview.data.totals
+      : null;
+  // Claims of earlier months that are still waiting: they fill the month chooser and, on the current month, the banner
   const loadEarlier = useCallback(() => getEarlierPending(currentCycle), [currentCycle]);
   const earlier = useKeptRemote(loadEarlier);
-  const earlierText = earlier.data ? earlierPendingMessage(earlier.data) : null;
+  const earlierText = month === null && earlier.data ? earlierPendingMessage(earlier.data) : null;
+  const oldest = earlier.data?.oldest ?? null;
 
-  const rows = queue.data?.rows ?? [];
-  const total = queue.data?.total ?? 0;
+  const rows = data?.rows ?? NO_ROWS;
+  const total = data?.total ?? 0;
   const live = useMemo(() => pruneSelection(selection, rows), [selection, rows]);
 
   // a page past the end (rows were handled meanwhile): go back to the first page
   useEffect(() => {
-    if (!queue.loading && queue.data !== null && rows.length === 0 && total > 0 && page > 1) update({ page: null });
-  }, [queue.loading, queue.data, rows.length, total, page, update]);
+    if (!queue.loading && data !== null && rows.length === 0 && total > 0 && page > 1) update({ page: null });
+  }, [queue.loading, data, rows.length, total, page, update]);
 
   function refresh() {
     queue.reload();
@@ -91,14 +110,14 @@ export function PaymentsPage() {
     refresh();
   }
 
-  function findUtr(utr: string) {
-    setText(utr);
+  // another month: forget the last message, the ticked rows and a typed search
+  function leaveMonth() {
     setFlash(null);
-    update({ q: utr, status: 'ALL', page: null });
+    clearSelection();
+    setText('');
   }
 
   function countFor(value: QueueFilter): number | null {
-    const totals = overview.data?.totals;
     if (!totals) return null;
     switch (value) {
       case 'PENDING':
@@ -116,21 +135,46 @@ export function PaymentsPage() {
 
   const pending = rows.filter((row) => row.payment_status === 'PENDING');
   const allSelected = pending.length > 0 && pending.every((row) => row.claim_id !== null && live.has(row.claim_id));
-  const busy = queue.loading && queue.data !== null;
+  const busy = queue.loading && data !== null;
 
   return (
     <>
       <h1 className="admin-title">{copy.admin.payments.title}</h1>
       <p className="admin-intro">{copy.admin.payments.intro}</p>
 
-      {earlierText && (
+      {earlierText && oldest !== null && (
         <Notice tone="error" title={copy.admin.payments.earlierPending.title}>
           <p>{earlierText}</p>
           <p className="earlier-pending__link">
-            <Link to={EARLIER_PENDING_LINK}>{copy.admin.payments.earlierPending.open}</Link>
+            <Link to={earlierPendingLink(oldest)} onClick={leaveMonth}>
+              {fill(copy.admin.payments.earlierPending.open, { month: formatCycleLabel(oldest) })}
+            </Link>
           </p>
         </Notice>
       )}
+
+      <div className="admin-search">
+        <label className="admin-search__label" htmlFor="admin-queue-month">
+          {copy.admin.payments.month.label}
+        </label>
+        <select
+          id="admin-queue-month"
+          className="admin-input"
+          value={month ?? ''}
+          onChange={(event) => {
+            leaveMonth();
+            update({ month: event.target.value === '' ? null : event.target.value, q: null, page: null });
+          }}
+        >
+          {monthOptions(currentCycle, earlier.data ?? NO_EARLIER_PENDING, month).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {earlierMonth !== null && <Notice>{fill(copy.admin.payments.month.viewing, { month: earlierMonth, name: earlierMonth.split(' ')[0] })}</Notice>}
 
       <div className="admin-filters" role="group" aria-label={copy.admin.payments.filters.label}>
         {QUEUE_FILTERS.map((value) => {
@@ -186,32 +230,34 @@ export function PaymentsPage() {
         </Card>
       )}
 
-      {queue.data === null && !queue.error && (
+      {data === null && !queue.error && (
         <>
           <span className="visually-hidden" role="status">
             {copy.states.loading}
           </span>
           <ul className="admin-list">
             {[0, 1, 2].map((i) => (
-              <PaymentCard key={i} ghost row={GHOST_ROW} selected={false} onToggle={noop} onDone={noop} onFindUtr={noop} />
+              <PaymentCard key={i} ghost row={GHOST_ROW} selected={false} onToggle={noop} onDone={noop} />
             ))}
           </ul>
         </>
       )}
 
-      {queue.data !== null && rows.length === 0 && !queue.error && (
+      {data !== null && rows.length === 0 && !queue.error && (
         <Card>
           <p className="admin-intro">
             {search !== ''
               ? copy.admin.payments.emptySearch
               : filter === 'PENDING'
-                ? copy.admin.payments.emptyPending
+                ? earlierMonth === null
+                  ? copy.admin.payments.emptyPending
+                  : fill(copy.admin.payments.month.emptyPending, { month: earlierMonth })
                 : copy.admin.payments.empty}
           </p>
         </Card>
       )}
 
-      {queue.data !== null && rows.length > 0 && (
+      {data !== null && rows.length > 0 && (
         <>
           {pending.length > 0 && (
             <label className="admin-check">
@@ -227,12 +273,13 @@ export function PaymentsPage() {
           <ul className={busy ? 'admin-list is-busy' : 'admin-list'} aria-busy={busy}>
             {rows.map((row) => (
               <PaymentCard
-                key={row.profile_id}
+                // a new card for another month or another claim, so an open confirm panel never carries over
+                key={`${month ?? 'current'}-${row.profile_id}-${row.claim_id ?? ''}`}
+                earlierMonth={earlierMonth}
                 row={row}
                 selected={row.claim_id !== null && live.has(row.claim_id)}
                 onToggle={(r) => setSelection(toggleSelection(live, r))}
                 onDone={handleDone}
-                onFindUtr={findUtr}
               />
             ))}
           </ul>
@@ -241,7 +288,13 @@ export function PaymentsPage() {
         </>
       )}
 
-      <BulkBar selection={live} onClear={() => setSelection(NO_SELECTION)} onChanged={refresh} />
+      <BulkBar
+        key={month ?? 'current'}
+        earlierMonth={earlierMonth}
+        selection={live}
+        onClear={() => setSelection(NO_SELECTION)}
+        onChanged={refresh}
+      />
     </>
   );
 }

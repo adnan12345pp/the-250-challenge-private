@@ -325,7 +325,8 @@
   font-size: var(--text-caption);
 }
 
-.pay-row__warn button {
+.pay-row__warn button,
+.pay-row__warn a {
   min-height: 32px;
   padding: 0;
   background: none;

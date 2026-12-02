@@ -12,8 +12,9 @@ import { PAGE_SIZE, normalizeSearch, parseQueue, rpcStatus, type QueueFilter, ty
 
 // Reads throw (the screen shows a generic error with Retry); writes return a result and never throw.
 
-export async function getOverview(): Promise<Overview> {
-  const { data, error } = await getSupabase().rpc('admin_cycle_overview');
+// month null = the current month. The parameter is only sent for an earlier month.
+export async function getOverview(month: string | null = null): Promise<Overview> {
+  const { data, error } = await getSupabase().rpc('admin_cycle_overview', month === null ? {} : { p_cycle_id: month });
   if (error) throw new Error(error.message);
   return parseOverview(data);
 }
@@ -23,6 +24,8 @@ export interface QueueParams {
   search: string;
   includeInactive: boolean;
   page: number;
+  // null = the current month; otherwise an earlier month, "YYYY-MM"
+  month: string | null;
 }
 
 export async function getQueue(params: QueueParams): Promise<QueuePage> {
@@ -32,6 +35,8 @@ export async function getQueue(params: QueueParams): Promise<QueuePage> {
     p_include_inactive: params.includeInactive,
     p_limit: PAGE_SIZE,
     p_offset: (params.page - 1) * PAGE_SIZE,
+    // sent only for an earlier month, so the current month keeps working on a database without the parameter
+    ...(params.month === null ? {} : { p_cycle_id: params.month }),
   });
   if (error) throw new Error(error.message);
   return parseQueue(data);

@@ -58,7 +58,7 @@ export function ClaimCard({ row, currentCycle, onDone, ghost = false }: ClaimCar
     const result = await reverseVerifiedPayment(row.verified_payment_id, check.value);
     if (result.ok) {
       close();
-      onDone(payments.notices.reversed);
+      onDone(older ? fill(payments.earlier.reversed, { month }) : payments.notices.reversed);
     } else {
       setError(copy.admin.errors[result.key]);
       if (result.key === 'alreadyHandled') onDone(null);
@@ -117,7 +117,9 @@ export function ClaimCard({ row, currentCycle, onDone, ghost = false }: ClaimCar
         <div className="pay-row__panel">
           <p className="pay-row__panel-title">{payments.reverseIntro}</p>
           {older && <p className="pay-row__warn">{fill(text.previousMonthWarning, { month })}</p>}
-          <p className="pay-row__panel-text">{payments.reverseBody}</p>
+          {older && <p className="pay-row__warn">{fill(payments.earlier.reverse, { month })}</p>}
+          {/* an earlier month is closed: no "the donor can report a new payment" there */}
+          <p className="pay-row__panel-text">{older ? payments.earlier.reverseBody : payments.reverseBody}</p>
           <ReasonField
             value={reason}
             onChange={(value) => {
