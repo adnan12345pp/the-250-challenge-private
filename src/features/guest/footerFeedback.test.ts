@@ -54,6 +54,6 @@ describe('the privacy page says what the feedback link does', () => {
   });
 
   it('shows a current last-updated date', () => {
-    expect(copy.pages.privacy.updated).toBe('Last updated: 30 November 2026');
+    expect(copy.pages.privacy.updated).toBe('Last updated: 2 December 2026');
   });
 });

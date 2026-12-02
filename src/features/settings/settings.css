@@ -358,3 +358,98 @@ button.settings-row {
   margin: 0;
   color: var(--color-muted);
 }
+
+/* Payment history: one grouped card, one row per payment report (same spacing as the Settings rows) */
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-20);
+}
+
+.history-row + .history-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.history-row__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.history-row__month {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.history-row__amount {
+  color: var(--color-heading);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history-row__member {
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+.history-row__chip {
+  flex: none;
+  gap: var(--space-4);
+}
+
+.history-row__detail {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+/* Loading: the same boxes as a verified entry, drawn as pulsing bars (the placeholder words are never visible) */
+.history-row--ghost .history-row__line > span,
+.history-row--ghost .history-row__detail {
+  color: transparent;
+  background: var(--color-surface-tint);
+  border-color: transparent;
+  border-radius: var(--radius-control);
+  user-select: none;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.history-row--ghost .history-row__detail {
+  align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-row--ghost .history-row__line > span,
+  .history-row--ghost .history-row__detail {
+    animation: none;
+  }
+}
+
+.history-empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.history-more-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+/* the month chooser before its months are known: same box, no control */
+.settings-select--ghost .settings-select__input {
+  display: flex;
+  align-items: center;
+}

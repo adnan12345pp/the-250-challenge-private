@@ -9,7 +9,7 @@ import { GuestFooter } from '../guest/GuestFooter';
 import { useProfiles } from '../dashboard/useProfiles';
 import { AccountRows } from './AccountCard';
 import { MemberSelect } from './MemberSelect';
-import { AddMemberRow } from './ProfileLinks';
+import { AddMemberRow, PaymentHistoryRow } from './ProfileLinks';
 import { SettingsGroup, SettingsSection } from './SettingsSection';
 import { SettingsProfile } from './SettingsProfile';
 import '../dashboard/dashboard.css';
@@ -18,7 +18,7 @@ import './settings.css';
 
 // /settings is a grouped list. Top to bottom: Back and the title; MEMBER (a one-row selector when there is more than
 // one member, then ONE card for the chosen member: name and shares, Edit details, Deactivate / Reactivate); MORE
-// (Add a new member); ACCOUNT (Change password, Log out); the footer links.
+// (Payment history, Add a new member); ACCOUNT (Change password, Log out); the footer links.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
   const location = useLocation();
@@ -82,6 +82,7 @@ export function Settings() {
 
             <SettingsSection label={copy.settings.sectionMore}>
               <SettingsGroup>
+                <PaymentHistoryRow />
                 <AddMemberRow profileId={selected.id} profileCount={profiles.length} />
               </SettingsGroup>
             </SettingsSection>

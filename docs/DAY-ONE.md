@@ -56,7 +56,7 @@ Date checked: ____________  By: ____________
 4. Use bulk verify only after you have checked every single line in the statement.
 5. If a payment was verified by mistake: **Reverse** it, with a reason. Reversing a payment of an earlier month shows an extra warning; read it.
 6. If a red box at the top says payments from **earlier months are still waiting**, press "Open November 2026" (the month it names), or choose that month in the **Month** box on Payments. Check them against that month's statement, then verify or reject as usual. They count for that month only, never for the current one.
-7. **An earlier month is closed.** If you reject or reverse a payment of an earlier month, the donor **cannot** send a new payment for that month in the app, and today the donor sees no message about it: tell them yourself.
+7. **An earlier month is closed.** If you reject or reverse a payment of an earlier month, the donor **cannot** send a new payment for that month in the app, The donor can see the rejection or reversal and your reason in Settings, Payment history, but gets no message about it: tell them yourself.
 
 ## 4. Once a month
 

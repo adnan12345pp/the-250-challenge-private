@@ -13,6 +13,7 @@ import { Dashboard } from '../features/dashboard/Dashboard';
 import { GuestDashboard } from '../features/guest/GuestDashboard';
 import { AddMember } from '../features/settings/AddMember';
 import { EditProfile } from '../features/settings/EditProfile';
+import { PaymentHistoryPage } from '../features/settings/PaymentHistoryPage';
 import { Settings } from '../features/settings/Settings';
 import { AboutPage } from '../features/info/AboutPage';
 import { CrashScreen } from '../features/info/CrashScreen';
@@ -81,6 +82,14 @@ const routes: RouteObject[] = [
     element: (
       <RequireAuth>
         <EditProfile />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/settings/history',
+    element: (
+      <RequireAuth>
+        <PaymentHistoryPage />
       </RequireAuth>
     ),
   },

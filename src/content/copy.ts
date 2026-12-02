@@ -222,6 +222,30 @@ export const copy = {
       generic: 'Something went wrong. Please try again.',
     },
   },
+  // /settings/history: the donor's own payment reports (information only)
+  paymentHistory: {
+    title: 'Payment history',
+    rowSub: 'All members, every month',
+    back: 'Back to settings',
+    show: 'Show',
+    monthLabel: 'Month',
+    memberLabel: 'Member',
+    allMonths: 'All months',
+    allMembers: 'All members',
+    listLabel: 'Payments',
+    empty: 'No payments yet. When you report a payment, it appears here.',
+    emptyChoice: 'Nothing to show for this choice.',
+    more: 'Show more',
+    moreError: 'Could not load more. Please try again.',
+    verifiedOn: 'Verified on {date}',
+    reason: 'Reason: {reason}',
+    status: {
+      PENDING: 'Waiting for review',
+      VERIFIED: 'Verified',
+      REJECTED: 'Rejected',
+      REVERSED: 'Reversed',
+    },
+  },
   status: {
     notPaid: 'Not paid',
     pending: 'Pending',
@@ -293,7 +317,7 @@ export const copy = {
     },
     privacy: {
       title: 'Privacy',
-      updated: 'Last updated: 30 November 2026',
+      updated: 'Last updated: 2 December 2026',
       sections: [
         {
           heading: 'Who looks after your details',
@@ -325,7 +349,7 @@ export const copy = {
         {
           heading: 'Who can see it',
           paragraphs: [
-            'You can see your own profiles and this month’s status. The Trust office can see all donor details and payment records, because it must check and record payments.',
+            'You can see your own profiles, this month’s status and, in Settings, your own payment history. The Trust office can see all donor details and payment records, because it must check and record payments.',
             'The app is shown to you through Cloudflare. Your details are stored with Supabase, in a database in India (Mumbai). The login and sign-up pages also load a security check from Cloudflare (Turnstile) to keep bots out of the sign-up form. These providers handle the details for us and may not use them for their own purposes.',
             'The “Send feedback” link opens an outside form (Tally) in a new tab. This app does not send any of your details to it.',
           ],

@@ -5,6 +5,21 @@ import './settings.css';
 
 // Rows for a grouped card. One row pattern everywhere: title, optional subtitle, optional chevron (see .settings-row).
 
+// "Payment history" row of the MORE group: every member of the login, every month.
+export function PaymentHistoryRow() {
+  return (
+    <Link className="settings-row" to="/settings/history">
+      <span className="settings-row__text">
+        <span className="settings-row__title">{copy.paymentHistory.title}</span>
+        <span className="settings-row__sub">{copy.paymentHistory.rowSub}</span>
+      </span>
+      <span className="settings-row__chevron" aria-hidden="true">
+        ›
+      </span>
+    </Link>
+  );
+}
+
 // "Edit details" row of the selected member.
 export function EditDetailsRow({ profileId }: { profileId: string }) {
   return (
