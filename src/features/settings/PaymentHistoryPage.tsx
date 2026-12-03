@@ -130,9 +130,9 @@ export function PaymentHistoryPage() {
 
   return (
     <div className="dash-page page-shell page-tall">
-      <header className="settings-header">
+      <header className="page-header">
         <BackButton to="/settings" label={text.back} />
-        <h1 className="settings-header__title">{text.title}</h1>
+        <h1 className="page-header__title">{text.title}</h1>
       </header>
 
       <main className="settings-main">

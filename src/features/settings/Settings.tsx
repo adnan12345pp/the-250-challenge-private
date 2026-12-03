@@ -30,9 +30,9 @@ export function Settings() {
 
   return (
     <div className="dash-page page-shell page-tall">
-      <header className="settings-header">
+      <header className="page-header">
         <BackButton to={back} label={copy.settings.back} />
-        <h1 className="settings-header__title">{copy.settings.title}</h1>
+        <h1 className="page-header__title">{copy.settings.title}</h1>
       </header>
 
       <main className="settings-main">

@@ -111,9 +111,9 @@ export function EditProfile() {
 
   return (
     <div className="dash-page page-shell">
-      <header className="settings-header">
+      <header className="page-header">
         <BackButton to={backTo} label={copy.profile.back} />
-        <h1 className="settings-header__title">{copy.profile.title}</h1>
+        <h1 className="page-header__title">{copy.profile.title}</h1>
       </header>
 
       <main className="dash-main">

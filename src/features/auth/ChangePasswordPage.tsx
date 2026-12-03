@@ -35,6 +35,7 @@ export function ChangePasswordPage() {
   // (own title, a Back link, and a confirmation on Settings afterwards).
   const forced = mustChangePassword(auth.user);
   const backTo = auth.isAdmin === true ? '/admin' : '/settings';
+  const title = forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle;
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -72,15 +73,20 @@ export function ChangePasswordPage() {
   return (
     <div className={forced ? 'auth-page page-shell' : 'auth-page auth-page--back page-shell'}>
       {!forced && (
-        <header className="auth-header">
+        <header className="page-header">
           <BackButton to={backTo} label={copy.auth.changePassword.back} />
+          <h1 id="change-password-title" className="page-header__title">
+            {title}
+          </h1>
         </header>
       )}
       <main>
         <Card aria-labelledby="change-password-title">
-          <h1 id="change-password-title" className="auth-title">
-            {forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle}
-          </h1>
+          {forced && (
+            <h1 id="change-password-title" className="auth-title">
+              {title}
+            </h1>
+          )}
           <p className="auth-intro">{forced ? copy.auth.changePassword.intro : copy.auth.changePassword.voluntaryIntro}</p>
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}

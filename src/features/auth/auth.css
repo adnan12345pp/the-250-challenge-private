@@ -16,6 +16,11 @@
   margin-top: var(--space-16);
 }
 
+/* the title moved up beside the back button: the intro is then the first line of the card */
+.auth-intro:first-child {
+  margin-top: 0;
+}
+
 .auth-intro {
   margin: var(--space-8) 0 var(--space-16);
 }
@@ -225,9 +230,4 @@
 /* A page with a back button: the button sits where it does on every other page (12px below the top edge) */
 .auth-page.auth-page--back {
   padding-top: env(safe-area-inset-top);
-}
-
-.auth-header {
-  display: flex;
-  padding: var(--space-12) 0 var(--space-16);
 }

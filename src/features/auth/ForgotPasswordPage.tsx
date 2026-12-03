@@ -95,13 +95,13 @@ export function ForgotPasswordPage() {
   if (!requireOtp) {
     return (
       <main className="auth-page auth-page--back">
-        <header className="auth-header">
+        <header className="page-header">
           <BackButton to="/login" label={copy.auth.forgot.toLogin} />
-        </header>
-        <Card aria-labelledby="forgot-title">
-          <h1 id="forgot-title" className="auth-title">
+          <h1 id="forgot-title" className="page-header__title">
             {copy.auth.forgot.title}
           </h1>
+        </header>
+        <Card aria-labelledby="forgot-title">
           <div className="auth-form">
             <ContactOffice />
           </div>
@@ -171,13 +171,13 @@ export function ForgotPasswordPage() {
 
   return (
     <main className="auth-page auth-page--back">
-      <header className="auth-header">
+      <header className="page-header">
         <BackButton to="/login" label={copy.auth.forgot.toLogin} />
-      </header>
-      <Card aria-labelledby="forgot-title">
-        <h1 id="forgot-title" className="auth-title">
+        <h1 id="forgot-title" className="page-header__title">
           {copy.auth.forgot.title}
         </h1>
+      </header>
+      <Card aria-labelledby="forgot-title">
         <p className="auth-intro">{copy.auth.forgot.intro}</p>
         <form className="auth-form" onSubmit={handleSendCode} noValidate>
           {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}

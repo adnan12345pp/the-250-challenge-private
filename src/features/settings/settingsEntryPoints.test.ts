@@ -51,7 +51,7 @@ describe('Change password for donors', () => {
   it('is reachable from Settings and has a Back link only in the voluntary flow; the forced flow keeps its texts and redirect', () => {
     expect(changePassword).toContain('const forced = mustChangePassword(auth.user);');
     expect(changePassword).toContain('{!forced && (');
-    expect(changePassword).toContain('forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle');
+    expect(changePassword).toContain('const title = forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle;');
     expect(changePassword).toContain("if (forced) {\n      navigate(isAdmin ? '/admin' : '/dashboard', { replace: true });");
     expect(copy.auth.changePassword.title).toBe('Choose a new password');
     expect(copy.auth.changePassword.intro).toBe('Your password was reset by the Trust office. Set a new password to continue.');

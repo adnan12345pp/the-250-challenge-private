@@ -197,12 +197,27 @@
   margin: 0;
 }
 
-/* The one back control (BackButton.tsx): a round outlined button, top-left of the page, above the title */
+/* The top row of a page with a back button: the button, then the title beside it */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0 var(--space-16);
+}
+
+.page-header__title {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--text-title-page);
+  overflow-wrap: anywhere;
+}
+
+/* The one back control (BackButton.tsx): a round outlined button, top-left of the page */
 .back-button {
   display: inline-flex;
   flex: none;
   align-items: center;
-  align-self: flex-start;
   justify-content: center;
   width: var(--back-size);
   height: var(--back-size);
