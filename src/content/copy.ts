@@ -41,6 +41,12 @@ export const copy = {
     customLabel: 'Custom amount',
     customHint: 'Whole rupees, from ₹{min} to ₹{maxAmount}',
     notice: 'Guest payments are not recorded or confirmed on this site.',
+    // shown under the amount from one share (₹250) upwards
+    nudge: {
+      text: 'Paying ₹250 or more? You can also join as a monthly donor: 1 share is ₹250 a month.',
+      link: 'Register as a monthly donor',
+      dismiss: 'Dismiss',
+    },
   },
   amount: {
     notWhole: 'Enter a whole number of rupees.',

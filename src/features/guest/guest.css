@@ -171,6 +171,87 @@
   color: var(--color-heading);
 }
 
+/* The monthly-donor invitation under the amount (MonthlyNudge.tsx). Closed it takes no height at all, so the card
+   and its loading state are as before; it opens and closes by height and opacity. */
+.nudge {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+}
+
+.nudge--open {
+  grid-template-rows: 1fr;
+}
+
+.nudge__clip {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+.nudge--open > .nudge__clip {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.nudge__box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-16);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+}
+
+.nudge__content {
+  flex: 1;
+  min-width: 0;
+  padding-top: var(--space-8);
+}
+
+.nudge__text {
+  margin: 0;
+}
+
+.nudge__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.nudge__dismiss {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-title-page);
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge,
+  .nudge__clip,
+  .nudge--open > .nudge__clip {
+    transition: none;
+  }
+}
+
 /* Monthly donor card */
 .monthly {
   background: var(--color-primary-dark);

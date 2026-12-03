@@ -20,6 +20,7 @@ import { CrashScreen } from '../features/info/CrashScreen';
 import { NotFoundPage } from '../features/info/NotFoundPage';
 import { PrivacyPage } from '../features/info/PrivacyPage';
 import { Splash } from '../features/splash/Splash';
+import { SIGNUP_PATH } from './paths';
 
 // "/" is the splash, which hands off to "/home" (guest dashboard).
 // /dashboard and /settings are the signed-in user screens; /admin (dashboard, payments) is the admin area, guarded.
@@ -38,7 +39,7 @@ const routes: RouteObject[] = [
     ),
   },
   {
-    path: '/signup',
+    path: SIGNUP_PATH,
     element: (
       <RedirectIfSignedIn>
         <SignupPage />

@@ -6,6 +6,8 @@ import { formatNumber } from '../../lib/format';
 import { PaymentSection } from '../payments/PaymentSection';
 import type { GuestUpiInfo } from './api';
 import type { RemoteState } from './hooks';
+import { MonthlyNudge } from './MonthlyNudge';
+import { shouldShowMonthlyNudge } from './nudgeRule';
 
 interface ContributeCardProps {
   upi: RemoteState<GuestUpiInfo>;
@@ -29,6 +31,8 @@ function amountMessage(reason: AmountError): string | null {
 export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
   // The amount lives in React state only; nothing is stored.
   const [amountText, setAmountText] = useState('');
+  // dismissed for this visit of the page only (a reload shows the invitation again)
+  const [nudgeDismissed, setNudgeDismissed] = useState(false);
 
   const ids = useId();
   const titleId = `${ids}-title`;
@@ -39,7 +43,7 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
 
   const parsed = parseAmount(amountText);
   const message = parsed.ok ? null : amountMessage(parsed.reason);
-  const selectedQuick = parsed.ok ? parsed.rupees : null;
+  const amount = parsed.ok ? parsed.rupees : null;
 
   return (
     <Card aria-labelledby={titleId}>
@@ -59,7 +63,7 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
               type="radio"
               name={`${ids}-quick-amount`}
               value={value}
-              checked={selectedQuick === value}
+              checked={amount === value}
               onChange={() => setAmountText(String(value))}
             />
             <span className="chip__label">₹{value}</span>
@@ -94,7 +98,9 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
         {message}
       </p>
 
-      <PaymentSection upi={upi} onRetry={onRetryUpi} amount={parsed.ok ? parsed.rupees : null} />
+      <MonthlyNudge open={shouldShowMonthlyNudge(amount, nudgeDismissed)} onDismiss={() => setNudgeDismissed(true)} />
+
+      <PaymentSection upi={upi} onRetry={onRetryUpi} amount={amount} />
 
       <p className="guest__note">{copy.guest.notice}</p>
     </Card>
