@@ -6,6 +6,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* desktop: keep the scrollbar's space on short pages too, so the back button and the footer do not shift sideways */
+  scrollbar-gutter: stable;
 }
 
 body {

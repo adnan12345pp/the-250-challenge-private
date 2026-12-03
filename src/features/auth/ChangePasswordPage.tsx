@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { validatePassword } from '../../lib/password';
+import { GuestFooter } from '../guest/GuestFooter';
 import { completePasswordChange, fetchIsAdmin } from './api';
 import type { AuthErrorKey } from './errors';
 import { LogoutButton } from './LogoutButton';
@@ -68,42 +70,45 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <main className="auth-page">
-      <Card aria-labelledby="change-password-title">
-        {!forced && (
-          <Link className="auth-back" to={backTo}>
-            <span aria-hidden="true">←</span> {copy.auth.changePassword.back}
-          </Link>
-        )}
-        <h1 id="change-password-title" className="auth-title">
-          {forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle}
-        </h1>
-        <p className="auth-intro">{forced ? copy.auth.changePassword.intro : copy.auth.changePassword.voluntaryIntro}</p>
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
-          <PasswordField
-            label={copy.auth.common.passwordLabel}
-            hint={copy.auth.common.passwordHint}
-            error={passwordError}
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <PasswordField
-            label={copy.auth.common.confirmPasswordLabel}
-            error={confirmError}
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
-          />
-          <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
-            {copy.auth.changePassword.submit}
-          </button>
-        </form>
-        <div className="auth-links">
-          <LogoutButton />
-        </div>
-      </Card>
-    </main>
+    <div className={forced ? 'auth-page page-shell' : 'auth-page auth-page--back page-shell'}>
+      {!forced && (
+        <header className="auth-header">
+          <BackButton to={backTo} label={copy.auth.changePassword.back} />
+        </header>
+      )}
+      <main>
+        <Card aria-labelledby="change-password-title">
+          <h1 id="change-password-title" className="auth-title">
+            {forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle}
+          </h1>
+          <p className="auth-intro">{forced ? copy.auth.changePassword.intro : copy.auth.changePassword.voluntaryIntro}</p>
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
+            <PasswordField
+              label={copy.auth.common.passwordLabel}
+              hint={copy.auth.common.passwordHint}
+              error={passwordError}
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <PasswordField
+              label={copy.auth.common.confirmPasswordLabel}
+              error={confirmError}
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+            />
+            <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+              {copy.auth.changePassword.submit}
+            </button>
+          </form>
+          <div className="auth-links">
+            <LogoutButton />
+          </div>
+        </Card>
+      </main>
+      <GuestFooter />
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
@@ -93,7 +94,10 @@ export function ForgotPasswordPage() {
   // No SMS: the user is told to contact the Trust office (the admin resets the password).
   if (!requireOtp) {
     return (
-      <main className="auth-page">
+      <main className="auth-page auth-page--back">
+        <header className="auth-header">
+          <BackButton to="/login" label={copy.auth.forgot.toLogin} />
+        </header>
         <Card aria-labelledby="forgot-title">
           <h1 id="forgot-title" className="auth-title">
             {copy.auth.forgot.title}
@@ -101,9 +105,6 @@ export function ForgotPasswordPage() {
           <div className="auth-form">
             <ContactOffice />
           </div>
-          <p className="auth-links">
-            <Link to="/login">{copy.auth.forgot.toLogin}</Link>
-          </p>
         </Card>
       </main>
     );
@@ -169,7 +170,10 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page auth-page--back">
+      <header className="auth-header">
+        <BackButton to="/login" label={copy.auth.forgot.toLogin} />
+      </header>
       <Card aria-labelledby="forgot-title">
         <h1 id="forgot-title" className="auth-title">
           {copy.auth.forgot.title}
@@ -191,9 +195,6 @@ export function ForgotPasswordPage() {
             {copy.auth.forgot.sendCode}
           </button>
         </form>
-        <p className="auth-links">
-          <Link to="/login">{copy.auth.forgot.toLogin}</Link>
-        </p>
       </Card>
     </main>
   );

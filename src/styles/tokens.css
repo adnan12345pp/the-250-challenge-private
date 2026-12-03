@@ -50,6 +50,7 @@
   /* Sizes NOT in DESIGN.md's measured sections: approved estimates for the guest screens
      (see "Sizes added for the guest screens" in docs/design/DESIGN.md) */
   --control-height: 48px;
+  --back-size: 44px;
   --logo-splash: 112px;
   --logo-header: 32px;
   --qr-size: 176px;

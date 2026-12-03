@@ -196,3 +196,34 @@
 .notice__body {
   margin: 0;
 }
+
+/* The one back control (BackButton.tsx): a round outlined button, top-left of the page, above the title */
+.back-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  width: var(--back-size);
+  height: var(--back-size);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-heading);
+}
+
+/* Sticky footer: a page with the shared footer is at least one screen high, and the footer takes the bottom of it
+   (see .guest-footer in guest.css). Not position: fixed, so it never covers content or sits on the keyboard. */
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* A page that is longer than a screen once loaded keeps a screen free while it loads, so its footer is not drawn in
+   the middle of the screen first and then pushed away. */
+.page-tall > main:has(.skeleton, .ghost-text, .history-row--ghost) {
+  min-height: 100vh;
+  min-height: 100dvh;
+}

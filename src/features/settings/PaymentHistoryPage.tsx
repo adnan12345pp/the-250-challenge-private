@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
+import { BackButton } from '../../components/ui/BackButton';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { CheckIcon, ChevronDownIcon } from '../../components/ui/icons';
 import { copy } from '../../content/copy';
@@ -128,11 +129,9 @@ export function PaymentHistoryPage() {
   }
 
   return (
-    <div className="dash-page">
+    <div className="dash-page page-shell page-tall">
       <header className="settings-header">
-        <Link className="settings-header__back" to="/settings">
-          <span aria-hidden="true">←</span> {text.back}
-        </Link>
+        <BackButton to="/settings" label={text.back} />
         <h1 className="settings-header__title">{text.title}</h1>
       </header>
 

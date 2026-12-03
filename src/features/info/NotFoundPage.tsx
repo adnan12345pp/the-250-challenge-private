@@ -2,13 +2,14 @@ import { Link } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { copy } from '../../content/copy';
 import { useHomePath } from '../auth/useHomePath';
+import { GuestFooter } from '../guest/GuestFooter';
 import './info.css';
 
 // Any URL the app does not know (the catch-all route).
 export function NotFoundPage() {
   const home = useHomePath();
   return (
-    <div className="info-page info-page--single">
+    <div className="info-page info-page--single page-shell">
       <main>
         <Card className="info-card">
           <h1 className="info-card__title">{copy.pages.notFound.title}</h1>
@@ -18,6 +19,7 @@ export function NotFoundPage() {
           </Link>
         </Card>
       </main>
+      <GuestFooter />
     </div>
   );
 }

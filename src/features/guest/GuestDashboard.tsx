@@ -11,7 +11,7 @@ export function GuestDashboard() {
   const upi = useGuestUpi();
 
   return (
-    <div className="guest-page">
+    <div className="guest-page page-shell">
       <GuestHeader />
       <main className="guest-main">
         <CampaignCard />

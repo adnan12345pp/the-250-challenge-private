@@ -26,7 +26,7 @@ export function Dashboard() {
   const flash = ((location.state ?? null) as { notice?: unknown } | null)?.notice;
 
   return (
-    <div className="dash-page">
+    <div className="dash-page page-shell page-tall">
       <header className="dash-header">
         <div className="dash-header__brand">
           <img className="dash-header__logo" src={logo} alt="" />

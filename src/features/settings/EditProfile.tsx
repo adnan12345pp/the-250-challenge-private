@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -9,6 +10,7 @@ import { TextField } from '../auth/TextField';
 import { getMyStatus } from '../dashboard/api';
 import type { MyStatus } from '../dashboard/status';
 import { useProfiles } from '../dashboard/useProfiles';
+import { GuestFooter } from '../guest/GuestFooter';
 import { useRemote } from '../guest/hooks';
 import { updateProfileDetails } from './api';
 import { profileErrorText, profileFormChanged, validateProfileForm } from './profileForm';
@@ -108,11 +110,9 @@ export function EditProfile() {
   const backTo = selectedId ? `/settings?p=${encodeURIComponent(selectedId)}` : '/settings';
 
   return (
-    <div className="dash-page">
+    <div className="dash-page page-shell">
       <header className="settings-header">
-        <Link className="settings-header__back" to={backTo}>
-          <span aria-hidden="true">←</span> {copy.profile.back}
-        </Link>
+        <BackButton to={backTo} label={copy.profile.back} />
         <h1 className="settings-header__title">{copy.profile.title}</h1>
       </header>
 
@@ -131,12 +131,13 @@ export function EditProfile() {
 
         {state.status === 'ready' && selectedId === null && (
           <Notice>
-            {copy.auth.incomplete.body} <Link to="/dashboard">{copy.settings.back}</Link>
+            {copy.auth.incomplete.body} <Link to="/dashboard">{copy.auth.incomplete.submit}</Link>
           </Notice>
         )}
 
         {state.status === 'ready' && selectedId !== null && <LoadedForm key={selectedId} profileId={selectedId} phone={phone} backTo={backTo} />}
       </main>
+      <GuestFooter />
     </div>
   );
 }

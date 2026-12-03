@@ -3,23 +3,33 @@ import { Navigate, useLocation } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy } from '../../content/copy';
+import { GuestFooter } from '../guest/GuestFooter';
 import { mustChangePassword } from './mustChange';
 import { useAuth } from './useAuth';
 import './auth.css';
 
-function GuardLoading() {
+// donor pages that are longer than a screen once loaded (see .page-tall)
+const TALL_PATHS: readonly string[] = ['/dashboard', '/settings', '/settings/add-member', '/settings/history'];
+
+// `footer`: the page being waited for has the shared footer, so the loading screen has it in the same place.
+function GuardLoading({ footer = false, tall = false }: { footer?: boolean; tall?: boolean }) {
+  const card = (
+    <Card>
+      <span className="visually-hidden" role="status">
+        {copy.states.loading}
+      </span>
+      <div className="auth-form">
+        <Skeleton variant="line" />
+        <Skeleton variant="control" />
+      </div>
+    </Card>
+  );
+  if (!footer) return <main className="auth-page">{card}</main>;
   return (
-    <main className="auth-page">
-      <Card>
-        <span className="visually-hidden" role="status">
-          {copy.states.loading}
-        </span>
-        <div className="auth-form">
-          <Skeleton variant="line" />
-          <Skeleton variant="control" />
-        </div>
-      </Card>
-    </main>
+    <div className={tall ? 'auth-page page-shell page-tall' : 'auth-page page-shell'}>
+      <main>{card}</main>
+      <GuestFooter />
+    </div>
   );
 }
 
@@ -33,7 +43,8 @@ function useFrom(): string {
 export function RequireAuth({ children, allowMustChange = false }: { children: ReactNode; allowMustChange?: boolean }) {
   const auth = useAuth();
   const from = useFrom();
-  if (auth.status === 'loading') return <GuardLoading />;
+  const { pathname } = useLocation();
+  if (auth.status === 'loading') return <GuardLoading footer tall={TALL_PATHS.includes(pathname)} />;
   if (auth.status === 'signedOut') return <Navigate to="/login" replace state={{ from }} />;
   if (!allowMustChange && mustChangePassword(auth.user)) return <Navigate to="/change-password" replace />;
   return <>{children}</>;

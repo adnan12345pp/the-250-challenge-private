@@ -267,8 +267,7 @@ export const copy = {
     name: 'Al Athariya Educational Trust',
     about: 'About',
     privacy: 'Privacy',
-    navLabel: 'About and privacy',
-    // the dashboards' footer also carries the feedback link
+    // the label of the shared footer's links
     navLabelWithFeedback: 'About, privacy and feedback',
     feedback: 'Send feedback',
     feedbackAria: 'Send feedback (opens in a new tab)',

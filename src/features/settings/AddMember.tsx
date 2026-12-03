@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -13,6 +14,7 @@ import { validateCareOf, validateFullName, validateShares } from '../auth/valida
 import { listMyProfiles } from '../dashboard/api';
 import { useProfiles } from '../dashboard/useProfiles';
 import { getPublicStats } from '../guest/api';
+import { GuestFooter } from '../guest/GuestFooter';
 import { usePublicStats } from '../guest/hooks';
 import { canAddProfile, defaultCareOf, profileLimitText } from './profiles';
 import '../auth/auth.css';
@@ -211,11 +213,9 @@ export function AddMember() {
   const noShares = state.status === 'ready' && remaining === 0;
 
   return (
-    <div className="dash-page">
+    <div className="dash-page page-shell">
       <header className="settings-header">
-        <Link className="settings-header__back" to={backTo}>
-          <span aria-hidden="true">←</span> {copy.addMember.back}
-        </Link>
+        <BackButton to={backTo} label={copy.addMember.back} />
         <h1 className="settings-header__title">{copy.addMember.title}</h1>
       </header>
 
@@ -249,6 +249,7 @@ export function AddMember() {
           </Card>
         )}
       </main>
+      <GuestFooter />
     </div>
   );
 }

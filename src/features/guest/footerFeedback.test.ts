@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { copy } from '../../content/copy';
 import { FEEDBACK_FORM_URL } from '../../content/links';
 import dashboardPage from '../dashboard/Dashboard.tsx?raw';
-import infoPage from '../info/InfoPage.tsx?raw';
 import footer from './GuestFooter.tsx?raw';
 import guestPage from './GuestDashboard.tsx?raw';
 
 // No DOM test setup in this project: the link is guarded by reading the source of the shared footer.
-describe('the Send feedback link in the dashboards footer', () => {
+describe('the Send feedback link in the shared footer', () => {
   const anchor = footer.slice(footer.indexOf('<a '), footer.indexOf('</a>'));
 
   it('opens the outside form in a new tab, without opener or referrer', () => {
@@ -37,12 +36,9 @@ describe('the Send feedback link in the dashboards footer', () => {
     expect(copy.footer.feedbackAria).toContain(copy.footer.feedback);
   });
 
-  it('is in the shared footer, which is used by the guest and the signed-in dashboard only', () => {
+  it('is in the shared footer (which pages carry it: stickyFooter.test.ts)', () => {
     expect(guestPage).toContain('<GuestFooter />');
     expect(dashboardPage).toContain('<GuestFooter />');
-    // the About and Privacy pages have their own footer without the link
-    expect(infoPage).not.toContain('GuestFooter');
-    expect(infoPage).not.toContain('FEEDBACK_FORM_URL');
   });
 });
 

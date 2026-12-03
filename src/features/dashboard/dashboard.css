@@ -2,7 +2,7 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 0 var(--space-16) var(--space-32);
+  padding: 0 var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom));
   padding-top: env(safe-area-inset-top);
 }
 

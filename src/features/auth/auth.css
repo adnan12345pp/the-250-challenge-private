@@ -3,12 +3,17 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--space-24) var(--space-16) var(--space-32);
+  padding: var(--space-24) var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom));
   padding-top: max(var(--space-24), env(safe-area-inset-top));
 }
 
 .auth-title {
   font-size: var(--text-title-page);
+}
+
+/* a form with no intro line (reset password contact view) still keeps its distance from the title */
+.auth-title + .auth-form {
+  margin-top: var(--space-16);
 }
 
 .auth-intro {
@@ -217,13 +222,12 @@
   accent-color: var(--color-primary-dark);
 }
 
-/* "Back to settings" on the voluntary change-password page */
-.auth-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: 44px;
-  margin-bottom: var(--space-8);
-  color: var(--color-primary-dark);
-  font-weight: 600;
+/* A page with a back button: the button sits where it does on every other page (12px below the top edge) */
+.auth-page.auth-page--back {
+  padding-top: env(safe-area-inset-top);
+}
+
+.auth-header {
+  display: flex;
+  padding: var(--space-12) 0 var(--space-16);
 }

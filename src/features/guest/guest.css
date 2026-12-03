@@ -2,7 +2,7 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 0 var(--space-16) var(--space-32);
+  padding: 0 var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom));
   padding-top: env(safe-area-inset-top);
 }
 
@@ -202,9 +202,10 @@
   outline-color: var(--color-surface);
 }
 
-/* Footer */
+/* Footer: pushed to the bottom of the page shell, never closer than 24px to the content */
 .guest-footer {
-  margin-top: var(--space-24);
+  margin-top: auto;
+  padding-top: var(--space-24);
   color: var(--color-muted);
   font-size: var(--text-caption);
   text-align: center;
