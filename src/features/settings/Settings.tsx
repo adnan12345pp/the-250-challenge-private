@@ -6,6 +6,7 @@ import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy } from '../../content/copy';
+import { LogoutButton } from '../auth/LogoutButton';
 import { GuestFooter } from '../guest/GuestFooter';
 import { useProfiles } from '../dashboard/useProfiles';
 import { AccountRows } from './AccountCard';
@@ -19,7 +20,7 @@ import './settings.css';
 
 // /settings is a grouped list. Top to bottom: Back and the title; MEMBER (a one-row selector when there is more than
 // one member, then ONE card for the chosen member: name and shares, Edit details, Deactivate / Reactivate); MORE
-// (Payment history, Add a new member); ACCOUNT (Change password, Log out); the footer links.
+// (Payment history, Add a new member); ACCOUNT (Change password, then the Log out button); the footer links.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
   const location = useLocation();
@@ -94,6 +95,7 @@ export function Settings() {
             <SettingsGroup>
               <AccountRows />
             </SettingsGroup>
+            <LogoutButton danger />
           </SettingsSection>
         )}
       </main>

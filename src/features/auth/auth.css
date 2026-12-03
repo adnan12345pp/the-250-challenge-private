@@ -227,7 +227,7 @@
   accent-color: var(--color-primary-dark);
 }
 
-/* A page with a back button: the button sits where it does on every other page (12px below the top edge) */
+/* A page with a back button: the sticky bar sits on the top edge and handles the safe area itself */
 .auth-page.auth-page--back {
-  padding-top: env(safe-area-inset-top);
+  padding-top: 0;
 }

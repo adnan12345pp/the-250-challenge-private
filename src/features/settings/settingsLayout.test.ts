@@ -59,9 +59,12 @@ describe('Settings is a grouped list (top to bottom)', () => {
     expect(skeleton).toContain('copy.lifecycle.cancelScheduled');
   });
 
-  it('Account holds Change password and Log out as rows; Log out uses the same row pattern', () => {
-    inOrder(accountCard, ['to="/change-password"', '<LogoutButton asRow />']);
-    expect(logoutButton).toContain('settings-row settings-row--button');
+  it('Account holds Change password as a row, and Log out is a red button under the card, not a row of it', () => {
+    expect(accountCard).toContain('to="/change-password"');
+    expect(accountCard).not.toContain('LogoutButton');
+    inOrder(settings, ['<AccountRows />', '</SettingsGroup>\n            <LogoutButton danger />', '</SettingsSection>\n        )}\n      </main>']);
+    expect(logoutButton).toContain("danger ? 'btn btn--danger settings-logout' : 'btn btn--secondary'");
+    expect(logoutButton).not.toContain('settings-row');
   });
 
   it('More holds Add a new member with the count and keeps the limit row', () => {

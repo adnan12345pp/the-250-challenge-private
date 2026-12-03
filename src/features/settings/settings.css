@@ -2,6 +2,11 @@
    One spacing scale: 24px between sections, 8px from a label to its card, 20px inner padding (the same as the
    dashboard cards), rows at least 56px high. */
 
+/* the sticky bar sits on the top edge and handles the safe area itself */
+.dash-page:has(> .page-header) {
+  padding-top: 0;
+}
+
 .settings-main {
   display: flex;
   flex-direction: column;
@@ -429,4 +434,11 @@ button.settings-row {
 .settings-select--ghost .settings-select__input {
   display: flex;
   align-items: center;
+}
+
+/* Log out: a centred red button under the ACCOUNT card, not a row of it */
+.settings-logout {
+  align-self: center;
+  min-width: 200px;
+  margin-top: var(--space-12);
 }

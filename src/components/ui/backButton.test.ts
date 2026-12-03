@@ -55,9 +55,9 @@ describe('every back control is the shared one', () => {
     expect(used).toEqual(BACK_CONTROLS);
   });
 
-  it('shares one row with the page title (About and Privacy: with the brand)', () => {
+  it('sits in the shared header bar with the page title, on every screen that has one', () => {
     for (const { name, source } of files) {
-      if (!BACK_CONTROLS[name] || name === 'InfoPage.tsx') continue;
+      if (!BACK_CONTROLS[name]) continue;
       const rows = source.match(/<header className="page-header">\s*<BackButton [^>]*\/>\s*<h1 [^>]*className="page-header__title"/g);
       expect(rows?.length, name).toBe(BACK_CONTROLS[name]?.length);
     }
