@@ -4,28 +4,17 @@ import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
-import { validatePassword } from '../../lib/password';
+import { e164FromAuthPhone } from '../../lib/phone';
+import { validatePassword, type PasswordRole } from '../../lib/password';
 import { GuestFooter } from '../guest/GuestFooter';
 import { completePasswordChange, fetchIsAdmin } from './api';
 import type { AuthErrorKey } from './errors';
 import { LogoutButton } from './LogoutButton';
 import { mustChangePassword } from './mustChange';
+import { passwordErrorMessage, passwordHint } from './passwordMessage';
 import { useAuth } from './useAuth';
 import { PasswordField } from './PasswordField';
 import './auth.css';
-
-function messageFor(reason: 'empty' | 'too_short' | 'too_long' | 'mismatch'): string {
-  switch (reason) {
-    case 'empty':
-      return copy.auth.validation.passwordEmpty;
-    case 'too_short':
-      return copy.auth.validation.passwordTooShort;
-    case 'too_long':
-      return copy.auth.validation.passwordTooLong;
-    case 'mismatch':
-      return copy.auth.validation.passwordMismatch;
-  }
-}
 
 // Shown after an admin reset (must_change_password) and also reachable by any signed-in user.
 export function ChangePasswordPage() {
@@ -35,6 +24,11 @@ export function ChangePasswordPage() {
   // (own title, a Back link, and a confirmation on Settings afterwards).
   const forced = mustChangePassword(auth.user);
   const backTo = auth.isAdmin === true ? '/admin' : '/settings';
+  // The admin keeps the stricter rule. It fails closed: anything but a confirmed donor counts as admin, and the
+  // button waits until the admin check has answered (client-side only, see src/lib/password.ts).
+  const roleKnown = auth.isAdmin !== null;
+  const role: PasswordRole = auth.isAdmin === false ? 'donor' : 'admin';
+  const ownPhone = e164FromAuthPhone(auth.user?.phone);
   const title = forced ? copy.auth.changePassword.title : copy.auth.changePassword.voluntaryTitle;
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -45,11 +39,11 @@ export function ChangePasswordPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
-    const first = validatePassword(password);
-    const second = validatePassword(password, confirm);
-    setPasswordError(first.ok ? null : messageFor(first.reason));
-    setConfirmError(first.ok && !second.ok ? messageFor(second.reason) : null);
+    if (busy || !roleKnown) return;
+    const first = validatePassword(password, undefined, { role, phone: ownPhone });
+    const second = validatePassword(password, confirm, { role, phone: ownPhone });
+    setPasswordError(first.ok ? null : passwordErrorMessage(first.reason, role));
+    setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason, role) : null);
     setErrorKey(null);
     if (!first.ok || !second.ok) return;
 
@@ -92,7 +86,7 @@ export function ChangePasswordPage() {
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
             <PasswordField
               label={copy.auth.common.passwordLabel}
-              hint={copy.auth.common.passwordHint}
+              hint={passwordHint(auth.isAdmin === true ? 'admin' : 'donor')}
               error={passwordError}
               autoComplete="new-password"
               value={password}
@@ -105,7 +99,7 @@ export function ChangePasswordPage() {
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
             />
-            <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+            <button type="submit" className="btn btn--primary btn--block" disabled={busy || !roleKnown}>
               {copy.auth.changePassword.submit}
             </button>
           </form>

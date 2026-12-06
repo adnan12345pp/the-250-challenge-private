@@ -163,11 +163,11 @@ Practical gotchas learned:
 
 ## 9. Auth plan (approved in principle, not implemented)
 
-- Signup (two steps): form (name 2 to 100, optional care_of, Indian mobile normalized to +91XXXXXXXXXX, password min 8, shares stepper with max = remaining shares, computed monthly amount, required commitment checkbox) then `auth.signUp`, then OTP step (`verifyOtp`, resend after 60 s), then `register_donor_profile`, then `/dashboard`. If capacity runs out after OTP, keep the account and show a notice.
+- Signup (two steps): form (name 2 to 100, optional care_of, Indian mobile normalized to +91XXXXXXXXXX, password min 6 for donors (decisions item 44), shares stepper with max = remaining shares, computed monthly amount, required commitment checkbox) then `auth.signUp`, then OTP step (`verifyOtp`, resend after 60 s), then `register_donor_profile`, then `/dashboard`. If capacity runs out after OTP, keep the account and show a notice.
 - Login: `signInWithPassword`, then `is_admin()` RPC: admin to `/admin`, others to `/dashboard`.
 - Forgot password: `signInWithOtp` with `shouldCreateUser: false`, verify OTP, `updateUser`, sign out, back to `/login`. Same generic message for unregistered numbers.
 - `AuthProvider` (state only in `onAuthStateChange`; load `is_admin` in a separate effect), guards `RequireAuth`, `RequireAdmin` (fail closed), `RedirectIfSignedIn` (decide once on load so OTP sessions do not eject the user mid-flow).
-- Local dev: the dummy SMS provider cannot send, so signup/forgot-password work only for numbers listed under `[auth.sms.test_otp]` in `supabase/config.toml` (code `123456`). `919000000000` is already the dev admin. Set `minimum_password_length = 8`. Restart Supabase after config changes.
+- Local dev: the dummy SMS provider cannot send, so signup/forgot-password work only for numbers listed under `[auth.sms.test_otp]` in `supabase/config.toml` (code `123456`). `919000000000` is already the dev admin. Set `minimum_password_length = 6` (donor minimum, decisions item 44; the admin's 10 is a client-side rule). Restart Supabase after config changes.
 - Real SMS provider (India, DLT registration) is still undecided and is the biggest launch blocker for OTP.
 - Auth does not depend on the UPI decision and can proceed.
 

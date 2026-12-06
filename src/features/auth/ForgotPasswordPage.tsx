@@ -12,6 +12,7 @@ import { ContactOffice } from './ContactOffice';
 import type { AuthErrorKey } from './errors';
 import { OtpStep } from './OtpStep';
 import { PasswordField } from './PasswordField';
+import { passwordErrorMessage, passwordHint } from './passwordMessage';
 import { TextField } from './TextField';
 import './auth.css';
 
@@ -63,18 +64,10 @@ export function ForgotPasswordPage() {
   async function handleNewPassword(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const first = validatePassword(password);
-    const second = validatePassword(password, confirm);
-    const messageFor = (reason: 'empty' | 'too_short' | 'too_long' | 'mismatch') =>
-      reason === 'empty'
-        ? copy.auth.validation.passwordEmpty
-        : reason === 'too_short'
-          ? copy.auth.validation.passwordTooShort
-          : reason === 'too_long'
-            ? copy.auth.validation.passwordTooLong
-            : copy.auth.validation.passwordMismatch;
-    setPasswordError(first.ok ? null : messageFor(first.reason));
-    setConfirmError(first.ok && !second.ok ? messageFor(second.reason) : null);
+    const first = validatePassword(password, undefined, { phone: e164 });
+    const second = validatePassword(password, confirm, { phone: e164 });
+    setPasswordError(first.ok ? null : passwordErrorMessage(first.reason));
+    setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason) : null);
     setErrorKey(null);
     if (!first.ok || !second.ok) return;
 
@@ -147,7 +140,7 @@ export function ForgotPasswordPage() {
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
             <PasswordField
               label={copy.auth.common.passwordLabel}
-              hint={copy.auth.common.passwordHint}
+              hint={passwordHint()}
               error={passwordError}
               autoComplete="new-password"
               value={password}

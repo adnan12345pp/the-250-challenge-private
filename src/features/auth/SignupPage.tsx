@@ -23,6 +23,7 @@ import type { AuthErrorKey } from './errors';
 import { OtpStep } from './OtpStep';
 import { SharesSection } from './SharesSection';
 import { PasswordField } from './PasswordField';
+import { passwordErrorMessage, passwordHint } from './passwordMessage';
 import { TextField } from './TextField';
 import { useTurnstile } from './useTurnstile';
 import { validateCareOf, validateFullName, validateShares } from './validation';
@@ -33,19 +34,6 @@ type Step = 'form' | 'otp' | 'registering' | 'registerError';
 interface Pending {
   phone: string;
   input: RegisterProfileInput;
-}
-
-function passwordMessage(reason: 'empty' | 'too_short' | 'too_long' | 'mismatch'): string {
-  switch (reason) {
-    case 'empty':
-      return copy.auth.validation.passwordEmpty;
-    case 'too_short':
-      return copy.auth.validation.passwordTooShort;
-    case 'too_long':
-      return copy.auth.validation.passwordTooLong;
-    case 'mismatch':
-      return copy.auth.validation.passwordMismatch;
-  }
 }
 
 interface FieldErrors {
@@ -116,8 +104,9 @@ export function SignupPage() {
     const nameCheck = validateFullName(name);
     const careOfCheck = validateCareOf(careOf);
     const phoneCheck = normalizeIndianPhone(phone);
-    const passwordCheck = validatePassword(password);
-    const confirmCheck = validatePassword(password, confirm);
+    const ownPhone = phoneCheck.ok ? phoneCheck.e164 : null;
+    const passwordCheck = validatePassword(password, undefined, { phone: ownPhone });
+    const confirmCheck = validatePassword(password, confirm, { phone: ownPhone });
     const sharesCheck = validateShares(shares, stats.state.data.shares_remaining);
 
     const next: FieldErrors = {
@@ -132,8 +121,8 @@ export function SignupPage() {
         : phoneCheck.reason === 'empty'
           ? copy.auth.validation.phoneEmpty
           : copy.auth.validation.phoneInvalid,
-      password: passwordCheck.ok ? null : passwordMessage(passwordCheck.reason),
-      confirm: passwordCheck.ok && !confirmCheck.ok ? passwordMessage(confirmCheck.reason) : null,
+      password: passwordCheck.ok ? null : passwordErrorMessage(passwordCheck.reason),
+      confirm: passwordCheck.ok && !confirmCheck.ok ? passwordErrorMessage(confirmCheck.reason) : null,
       shares: sharesCheck.ok
         ? null
         : sharesCheck.reason === 'none_available'
@@ -311,7 +300,7 @@ export function SignupPage() {
             />
             <PasswordField
               label={copy.auth.common.passwordLabel}
-              hint={copy.auth.common.passwordHint}
+              hint={passwordHint()}
               error={errors.password}
               autoComplete="new-password"
               value={password}

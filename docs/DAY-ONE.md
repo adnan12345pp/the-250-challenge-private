@@ -11,7 +11,7 @@ Al Athariya Educational Trust. Keep this page where you work. Fill in the blanks
 | Public site | https://donate.almarkazulathari.com (check on the day: the address works and shows a padlock) |
 | Practice site (staging) | https://____________________.pages.dev (not for real donors) |
 | Admin login | the Login page of the site, with the admin phone number ____________________ |
-| Admin first password | given to you in person by ____________________; the site asks you to choose a new one at the first login |
+| Admin first password | given to you in person by ____________________; the site asks you to choose a new one at the first login (at least 10 characters, and long and hard to guess: nothing else protects the admin login) |
 | Trust office number (shown to donors for password help) | ____________________ |
 | UPI ID donors pay to | ____________________ |
 | Who controls the domain name (DNS) for almarkazulathari.com | ____________________ (they must add the record for the site; check on the day) |
