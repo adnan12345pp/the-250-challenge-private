@@ -47,4 +47,10 @@ describe('installed app name (decisions item 49)', () => {
     expect(config).toMatch(/\bshort_name: '250 Challenge',/);
     expect(text('index.html')).toContain('<meta name="apple-mobile-web-app-title" content="250 Challenge" />');
   });
+
+  it('titles the page with the programme and the Trust, and keeps the description', () => {
+    const page = text('index.html');
+    expect(page).toContain('<title>The 250 Challenge | Al Athariya Educational Trust</title>');
+    expect(page).toContain('<meta name="description" content="Al Athariya Educational Trust: The 250 Challenge" />');
+  });
 });
