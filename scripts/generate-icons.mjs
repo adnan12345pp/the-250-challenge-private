@@ -8,15 +8,18 @@
 //
 //   public/icons/icon-192.png, icon-512.png     purpose "any": white rounded square, transparent
 //                                               outside, ribbon running into the corner
-//   public/icons/icon-maskable-192.png, -512    purpose "maskable": white to the edges; ribbon strip
-//                                               and logo both inside the 80% safe circle
-//   public/apple-touch-icon.png                 180x180 opaque white, ribbon strip inset from the corners
+//   public/icons/icon-maskable-192.png, -512    purpose "maskable": white to the edges; the band runs off
+//                                               the top and left edges, so a launcher mask cuts it flush;
+//                                               "250" and the logo are inside the 80% safe circle
+//   public/apple-touch-icon.png                 180x180 opaque white; the band runs off the top and left
+//                                               edges, "250" stays clear of the rounded corner
 //   public/favicon.png                          32x32 opaque white, logo only, NO ribbon
 //
 // The digits are drawn as shapes, not with a font, so the files are the same on every machine.
 // After drawing, checks run (non-zero exit on failure): the digits keep a contrast of at least 4.5:1 on the
-// ribbon, the ribbon covers no logo pixel, nothing of a maskable icon leaves the safe circle, the maskable and
-// apple icons are opaque, and the favicon keeps its size and placement.
+// ribbon and the ribbon covers no logo pixel. Maskable: the band reaches the top and left edges, no digit or logo
+// pixel leaves the safe circle, opaque. Apple: the band reaches the top and left edges, no digit pixel is in the
+// corner square that iOS rounds off, opaque. The favicon keeps its size and placement.
 //
 // Usage: npm run icons               writes into public/
 //        npm run icons -- --preview  writes into screenshots/icons/ (git-ignored) with a contact sheet;
@@ -40,25 +43,27 @@ const MIN_DIGIT_CONTRAST = 4.5; // white on #D32F2F is 4.98:1
 const WHITE = { r: 255, g: 255, b: 255 };
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 const SAFE_RADIUS = 0.4; // maskable safe circle: diameter = 80% of the canvas
+const IOS_CORNER = 0.2237; // corner radius of the iOS mask
 
-// All lengths are fractions of the icon's side.
+// All lengths are fractions of the icon's side. The ribbon is a band across the top-left corner, between the
+// lines x + y = from and x + y = to; it runs off the top and left edges.
 const LAYOUTS = {
   any: {
     cornerRadius: 0.18,
     logo: { height: 0.8, cx: 0.558, cy: 0.52 },
-    // a band across the corner, between the lines x + y = from and x + y = to
-    ribbon: { kind: 'corner', from: 0.3, to: 0.58, digitHeight: 0.145 },
+    ribbon: { from: 0.3, to: 0.58, digitHeight: 0.145 },
   },
   maskable: {
     cornerRadius: 0,
     logo: { height: 0.59, cx: 0.588, cy: 0.552 },
-    // a strip centred at (c, c), turned 45 degrees; its four corners are inside the safe circle
-    ribbon: { kind: 'strip', c: 0.336, thickness: 0.165, length: 0.47, digitHeight: 0.12 },
+    // further from the corner than "any", so that "250" is inside the safe circle
+    ribbon: { from: 0.46, to: 0.7, digitHeight: 0.12 },
   },
   apple: {
     cornerRadius: 0,
     logo: { height: 0.76, cx: 0.556, cy: 0.53 },
-    ribbon: { kind: 'strip', c: 0.25, thickness: 0.17, length: 0.46, digitHeight: 0.125 },
+    // far enough out that "250" is clear of the rounded corner, short of the logo
+    ribbon: { from: 0.425, to: 0.665, digitHeight: 0.125 },
   },
 };
 
@@ -135,30 +140,18 @@ function digits(heightPx) {
   );
 }
 
-// The ribbon alone on a transparent square of the icon's size.
-function ribbonSvg(size, { cornerRadius, ribbon }) {
+// The ribbon alone on a transparent square of the icon's size; band and digits can be drawn separately.
+function ribbonSvg(size, { cornerRadius, ribbon }, { band = true, text = true } = {}) {
   const px = (value) => value * size;
-  const digitHeight = px(ribbon.digitHeight);
-  if (ribbon.kind === 'corner') {
-    const from = px(ribbon.from);
-    const to = px(ribbon.to);
-    const middle = (from + to) / 4;
-    return svg(
-      size,
-      size,
-      `<defs><clipPath id="tile"><rect width="${size}" height="${size}" rx="${px(cornerRadius)}"/></clipPath></defs>` +
-        `<g clip-path="url(#tile)"><polygon points="0,${from} ${from},0 ${to},0 0,${to}" fill="${RIBBON.band}"/></g>` +
-        `<g transform="translate(${middle} ${middle}) rotate(-45)">${digits(digitHeight)}</g>`,
-    );
-  }
-  const length = px(ribbon.length);
-  const thickness = px(ribbon.thickness);
+  const from = px(ribbon.from);
+  const to = px(ribbon.to);
+  const middle = (from + to) / 4;
   return svg(
     size,
     size,
-    `<g transform="translate(${px(ribbon.c)} ${px(ribbon.c)}) rotate(-45)">` +
-      `<rect x="${-length / 2}" y="${-thickness / 2}" width="${length}" height="${thickness}" fill="${RIBBON.band}"/>` +
-      `${digits(digitHeight)}</g>`,
+    `<defs><clipPath id="tile"><rect width="${size}" height="${size}" rx="${px(cornerRadius)}"/></clipPath></defs>` +
+      (band ? `<g clip-path="url(#tile)"><polygon points="0,${from} ${from},0 ${to},0 0,${to}" fill="${RIBBON.band}"/></g>` : '') +
+      (text ? `<g transform="translate(${middle} ${middle}) rotate(-45)">${digits(px(ribbon.digitHeight))}</g>` : ''),
   );
 }
 
@@ -211,23 +204,43 @@ async function writeAppIcon({ file, size, layout: name }) {
   } else if (meta.hasAlpha) {
     failures.push(`${file}: must be opaque`);
   }
-  let outside = 0;
-  if (name === 'maskable') {
+  const report = [`logo pixels under ribbon=${covered}`];
+  if (name !== 'any') {
+    // the band must run off the top and the left edge
     const { data } = await rawRgba(out);
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const p = (y * size + x) * 4;
-        const ink = Math.min(data[p], data[p + 1], data[p + 2]) < 250;
-        if (ink && Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) > SAFE_RADIUS * size) outside++;
+    const [red, green, blue] = [1, 3, 5].map((i) => parseInt(RIBBON.band.slice(i, i + 2), 16));
+    const isBand = (x, y) => {
+      const p = (y * size + x) * 4;
+      return Math.abs(data[p] - red) <= 3 && Math.abs(data[p + 1] - green) <= 3 && Math.abs(data[p + 2] - blue) <= 3;
+    };
+    const along = Array.from({ length: size }, (_, i) => i);
+    const top = along.filter((x) => isBand(x, 0)).length;
+    const left = along.filter((y) => isBand(0, y)).length;
+    if (top === 0 || left === 0) failures.push(`${file}: the ribbon does not reach the top and left edges (${top}, ${left})`);
+    report.push(`band on top edge=${top}px left edge=${left}px`);
+
+    const textRaw = await rawRgba(await sharp(ribbonSvg(size, layout, { band: false })).png().toBuffer());
+    const count = (raw, test) => {
+      let n = 0;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) if (raw.data[(y * size + x) * 4 + 3] > 16 && test(x + 0.5, y + 0.5)) n++;
       }
+      return n;
+    };
+    if (count(textRaw, () => true) === 0) failures.push(`${file}: no digit pixels found`);
+    if (name === 'maskable') {
+      const outside = (x, y) => Math.hypot(x - size / 2, y - size / 2) > SAFE_RADIUS * size;
+      const text = count(textRaw, outside);
+      const mark = count(logoRaw, outside);
+      if (text > 0 || mark > 0) failures.push(`${file}: outside the safe circle: ${text} digit and ${mark} logo pixels`);
+      report.push(`outside safe circle: digits=${text} logo=${mark}`);
+    } else {
+      const text = count(textRaw, (x, y) => x < IOS_CORNER * size && y < IOS_CORNER * size);
+      if (text > 0) failures.push(`${file}: ${text} digit pixels in the rounded-corner area`);
+      report.push(`digits in corner area=${text}`);
     }
-    if (outside > 0) failures.push(`${file}: ${outside} pixels outside the safe circle`);
   }
-  console.log(
-    `  ${relative(out)}  ${meta.width}x${meta.height}  alpha=${meta.hasAlpha}  ${statSync(out).size} bytes  ` +
-      `logo pixels under ribbon=${covered}` +
-      (name === 'maskable' ? `  outside safe circle=${outside}` : ''),
-  );
+  console.log(`  ${relative(out)}  ${meta.width}x${meta.height}  alpha=${meta.hasAlpha}  ${statSync(out).size} bytes  ${report.join('  ')}`);
 }
 
 // Favicon: the logo only, cropped to its ink, 90% of the canvas height on opaque white.
