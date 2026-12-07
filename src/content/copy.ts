@@ -279,7 +279,7 @@ export const copy = {
     feedbackAria: 'Send feedback (opens in a new tab)',
   },
   // Static pages. The text of /about and /privacy is meant to be read and approved by the Trust before launch.
-  // {phone} is the Trust office number (copy.auth.contact.officePhone).
+  // {phone} is the Trust office numbers (copy.auth.contact.officePhones).
   pages: {
     backHome: 'Back to home',
     privacyLink: 'How we use your details',
@@ -322,7 +322,7 @@ export const copy = {
     },
     privacy: {
       title: 'Privacy',
-      updated: 'Last updated: 2 December 2026',
+      updated: 'Last updated: 7 December 2026',
       sections: [
         {
           heading: 'Who looks after your details',
@@ -411,8 +411,14 @@ export const copy = {
       captchaRetry: 'Try the security check again',
     },
     contact: {
-      // Placeholder number: replace with the Trust office number.
-      officePhone: '+91 00000 00000',
+      // The Trust office help line, the one place the numbers are written. `display` is what is read, `tel` is the
+      // link. Shown wherever a text below holds {phone} (see components/ui/TextWithOfficePhones).
+      officeLabel: 'Trust office',
+      officePhones: [
+        { display: '+91 88913 51452', tel: '+918891351452' },
+        { display: '+91 97478 58438', tel: '+919747858438' },
+      ],
+      officeJoiner: ' or ',
       title: 'Forgot your password?',
       forgotText: 'Contact the Trust office on {phone} and we will help you reset it.',
     },

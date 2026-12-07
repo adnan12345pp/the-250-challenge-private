@@ -12,7 +12,7 @@ Al Athariya Educational Trust. Keep this page where you work. Fill in the blanks
 | Practice site (staging) | https://____________________.pages.dev (not for real donors) |
 | Admin login | the Login page of the site, with the admin phone number ____________________ |
 | Admin first password | given to you in person by ____________________; the site asks you to choose a new one at the first login (at least 10 characters, and long and hard to guess: nothing else protects the admin login) |
-| Trust office number (shown to donors for password help) | ____________________ |
+| Trust office numbers (shown to donors for password help) | +91 88913 51452 and +91 97478 58438 |
 | UPI ID donors pay to | ____________________ |
 | Who controls the domain name (DNS) for almarkazulathari.com | ____________________ (they must add the record for the site; check on the day) |
 
@@ -95,14 +95,14 @@ Every week, on ____________ (day):
 |---|---|---|
 | Developer | ____________________ | ____________________ |
 | Trust officer (admin) | ____________________ | ____________________ |
-| Trust office (donor help line) | ____________________ | ____________________ |
+| Trust office (donor help line) | ____________________ | +91 88913 51452, +91 97478 58438 |
 | The bank, for UPI limits and statements | ____________________ | ____________________ |
 | Domain (DNS) contact | ____________________ | ____________________ |
 
 ## 9. Go-live checklist (tick on the day)
 
 - [ ] Statement check of section 2 repeated on the account that is live (SIB was done; HDFC may differ): amount and UTR shown, name and note format written down.
-- [ ] The Trust office number is filled in on the site (the developer changes it in one place).
+- [ ] Both Trust office numbers on the site were tapped on a phone and ring the right people (Login page, About, Privacy).
 - [ ] The real UPI ID is set and a Rs 1 test payment arrived in the account.
 - [ ] Admin login works, the first-login password change worked, the old password is destroyed.
 - [ ] The Dashboard cycle card shows the current month as started.

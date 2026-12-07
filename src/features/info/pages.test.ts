@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { copy } from '../../content/copy';
-import { fillSection } from './fillSection';
+import { splitAtPhone } from '../../lib/officePhones';
 
 // The project's banned words, written in pieces so a grep over src/ finds none of them.
 const BANNED = new RegExp(['waq' + 'f', '80' + 'G', 'ba' + 'nk', 'Pha' + 'se', 'Coh' + 'ort', 'auto' + 'mated', 'deduc' + 'tion', 'rece' + 'ipt'].join('|'), 'i');
@@ -29,15 +29,17 @@ describe('reading pages (About, Privacy)', () => {
     }
   });
 
-  it('fills the Trust office number and leaves no placeholder behind', () => {
+  it('has no placeholder other than {phone}, which becomes the Trust office numbers', () => {
     for (const page of [copy.pages.about, copy.pages.privacy]) {
       for (const s of page.sections) {
-        const filled = fillSection(s);
-        for (const text of [filled.heading, ...filled.paragraphs]) expect(text).not.toMatch(/\{\w+\}/);
+        expect(s.heading).not.toMatch(/\{\w+\}/);
+        for (const text of s.paragraphs) {
+          for (const part of splitAtPhone(text)) expect(part).not.toMatch(/\{\w+\}/);
+        }
       }
+      // both pages tell the reader how to reach the office
+      expect(page.sections.flatMap((s) => s.paragraphs).some((text) => splitAtPhone(text).length > 1)).toBe(true);
     }
-    const withPhone = copy.pages.privacy.sections.flatMap((s) => fillSection(s).paragraphs).join(' ');
-    expect(withPhone).toContain(copy.auth.contact.officePhone);
   });
 
   it('keeps banned wording out of every text of these pages', () => {

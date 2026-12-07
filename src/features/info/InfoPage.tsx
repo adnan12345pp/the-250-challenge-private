@@ -1,10 +1,15 @@
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
+import { TextWithOfficePhones } from '../../components/ui/TextWithOfficePhones';
 import { copy } from '../../content/copy';
 import { useHomePath } from '../auth/useHomePath';
 import { GuestFooter } from '../guest/GuestFooter';
-import { fillSection, type InfoSection } from './fillSection';
 import './info.css';
+
+export interface InfoSection {
+  heading: string;
+  paragraphs: readonly string[];
+}
 
 interface InfoPageProps {
   title: string;
@@ -25,19 +30,16 @@ export function InfoPage({ title, updated, sections }: InfoPageProps) {
       <main>
         <Card className="info-card">
           {updated && <p className="info-card__updated">{updated}</p>}
-          {sections.map((section) => {
-            const filled = fillSection(section);
-            return (
-              <section key={section.heading} className="info-section">
-                <h2 className="info-section__heading">{filled.heading}</h2>
-                {filled.paragraphs.map((paragraph) => (
-                  <p key={paragraph} className="info-section__text">
-                    {paragraph}
-                  </p>
-                ))}
-              </section>
-            );
-          })}
+          {sections.map((section) => (
+            <section key={section.heading} className="info-section">
+              <h2 className="info-section__heading">{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="info-section__text">
+                  <TextWithOfficePhones text={paragraph} />
+                </p>
+              ))}
+            </section>
+          ))}
         </Card>
       </main>
 

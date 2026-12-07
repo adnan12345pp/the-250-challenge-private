@@ -15,6 +15,13 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+/* a Trust office number inside a sentence (TextWithOfficePhones): never broken across lines */
+.office-phone {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .card {
   padding: var(--space-20);
   background: var(--color-surface);

@@ -1,4 +1,5 @@
-import { copy, fill } from '../../content/copy';
+import { TextWithOfficePhones } from '../../components/ui/TextWithOfficePhones';
+import { copy } from '../../content/copy';
 import { captchaView, needsHelp } from './captchaStatus';
 import type { TurnstileState } from './useTurnstile';
 
@@ -25,7 +26,9 @@ export function CaptchaBox({ captcha }: { captcha: TurnstileState }) {
       {view === 'waiting' && <p className="auth-field__hint">{copy.auth.common.captchaHint}</p>}
       {needsHelp(view) && (
         <>
-          <p className="auth-field__hint">{fill(copy.auth.common.captchaHelp, { phone: copy.auth.contact.officePhone })}</p>
+          <p className="auth-field__hint">
+            <TextWithOfficePhones text={copy.auth.common.captchaHelp} />
+          </p>
           <button type="button" className="btn btn--secondary btn--block" onClick={captcha.retry}>
             {copy.auth.common.captchaRetry}
           </button>

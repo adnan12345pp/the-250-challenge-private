@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
+import { officePhonesText } from '../../lib/officePhones';
 import { formatPhoneDisplay, e164FromAuthPhone } from '../../lib/phone';
 import { TextField } from '../auth/TextField';
 import { getMyStatus } from '../dashboard/api';
@@ -82,7 +83,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
         />
         <TextField
           label={copy.profile.phoneLabel}
-          hint={fill(copy.profile.phoneHint, { phone: copy.auth.contact.officePhone })}
+          hint={fill(copy.profile.phoneHint, { phone: officePhonesText(copy.auth.contact.officePhones, copy.auth.contact.officeJoiner) })}
           type="text"
           readOnly
           value={phone}
