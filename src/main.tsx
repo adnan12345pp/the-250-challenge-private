@@ -10,6 +10,7 @@ import './styles/global.css';
 import { AppProviders } from './app/providers';
 import { router } from './app/router';
 import { RootErrorBoundary } from './features/info/RootErrorBoundary';
+import { listenForInstall } from './features/install/installStore';
 import { getEnv } from './lib/env';
 
 function ConfigError({ message }: { message: string }) {
@@ -20,6 +21,9 @@ function ConfigError({ message }: { message: string }) {
     </main>
   );
 }
+
+// before anything is drawn: the browser may offer installing at once
+listenForInstall();
 
 // Fail fast with a readable message instead of a blank page when the environment is incomplete.
 let configError: string | null = null;

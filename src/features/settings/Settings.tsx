@@ -9,6 +9,7 @@ import { copy } from '../../content/copy';
 import { LogoutButton } from '../auth/LogoutButton';
 import { GuestFooter } from '../guest/GuestFooter';
 import { useProfiles } from '../dashboard/useProfiles';
+import { InstallCard } from '../install/InstallCard';
 import { AccountRows } from './AccountCard';
 import { MemberSelect } from './MemberSelect';
 import { AddMemberRow, PaymentHistoryRow } from './ProfileLinks';
@@ -20,7 +21,8 @@ import './settings.css';
 
 // /settings is a grouped list. Top to bottom: Back and the title; MEMBER (a one-row selector when there is more than
 // one member, then ONE card for the chosen member: name and shares, Edit details, Deactivate / Reactivate); MORE
-// (Payment history, Add a new member); ACCOUNT (Change password, then the Log out button); the footer links.
+// (Payment history, Add a new member); the Install app card (when installing is possible); ACCOUNT (Change password,
+// then the Log out button); the footer links.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
   const location = useLocation();
@@ -88,6 +90,9 @@ export function Settings() {
             </SettingsSection>
           </>
         )}
+
+        {/* drawn with ACCOUNT; the card shows nothing once the app is installed */}
+        {(hasData || state.status === 'error') && <InstallCard placement="full" />}
 
         {/* not while the member list is still loading, so nothing below the loading card moves when it arrives */}
         {(hasData || state.status === 'error') && (

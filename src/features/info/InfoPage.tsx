@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { TextWithOfficePhones } from '../../components/ui/TextWithOfficePhones';
@@ -15,10 +16,12 @@ interface InfoPageProps {
   title: string;
   updated?: string;
   sections: readonly InfoSection[];
+  // drawn under the text card
+  after?: ReactNode;
 }
 
 // A plain reading page (About, Privacy): the bar with back button and title, one card, the shared footer.
-export function InfoPage({ title, updated, sections }: InfoPageProps) {
+export function InfoPage({ title, updated, sections, after }: InfoPageProps) {
   const home = useHomePath();
   return (
     <div className="info-page page-shell">
@@ -41,6 +44,7 @@ export function InfoPage({ title, updated, sections }: InfoPageProps) {
             </section>
           ))}
         </Card>
+        {after}
       </main>
 
       <GuestFooter />

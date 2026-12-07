@@ -5,6 +5,7 @@ import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { getEnv } from '../../lib/env';
 import { normalizeIndianPhone } from '../../lib/phone';
+import { InstallCard } from '../install/InstallCard';
 import { fetchIsAdmin, signInWithPhonePassword } from './api';
 import { CaptchaBox } from './CaptchaBox';
 import { ContactOffice } from './ContactOffice';
@@ -109,6 +110,7 @@ export function LoginPage() {
           <Link to="/privacy">{copy.pages.privacyLink}</Link>
         </p>
       </Card>
+      <InstallCard placement="quick" />
     </main>
   );
 }

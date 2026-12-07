@@ -278,6 +278,16 @@ export const copy = {
     feedback: 'Send feedback',
     feedbackAria: 'Send feedback (opens in a new tab)',
   },
+  // The "Install app" card (Home, Log in, About, Settings).
+  install: {
+    title: 'Install app',
+    body: 'Add this app to your home screen and open it like any other app.',
+    button: 'Install',
+    close: 'Close the install card',
+    iosHint: 'Tap Share, then Add to Home Screen. Not there? Open this page in Safari.',
+    menuHint: 'Open your browser menu, then choose Install app or Add to Home screen.',
+    openInBrowser: 'Open this page in Chrome or Safari to install',
+  },
   // Static pages. The text of /about and /privacy is meant to be read and approved by the Trust before launch.
   // {phone} is the Trust office numbers (copy.auth.contact.officePhones).
   pages: {
@@ -335,6 +345,7 @@ export const copy = {
           heading: 'If you only visit or donate as a guest',
           paragraphs: [
             'Nothing is recorded about you. We do not ask your name or number, we do not use cookies or tracking on the home page, and opening a UPI app from here is not saved.',
+            'If you close the “Install app” card, your own phone or computer remembers that for 14 days, so the card is not shown again. This is not sent to us.',
           ],
         },
         {

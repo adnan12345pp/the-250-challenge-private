@@ -1,3 +1,4 @@
+import { InstallCard } from '../install/InstallCard';
 import { CampaignCard } from './CampaignCard';
 import { ContributeCard } from './ContributeCard';
 import { GuestFooter } from './GuestFooter';
@@ -15,6 +16,7 @@ export function GuestDashboard() {
       <GuestHeader />
       <main className="guest-main">
         <CampaignCard />
+        <InstallCard placement="quick" />
         <PublicStatsSection />
         <ContributeCard upi={upi.state} onRetryUpi={upi.reload} />
         <MonthlyDonorCard />
