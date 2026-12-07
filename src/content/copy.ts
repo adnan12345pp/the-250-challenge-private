@@ -481,7 +481,7 @@ export const copy = {
       toLogin: 'Back to log in',
     },
     validation: {
-      nameTooShort: 'Enter your full name (at least 2 characters).',
+      nameTooShort: 'Enter your full name (at least 3 characters).',
       nameTooLong: 'The name can be at most 100 characters.',
       careOfTooLong: 'This can be at most 100 characters.',
       phoneEmpty: 'Enter your mobile number.',

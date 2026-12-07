@@ -2,9 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { monthlyAmount, validateCareOf, validateFullName, validateShares } from './validation';
 
 describe('validateFullName', () => {
-  it('rejects 1 character and accepts 2', () => {
+  it('rejects 2 characters and accepts 3', () => {
     expect(validateFullName('A')).toEqual({ ok: false, reason: 'too_short' });
-    expect(validateFullName('Al')).toEqual({ ok: true, value: 'Al' });
+    expect(validateFullName('Al')).toEqual({ ok: false, reason: 'too_short' });
+    expect(validateFullName('Ali')).toEqual({ ok: true, value: 'Ali' });
+  });
+
+  it('counts Malayalam by code points', () => {
+    expect(validateFullName('അമ')).toEqual({ ok: false, reason: 'too_short' });
+    expect(validateFullName('അമൽ').ok).toBe(true);
+  });
+
+  it('lets an unchanged saved name of 2 characters through, but not a change to another short name', () => {
+    expect(validateFullName(' Al ', 'Al')).toEqual({ ok: true, value: 'Al' });
+    expect(validateFullName('Jo', 'Al')).toEqual({ ok: false, reason: 'too_short' });
+    expect(validateFullName('al', 'Al')).toEqual({ ok: false, reason: 'too_short' });
+    expect(validateFullName('', '')).toEqual({ ok: false, reason: 'too_short' });
+    expect(validateFullName('Ali', 'Al')).toEqual({ ok: true, value: 'Ali' });
   });
 
   it('accepts 100 and rejects 101 characters', () => {
@@ -13,8 +27,8 @@ describe('validateFullName', () => {
   });
 
   it('trims before counting', () => {
-    expect(validateFullName('  Al  ')).toEqual({ ok: true, value: 'Al' });
-    expect(validateFullName('  A  ')).toEqual({ ok: false, reason: 'too_short' });
+    expect(validateFullName('  Ali  ')).toEqual({ ok: true, value: 'Ali' });
+    expect(validateFullName('  Al  ')).toEqual({ ok: false, reason: 'too_short' });
     expect(validateFullName('   ')).toEqual({ ok: false, reason: 'too_short' });
   });
 });

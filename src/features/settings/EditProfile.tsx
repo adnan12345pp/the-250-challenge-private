@@ -42,7 +42,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!status || locked.current) return;
-    const check = validateProfileForm({ name, careOf });
+    const check = validateProfileForm({ name, careOf }, status.full_name);
     setNameError(check.ok ? null : check.nameError);
     setCareOfError(check.ok ? null : check.careOfError);
     setError(null);

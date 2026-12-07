@@ -163,7 +163,7 @@ Practical gotchas learned:
 
 ## 9. Auth plan (approved in principle, not implemented)
 
-- Signup (two steps): form (name 2 to 100, optional care_of, Indian mobile normalized to +91XXXXXXXXXX, password min 6 for donors (decisions item 44), shares stepper with max = remaining shares, computed monthly amount, required commitment checkbox) then `auth.signUp`, then OTP step (`verifyOtp`, resend after 60 s), then `register_donor_profile`, then `/dashboard`. If capacity runs out after OTP, keep the account and show a notice.
+- Signup (two steps): form (name 3 to 100 in the client, the server accepts 2 (decisions item 46), optional care_of, Indian mobile normalized to +91XXXXXXXXXX, password min 6 for donors (decisions item 44), shares stepper with max = remaining shares, computed monthly amount, required commitment checkbox) then `auth.signUp`, then OTP step (`verifyOtp`, resend after 60 s), then `register_donor_profile`, then `/dashboard`. If capacity runs out after OTP, keep the account and show a notice.
 - Login: `signInWithPassword`, then `is_admin()` RPC: admin to `/admin`, others to `/dashboard`.
 - Forgot password: `signInWithOtp` with `shouldCreateUser: false`, verify OTP, `updateUser`, sign out, back to `/login`. Same generic message for unregistered numbers.
 - `AuthProvider` (state only in `onAuthStateChange`; load `is_admin` in a separate effect), guards `RequireAuth`, `RequireAdmin` (fail closed), `RedirectIfSignedIn` (decide once on load so OTP sessions do not eject the user mid-flow).

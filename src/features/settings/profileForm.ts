@@ -1,5 +1,6 @@
 // Edit profile: validation, change detection and error mapping. The bounds are the ones in
-// src/features/auth/validation.ts and in the SQL (update_donor_profile_details, register_donor_profile).
+// src/features/auth/validation.ts. The SQL (update_donor_profile_details, register_donor_profile) has the same
+// maximums, but still accepts a name of 2 characters.
 import { copy } from '../../content/copy';
 import { isNetworkError } from '../auth/errors';
 import { validateCareOf, validateFullName } from '../auth/validation';
@@ -13,8 +14,8 @@ export type ProfileFormCheck =
   | { ok: true; name: string; careOf: string | null }
   | { ok: false; nameError: string | null; careOfError: string | null };
 
-export function validateProfileForm(values: ProfileFormValues): ProfileFormCheck {
-  const name = validateFullName(values.name);
+export function validateProfileForm(values: ProfileFormValues, savedName?: string): ProfileFormCheck {
+  const name = validateFullName(values.name, savedName);
   const careOf = validateCareOf(values.careOf);
   if (name.ok && careOf.ok) return { ok: true, name: name.value, careOf: careOf.value };
   return {

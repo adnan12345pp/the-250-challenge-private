@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapProfileError, profileErrorText, profileFormChanged, validateProfileForm } from './profileForm';
 
-describe('validateProfileForm (name 2 to 100, C/o up to 100, trimmed)', () => {
+describe('validateProfileForm (name 3 to 100, C/o up to 100, trimmed)', () => {
   it('accepts a normal name and an empty C/o, trimming both', () => {
     expect(validateProfileForm({ name: '  Amina Khan ', careOf: '   ' })).toEqual({ ok: true, name: 'Amina Khan', careOf: null });
     expect(validateProfileForm({ name: 'Amina', careOf: ' Mr Hameed ' })).toEqual({ ok: true, name: 'Amina', careOf: 'Mr Hameed' });
@@ -18,12 +18,17 @@ describe('validateProfileForm (name 2 to 100, C/o up to 100, trimmed)', () => {
     if (!longCare.ok) expect(longCare.careOfError).toMatch(/at most 100/);
   });
 
-  it('rejects a name under 2 characters, also with padding', () => {
-    for (const name of ['', ' ', 'A', ' A ']) {
+  it('rejects a name under 3 characters, also with padding', () => {
+    for (const name of ['', ' ', 'A', ' A ', 'Al', '  Al  ']) {
       const result = validateProfileForm({ name, careOf: '' });
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.nameError).toMatch(/at least 2/);
+      if (!result.ok) expect(result.nameError).toMatch(/at least 3/);
     }
+  });
+
+  it('saves a C/o change for a member whose saved name has 2 characters', () => {
+    expect(validateProfileForm({ name: 'Al', careOf: 'Mr Hameed' }, 'Al')).toEqual({ ok: true, name: 'Al', careOf: 'Mr Hameed' });
+    expect(validateProfileForm({ name: 'Jo', careOf: '' }, 'Al').ok).toBe(false);
   });
 
   it('reports both errors at once', () => {
