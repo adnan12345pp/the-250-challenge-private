@@ -13,8 +13,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,webp,svg,ico,woff2}'],
       },
       manifest: {
-        name: 'Al Athariya Educational Trust',
-        short_name: 'Al Athariya',
+        name: 'The 250 Challenge',
+        short_name: '250 Challenge',
         description: 'The 250 Challenge: monthly community endowment contributions.',
         start_url: '/',
         scope: '/',

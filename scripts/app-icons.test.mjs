@@ -39,3 +39,12 @@ describe('app icons', () => {
     expect(png('public/favicon.png')).toEqual({ width: 32, height: 32, colourType: 2 });
   });
 });
+
+describe('installed app name (decisions item 49)', () => {
+  it('is The 250 Challenge, shortened to 250 Challenge under the icon, also on iOS', () => {
+    const config = text('vite.config.ts');
+    expect(config).toMatch(/\bname: 'The 250 Challenge',/);
+    expect(config).toMatch(/\bshort_name: '250 Challenge',/);
+    expect(text('index.html')).toContain('<meta name="apple-mobile-web-app-title" content="250 Challenge" />');
+  });
+});
