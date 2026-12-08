@@ -1,0 +1,160 @@
+/* The "Instructions" guide (decisions item 50). */
+
+/* Language toggle: two buttons in one pill */
+.guide-lang {
+  display: inline-flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-pill);
+}
+
+.guide-lang__button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-16);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guide-lang__button[aria-pressed='true'] {
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.guide-lang__button:lang(ml) {
+  font-family: system-ui, -apple-system, 'Noto Sans Malayalam', 'Malayalam Sangam MN', sans-serif;
+}
+
+/* on the page the toggle sits above the card */
+.info-page main > .guide-lang {
+  margin-bottom: var(--space-12);
+}
+
+.guide {
+  overflow-wrap: break-word;
+  line-height: 1.55;
+}
+
+/* Malayalam: the phone's own fonts (no web font) and taller lines */
+.guide[lang='ml'] {
+  font-family: system-ui, -apple-system, 'Noto Sans Malayalam', 'Malayalam Sangam MN', sans-serif;
+  line-height: 1.7;
+}
+
+.guide__title {
+  font-size: var(--text-title-section);
+}
+
+.guide__subtitle {
+  margin: var(--space-8) 0 0;
+}
+
+.guide__section {
+  margin-top: var(--space-20);
+}
+
+.guide__heading {
+  margin-bottom: var(--space-8);
+  font-size: var(--text-body);
+}
+
+.guide__steps {
+  margin: 0;
+  padding-left: var(--space-20);
+}
+
+.guide__steps > li + li {
+  margin-top: var(--space-8);
+}
+
+.guide__points {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-16);
+}
+
+.guide__points > li + li {
+  margin-top: var(--space-4);
+}
+
+.guide__intro {
+  margin: 0 0 var(--space-8);
+}
+
+.guide__footer {
+  margin: var(--space-20) 0 0;
+  padding: var(--space-12);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-control);
+  color: var(--color-heading);
+}
+
+/* Groups A, B, C */
+.guide-group {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.guide-group + .guide-group {
+  margin-top: var(--space-8);
+}
+
+.guide-group__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 48px;
+  padding: var(--space-8) var(--space-12);
+  color: var(--color-heading);
+  list-style: none;
+  cursor: pointer;
+}
+
+.guide-group__summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-group__summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.guide-group__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.guide-group__heading {
+  font-weight: 600;
+}
+
+.guide-group__hint {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.guide-group__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-primary-dark);
+}
+
+/* open: the hint has done its job and the chevron points up */
+.guide-group[open] .guide-group__hint {
+  display: none;
+}
+
+.guide-group[open] .guide-group__chevron {
+  transform: rotate(180deg);
+}
+
+.guide-group__body {
+  padding: 0 var(--space-12) var(--space-12);
+}

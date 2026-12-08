@@ -18,18 +18,20 @@ import { Settings } from '../features/settings/Settings';
 import { AboutPage } from '../features/info/AboutPage';
 import { CrashScreen } from '../features/info/CrashScreen';
 import { NotFoundPage } from '../features/info/NotFoundPage';
+import { InstructionsPage } from '../features/instructions/InstructionsPage';
 import { PrivacyPage } from '../features/info/PrivacyPage';
 import { Splash } from '../features/splash/Splash';
 import { SIGNUP_PATH } from './paths';
 
 // "/" is the splash, which hands off to "/home" (guest dashboard).
 // /dashboard and /settings are the signed-in user screens; /admin (dashboard, payments) is the admin area, guarded.
-// /about and /privacy are public reading pages; any unknown URL shows the not-found page.
+// /about, /privacy and /instructions are public reading pages; any unknown URL shows the not-found page.
 const routes: RouteObject[] = [
   { path: '/', element: <Splash /> },
   { path: '/home', element: <GuestDashboard /> },
   { path: '/about', element: <AboutPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
+  { path: '/instructions', element: <InstructionsPage /> },
   {
     path: '/login',
     element: (

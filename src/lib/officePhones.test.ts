@@ -36,7 +36,7 @@ describe('Trust office numbers', () => {
 
   it('are clickable in every text that asks to call the office', () => {
     // the files that show such a text; EditProfile's field hint is a plain string
-    const users = ['ContactOffice.tsx', 'CaptchaBox.tsx', 'CrashScreen.tsx', 'InfoPage.tsx'];
+    const users = ['ContactOffice.tsx', 'CaptchaBox.tsx', 'CrashScreen.tsx', 'InfoPage.tsx', 'InstructionsContent.tsx'];
     for (const name of users) {
       const entry = Object.entries(sources).find(([file]) => file.endsWith(`/${name}`));
       expect(entry?.[1], name).toContain('<TextWithOfficePhones ');

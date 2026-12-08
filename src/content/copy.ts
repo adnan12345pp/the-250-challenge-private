@@ -288,6 +288,11 @@ export const copy = {
     menuHint: 'Open your browser menu, then choose Install app or Add to Home screen.',
     openInBrowser: 'Open this page in Chrome or Safari to install',
   },
+  // The "Instructions" guide (its text is in content/instructions.ts). These labels stay in English.
+  instructions: {
+    title: 'Instructions',
+    languageLabel: 'Language',
+  },
   // Static pages. The text of /about and /privacy is meant to be read and approved by the Trust before launch.
   // {phone} is the Trust office numbers (copy.auth.contact.officePhones).
   pages: {
@@ -332,7 +337,7 @@ export const copy = {
     },
     privacy: {
       title: 'Privacy',
-      updated: 'Last updated: 7 December 2026',
+      updated: 'Last updated: 8 December 2026',
       sections: [
         {
           heading: 'Who looks after your details',
@@ -346,6 +351,7 @@ export const copy = {
           paragraphs: [
             'Nothing is recorded about you. We do not ask your name or number, we do not use cookies or tracking on the home page, and opening a UPI app from here is not saved.',
             'If you close the “Install app” card, your own phone or computer remembers that for 14 days, so the card is not shown again. This is not sent to us.',
+            'The app remembers on your own phone or computer that you closed the instructions guide and which language you chose. This is not sent to us.',
           ],
         },
         {

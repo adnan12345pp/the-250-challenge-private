@@ -5,12 +5,15 @@ import accountCard from './AccountCard.tsx?raw';
 import lifecycleCard from './LifecycleCard.tsx?raw';
 import memberSelect from './MemberSelect.tsx?raw';
 import profileLinks from './ProfileLinks.tsx?raw';
-import settings from './Settings.tsx?raw';
+import settingsRaw from './Settings.tsx?raw';
 import settingsProfile from './SettingsProfile.tsx?raw';
 import shareCard from './ShareCard.tsx?raw';
 import { memberOptionLabel } from './profiles';
 
 // No DOM test setup in this project: the layout is guarded by reading the source (and by pure helpers).
+// A Windows checkout may have CRLF line endings; the markers below are written with plain new lines.
+const settings = settingsRaw.replace(/\r\n/g, '\n');
+
 function inOrder(source: string, markers: string[]) {
   const positions = markers.map((marker) => source.indexOf(marker));
   for (const position of positions) expect(position).toBeGreaterThan(-1);

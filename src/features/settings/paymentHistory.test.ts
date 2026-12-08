@@ -122,6 +122,6 @@ describe('the Payment history screen is wired', () => {
   it('says on the privacy page that donors see their own history in Settings', () => {
     const text = copy.pages.privacy.sections.flatMap((section) => section.paragraphs).join('\n');
     expect(text).toContain('in Settings, your own payment history');
-    expect(copy.pages.privacy.updated).toBe('Last updated: 7 December 2026');
+    expect(copy.pages.privacy.updated).toBe('Last updated: 8 December 2026');
   });
 });

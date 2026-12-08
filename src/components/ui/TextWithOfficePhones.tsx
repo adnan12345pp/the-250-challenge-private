@@ -4,7 +4,8 @@ import { splitAtPhone } from '../../lib/officePhones';
 import './ui.css';
 
 // A sentence in which every {phone} becomes the Trust office numbers as tap-to-call links.
-export function TextWithOfficePhones({ text }: { text: string }) {
+// `joiner`: the word between the numbers, for a sentence that is not in English.
+export function TextWithOfficePhones({ text, joiner }: { text: string; joiner?: string }) {
   const { officeLabel, officePhones, officeJoiner } = copy.auth.contact;
   return (
     <>
@@ -13,7 +14,7 @@ export function TextWithOfficePhones({ text }: { text: string }) {
           {index > 0 &&
             officePhones.map((phone, position) => (
               <Fragment key={phone.tel}>
-                {position > 0 && officeJoiner}
+                {position > 0 && (joiner ?? officeJoiner)}
                 <a className="office-phone" href={`tel:${phone.tel}`} title={officeLabel}>
                   {phone.display}
                 </a>

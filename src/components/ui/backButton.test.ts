@@ -39,6 +39,7 @@ const BACK_CONTROLS: Record<string, string[]> = {
   'ChangePasswordPage.tsx': ['to={backTo} label={copy.auth.changePassword.back}'],
   'ForgotPasswordPage.tsx': ['to="/login" label={copy.auth.forgot.toLogin}', 'to="/login" label={copy.auth.forgot.toLogin}'],
   'InfoPage.tsx': ['to={home} label={copy.pages.backHome}'],
+  'InstructionsPage.tsx': ['to={back} label={backLabel}'],
 };
 
 describe('every back control is the shared one', () => {
