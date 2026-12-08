@@ -1,4 +1,5 @@
 import { InstallCard } from '../install/InstallCard';
+import { InstructionsEntry } from '../instructions/InstructionsEntry';
 import { CampaignCard } from './CampaignCard';
 import { ContributeCard } from './ContributeCard';
 import { GuestFooter } from './GuestFooter';
@@ -15,6 +16,7 @@ export function GuestDashboard() {
     <div className="guest-page page-shell">
       <GuestHeader />
       <main className="guest-main">
+        <InstructionsEntry />
         <CampaignCard />
         <InstallCard placement="quick" />
         <PublicStatsSection />

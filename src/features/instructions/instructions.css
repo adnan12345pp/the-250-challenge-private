@@ -94,6 +94,13 @@
   color: var(--color-heading);
 }
 
+/* the numbers in the closing line are full-size tap targets */
+.guide__footer .office-phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* Groups A, B, C */
 .guide-group {
   border: 1px solid var(--color-border);
@@ -157,4 +164,87 @@
 
 .guide-group__body {
   padding: 0 var(--space-12) var(--space-12);
+}
+
+/* The pill under the header on the guest Home */
+.guide-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The popup: centred, never the whole screen; the bar stays and the text scrolls under it. No animation. */
+.guide-dialog {
+  width: min(480px, calc(100% - 2 * var(--space-16)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--space-24));
+  max-height: calc(100dvh - 2 * var(--space-24));
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+}
+
+.guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-dialog::backdrop {
+  background: rgb(16 24 45 / 55%);
+}
+
+.guide-dialog__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.guide-dialog__x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-title-page);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guide-dialog__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-16);
+}
+
+.guide-dialog__scroll:focus {
+  outline: none;
+}
+
+.guide-dialog__close {
+  margin-top: var(--space-16);
 }
