@@ -292,6 +292,7 @@ export const copy = {
   instructions: {
     title: 'Instructions',
     languageLabel: 'Language',
+    rowSub: 'How to use the app',
   },
   // Static pages. The text of /about and /privacy is meant to be read and approved by the Trust before launch.
   // {phone} is the Trust office numbers (copy.auth.contact.officePhones).

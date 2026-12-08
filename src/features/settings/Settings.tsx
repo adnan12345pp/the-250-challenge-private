@@ -12,7 +12,7 @@ import { useProfiles } from '../dashboard/useProfiles';
 import { InstallCard } from '../install/InstallCard';
 import { AccountRows } from './AccountCard';
 import { MemberSelect } from './MemberSelect';
-import { AddMemberRow, PaymentHistoryRow } from './ProfileLinks';
+import { AddMemberRow, InstructionsRow, PaymentHistoryRow } from './ProfileLinks';
 import { SettingsGroup, SettingsSection } from './SettingsSection';
 import { SettingsProfile } from './SettingsProfile';
 import '../dashboard/dashboard.css';
@@ -21,7 +21,7 @@ import './settings.css';
 
 // /settings is a grouped list. Top to bottom: Back and the title; MEMBER (a one-row selector when there is more than
 // one member, then ONE card for the chosen member: name and shares, Edit details, Deactivate / Reactivate); MORE
-// (Payment history, Add a new member); the Install app card (when installing is possible); ACCOUNT (Change password,
+// (Payment history, Add a new member, Instructions); the Install app card (when installing is possible); ACCOUNT (Change password,
 // then the Log out button); the footer links.
 export function Settings() {
   const { state, reload, profiles, hasData, selectedId, select } = useProfiles();
@@ -86,6 +86,7 @@ export function Settings() {
               <SettingsGroup>
                 <PaymentHistoryRow />
                 <AddMemberRow profileId={selected.id} profileCount={profiles.length} />
+                <InstructionsRow />
               </SettingsGroup>
             </SettingsSection>
           </>

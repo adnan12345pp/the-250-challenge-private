@@ -35,6 +35,21 @@ export function EditDetailsRow({ profileId }: { profileId: string }) {
   );
 }
 
+// "Instructions": the guide page. The router state makes its back button return here.
+export function InstructionsRow() {
+  return (
+    <Link className="settings-row" to="/instructions" state={{ from: 'settings' }}>
+      <span className="settings-row__text">
+        <span className="settings-row__title">{copy.instructions.title}</span>
+        <span className="settings-row__sub">{copy.instructions.rowSub}</span>
+      </span>
+      <span className="settings-row__chevron" aria-hidden="true">
+        ›
+      </span>
+    </Link>
+  );
+}
+
 interface AddMemberRowProps {
   // the selected member (the Add screen goes back to it)
   profileId: string;

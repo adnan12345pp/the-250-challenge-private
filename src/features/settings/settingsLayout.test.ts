@@ -30,6 +30,7 @@ describe('Settings is a grouped list (top to bottom)', () => {
       '<SettingsProfile',
       'copy.settings.sectionMore',
       '<AddMemberRow',
+      '<InstructionsRow />',
       'copy.settings.accountTitle',
       '<AccountRows />',
       '<GuestFooter />',

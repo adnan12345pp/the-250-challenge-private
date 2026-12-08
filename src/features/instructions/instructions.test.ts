@@ -15,6 +15,7 @@ import {
 import { splitAtPhone } from '../../lib/officePhones';
 import { instructionsBack } from './back';
 import { createInstructionsStore } from './instructionsStore';
+import profileLinks from '../settings/ProfileLinks.tsx?raw';
 import content from './InstructionsContent.tsx?raw';
 import page from './InstructionsPage.tsx?raw';
 
@@ -180,6 +181,11 @@ describe('the /instructions page', () => {
     expect(content.match(/hint=\{content\.openHint\}/g)?.length).toBe(3);
     expect(content).toContain('<ChevronDownIcon />');
     expect([guideContent.en.openHint, guideContent.ml.openHint]).toEqual(['Tap to open', 'തുറക്കാൻ അമർത്തുക']);
+  });
+
+  it('has a row in donor Settings that opens it and remembers where it came from', () => {
+    expect(profileLinks).toContain(`<Link className="settings-row" to="/instructions" state={{ from: 'settings' }}>`);
+    expect([copy.instructions.title, copy.instructions.rowSub]).toEqual(['Instructions', 'How to use the app']);
   });
 
   it('is explained on the privacy page', () => {
