@@ -13,6 +13,7 @@ export const copy = {
   },
   header: {
     loginRegister: 'Log In / Register',
+    myDashboard: 'My dashboard', // in its place on guest Home for a signed-in visitor
   },
   campaign: {
     title: 'The 250 Challenge',

@@ -1,25 +1,42 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import logo from '../../assets/logo.webp';
 import { copy } from '../../content/copy';
+import { mustChangePassword } from '../auth/mustChange';
+import { useAuth } from '../auth/useAuth';
+import { SPLASH_MAX_WAIT_MS, SPLASH_MS, splashDestination } from './destination';
 import './splash.css';
 
-const SPLASH_MS = 1500;
-
+// "/" only: stays on screen until it is known where this visitor belongs, then goes there once (see destination.ts).
 export function Splash() {
   const navigate = useNavigate();
+  const auth = useAuth();
+  // Reduced motion: no shortest time on screen.
+  const [minimumDone, setMinimumDone] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [timedOut, setTimedOut] = useState(false);
+
+  // set once, so a change in the login does not start the waiting again
+  useEffect(() => {
+    const minimum = window.setTimeout(() => setMinimumDone(true), SPLASH_MS);
+    const cap = window.setTimeout(() => setTimedOut(true), SPLASH_MAX_WAIT_MS);
+    return () => {
+      window.clearTimeout(minimum);
+      window.clearTimeout(cap);
+    };
+  }, []);
+
+  const to = splashDestination({
+    status: auth.status,
+    isAdmin: auth.isAdmin,
+    mustChange: mustChangePassword(auth.user),
+    online: navigator.onLine,
+    minimumDone,
+    timedOut,
+  });
 
   useEffect(() => {
-    // Reduced motion: skip the wait entirely.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      void navigate('/home', { replace: true });
-      return;
-    }
-    const id = window.setTimeout(() => {
-      void navigate('/home', { replace: true });
-    }, SPLASH_MS);
-    return () => window.clearTimeout(id);
-  }, [navigate]);
+    if (to) void navigate(to, { replace: true });
+  }, [to, navigate]);
 
   return (
     <main className="splash">

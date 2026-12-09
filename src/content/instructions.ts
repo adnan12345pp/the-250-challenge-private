@@ -65,7 +65,7 @@ const en: GuideContent = {
     monthly: {
       heading: 'B. Every month',
       steps: {
-        login: 'Open the app and tap "Log In / Register" at the top. If you are still logged in, your dashboard opens; if not, log in with your mobile number and password. Forgot your password? Call the Trust office: {phone}. After checking who you are, they give you a temporary password, and you set a new one right after you log in.',
+        login: 'Open the app. If you are logged in, your dashboard opens. If you are logged out, tap "Log In / Register" at the top, then log in with your mobile number and password. Forgot your password? Call the Trust office: {phone}. After checking who you are, they give you a temporary password, and you set a new one right after you log in.',
         status: `Your dashboard shows this month's status: "Not paid", "Pending" (waiting for the Trust office), "Verified" or "Rejected". With more than one member, pick one under "Choose a member" at the top.`,
         pay: 'Scan the QR on your dashboard with any UPI app. It already has the full amount for your shares; pay that full amount. Paying from the same phone? Tap "Share QR" (if you see it) or "Save QR image", then scan the picture from your gallery in your UPI app. On iPhone, if the picture is not in Photos, tap "Copy" next to the UPI ID and pay to it.',
         report: 'After paying, tap "Yes, I Paid" under "Did you pay?", then "Submit". Adding the 12-digit UPI transaction ID (UTR) is recommended but optional. Your report is sent only when you tap "Submit".',
@@ -126,7 +126,7 @@ const ml: GuideContent = {
     monthly: {
       heading: 'ബി. എല്ലാ മാസവും',
       steps: {
-        login: 'ആപ്പ് തുറന്ന് മുകളിലുള്ള "Log In / Register" അമർത്തുക. ലോഗിൻ നിലവിലുണ്ടെങ്കിൽ നേരെ ഡാഷ്ബോർഡ് തുറക്കും; ഇല്ലെങ്കിൽ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക. പാസ്‌വേഡ് മറന്നെങ്കിൽ ട്രസ്റ്റ് ഓഫീസിൽ വിളിക്കുക: {phone}. നിങ്ങൾ ആരാണെന്ന് ഉറപ്പാക്കിയ ശേഷം അവർ ഒരു താൽക്കാലിക പാസ്‌വേഡ് തരും. ലോഗിൻ ചെയ്ത ഉടനെ പുതിയ പാസ്‌വേഡ് സെറ്റ് ചെയ്യണം.',
+        login: 'ആപ്പ് തുറക്കുക. ലോഗിൻ നിലവിലുണ്ടെങ്കിൽ നേരെ ഡാഷ്ബോർഡ് തുറക്കും. ലോഗൗട്ട് ആയെങ്കിൽ മുകളിലുള്ള "Log In / Register" അമർത്തി മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക. പാസ്‌വേഡ് മറന്നെങ്കിൽ ട്രസ്റ്റ് ഓഫീസിൽ വിളിക്കുക: {phone}. നിങ്ങൾ ആരാണെന്ന് ഉറപ്പാക്കിയ ശേഷം അവർ ഒരു താൽക്കാലിക പാസ്‌വേഡ് തരും. ലോഗിൻ ചെയ്ത ഉടനെ പുതിയ പാസ്‌വേഡ് സെറ്റ് ചെയ്യണം.',
         status: 'ഈ മാസത്തെ അവസ്ഥ ഡാഷ്ബോർഡിൽ കാണാം: "Not paid", "Pending" (ട്രസ്റ്റ് ഓഫീസിന്റെ പരിശോധന കാത്തിരിക്കുന്നു), "Verified" അല്ലെങ്കിൽ "Rejected". ഒന്നിലധികം അംഗങ്ങളുണ്ടെങ്കിൽ മുകളിലുള്ള "Choose a member"-ൽ നിന്ന് അംഗത്തെ തിരഞ്ഞെടുക്കുക.',
         pay: 'ഡാഷ്ബോർഡിലെ QR ഏതെങ്കിലും UPI ആപ്പ് ഉപയോഗിച്ച് സ്കാൻ ചെയ്യുക. നിങ്ങളുടെ ഷെയറുകൾക്കുള്ള മുഴുവൻ തുകയും അതിലുണ്ട്; ആ തുക മുഴുവനായി അടയ്ക്കുക. ഒരേ ഫോണിൽ നിന്നാണോ അടയ്ക്കുന്നത്? "Share QR" (കാണുന്നുണ്ടെങ്കിൽ) അല്ലെങ്കിൽ "Save QR image" അമർത്തുക. എന്നിട്ട് UPI ആപ്പിൽ ഗാലറിയിലെ ആ ചിത്രം സ്കാൻ ചെയ്യുക. iPhone-ൽ ചിത്രം Photos-ൽ കാണുന്നില്ലെങ്കിൽ UPI ID-യുടെ അടുത്തുള്ള "Copy" അമർത്തി അതിലേക്ക് അടയ്ക്കുക.',
         report: 'പണമടച്ച ശേഷം "Did you pay?" എന്നതിന് താഴെയുള്ള "Yes, I Paid" അമർത്തുക, പിന്നെ "Submit". 12 അക്ക UPI ട്രാൻസാക്ഷൻ ID (UTR) നൽകുന്നത് നല്ലതാണ്, പക്ഷേ നിർബന്ധമല്ല. "Submit" അമർത്തിയാൽ മാത്രമേ നിങ്ങളുടെ വിവരം അയയ്ക്കപ്പെടൂ.',

@@ -23,7 +23,8 @@ import { PrivacyPage } from '../features/info/PrivacyPage';
 import { Splash } from '../features/splash/Splash';
 import { SIGNUP_PATH } from './paths';
 
-// "/" is the splash, which hands off to "/home" (guest dashboard).
+// "/" is the splash, which hands off to the visitor's own home: "/home" (guest), "/dashboard", "/admin" or
+// "/change-password" (see features/splash/destination.ts).
 // /dashboard and /settings are the signed-in user screens; /admin (dashboard, payments) is the admin area, guarded.
 // /about, /privacy and /instructions are public reading pages; any unknown URL shows the not-found page.
 const routes: RouteObject[] = [
