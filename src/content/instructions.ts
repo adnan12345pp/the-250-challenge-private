@@ -54,7 +54,7 @@ const en: GuideContent = {
     },
   },
   donors: {
-    heading: 'Registered donors',
+    heading: 'For those who want to register or join with shares',
     account: {
       heading: 'A. Create your account',
       steps: {
@@ -63,7 +63,7 @@ const en: GuideContent = {
       },
     },
     monthly: {
-      heading: 'B. Every month',
+      heading: 'B. Already registered: every month',
       steps: {
         login: 'Open the app. If you are logged in, your dashboard opens. If you are logged out, tap "Log In / Register" at the top, then log in with your mobile number and password. Forgot your password? Call the Trust office: {phone}. After checking who you are, they give you a temporary password, and you set a new one right after you log in.',
         status: `Your dashboard shows this month's status: "Not paid", "Pending" (waiting for the Trust office), "Verified" or "Rejected". With more than one member, pick one under "Choose a member" at the top.`,
@@ -115,7 +115,7 @@ const ml: GuideContent = {
     },
   },
   donors: {
-    heading: 'രജിസ്റ്റർ ചെയ്ത ദാതാക്കൾക്ക്',
+    heading: 'രജിസ്റ്റർ ചെയ്യാൻ ഉദ്ദേശിക്കുന്നവർക്കും ഷെയറിൽ ചേരാൻ താൽപര്യമുള്ളവർക്കും',
     account: {
       heading: 'എ. അക്കൗണ്ട് തുടങ്ങാൻ',
       steps: {
@@ -124,7 +124,7 @@ const ml: GuideContent = {
       },
     },
     monthly: {
-      heading: 'ബി. എല്ലാ മാസവും',
+      heading: 'ബി. ഇതിനകം ചേർന്നവർക്ക്: എല്ലാ മാസവും',
       steps: {
         login: 'ആപ്പ് തുറക്കുക. ലോഗിൻ നിലവിലുണ്ടെങ്കിൽ നേരെ ഡാഷ്ബോർഡ് തുറക്കും. ലോഗൗട്ട് ആയെങ്കിൽ മുകളിലുള്ള "Log In / Register" അമർത്തി മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക. പാസ്‌വേഡ് മറന്നെങ്കിൽ ട്രസ്റ്റ് ഓഫീസിൽ വിളിക്കുക: {phone}. നിങ്ങൾ ആരാണെന്ന് ഉറപ്പാക്കിയ ശേഷം അവർ ഒരു താൽക്കാലിക പാസ്‌വേഡ് തരും. ലോഗിൻ ചെയ്ത ഉടനെ പുതിയ പാസ്‌വേഡ് സെറ്റ് ചെയ്യണം.',
         status: 'ഈ മാസത്തെ അവസ്ഥ ഡാഷ്ബോർഡിൽ കാണാം: "Not paid", "Pending" (ട്രസ്റ്റ് ഓഫീസിന്റെ പരിശോധന കാത്തിരിക്കുന്നു), "Verified" അല്ലെങ്കിൽ "Rejected". ഒന്നിലധികം അംഗങ്ങളുണ്ടെങ്കിൽ മുകളിലുള്ള "Choose a member"-ൽ നിന്ന് അംഗത്തെ തിരഞ്ഞെടുക്കുക.',
