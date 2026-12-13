@@ -3,6 +3,8 @@ import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> {
   label: string;
   hint?: string;
+  // an optional control placed at the right end of the hint line (for example the registration phone note icon)
+  hintAction?: ReactNode;
   error?: string | null;
   // a small control placed inside the right end of the input (for example the show/hide password button)
   trailing?: ReactNode;
@@ -10,7 +12,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
   badge?: string;
 }
 
-export function TextField({ label, hint, error, trailing, badge, ...inputProps }: TextFieldProps) {
+export function TextField({ label, hint, hintAction, error, trailing, badge, ...inputProps }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -46,11 +48,21 @@ export function TextField({ label, hint, error, trailing, badge, ...inputProps }
         />
         {trailing}
       </div>
-      {hint && (
-        <p id={hintId} className="auth-field__hint">
-          {hint}
-        </p>
-      )}
+      {(hint || hintAction) &&
+        (hintAction ? (
+          <div className="auth-field__hint-row">
+            {hint && (
+              <p id={hintId} className="auth-field__hint">
+                {hint}
+              </p>
+            )}
+            {hintAction}
+          </div>
+        ) : (
+          <p id={hintId} className="auth-field__hint">
+            {hint}
+          </p>
+        ))}
       <p id={errorId} className="auth-field__error" aria-live="polite">
         {error}
       </p>

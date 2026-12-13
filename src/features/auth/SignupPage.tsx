@@ -23,6 +23,7 @@ import type { AuthErrorKey } from './errors';
 import { OtpStep } from './OtpStep';
 import { SharesSection } from './SharesSection';
 import { PasswordField } from './PasswordField';
+import { PhoneVerifyNote } from './PhoneVerifyNote';
 import { passwordErrorMessage, passwordHint } from './passwordMessage';
 import { TextField } from './TextField';
 import { useTurnstile } from './useTurnstile';
@@ -291,6 +292,7 @@ export function SignupPage() {
             <TextField
               label={copy.auth.common.phoneLabel}
               hint={copy.auth.common.phoneHint}
+              hintAction={<PhoneVerifyNote />}
               error={errors.phone}
               type="tel"
               inputMode="numeric"

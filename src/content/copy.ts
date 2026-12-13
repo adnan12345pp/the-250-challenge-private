@@ -467,6 +467,8 @@ export const copy = {
       careOfHint: 'Optional',
       // shown only while the field is empty
       careOfPlaceholder: 'e.g., Muhammed (Father)',
+      phoneInfoLabel: 'Mobile number note',
+      phoneInfoText: 'The Trust office may verify this number.',
       sharesLabel: 'Number of shares',
       sharesHint: 'Up to {max} shares are available.',
       decreaseShares: 'Decrease shares',

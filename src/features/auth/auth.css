@@ -143,6 +143,61 @@
   font-size: var(--text-caption);
 }
 
+.auth-field__hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.auth-field__info-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.auth-field__info-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Expand touch target without inflating the hint row height */
+.auth-field__info-btn::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
+.auth-field__info-popover {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 72px));
+  padding: 5px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+  color: var(--color-heading);
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  text-align: left;
+}
+
 .auth-field__error {
   min-height: var(--space-16);
   margin: 0;
