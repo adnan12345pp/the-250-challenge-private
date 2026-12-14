@@ -31,7 +31,13 @@ export function SharesSection({
       <p id={`${ids}-label`} className="auth-field__label">
         {copy.auth.signup.sharesLabel}
       </p>
-      <div className="auth-stepper" role="group" aria-labelledby={`${ids}-label`}>
+      <div
+        className="auth-stepper"
+        role="group"
+        aria-labelledby={`${ids}-label`}
+        aria-invalid={sharesError ? true : undefined}
+        tabIndex={sharesError ? -1 : undefined}
+      >
         <button
           type="button"
           className="btn btn--secondary auth-stepper__button"
@@ -62,7 +68,12 @@ export function SharesSection({
       <p className="auth-amount">{fill(copy.auth.signup.amountLabel, { amount })}</p>
 
       <label className="auth-check">
-        <input type="checkbox" checked={accepted} onChange={(event) => onAccepted(event.target.checked)} />
+        <input
+          type="checkbox"
+          checked={accepted}
+          aria-invalid={acceptedError ? true : undefined}
+          onChange={(event) => onAccepted(event.target.checked)}
+        />
         <span>{fill(copy.auth.signup.commitment, { amount })}</span>
       </label>
       <p className="auth-field__error" aria-live="polite">

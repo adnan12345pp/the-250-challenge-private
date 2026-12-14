@@ -506,6 +506,7 @@ export const copy = {
       toLogin: 'Back to log in',
     },
     validation: {
+      summary: 'Please fix the highlighted field(s) above.',
       nameTooShort: 'Enter your full name (at least 3 characters).',
       nameTooLong: 'The name can be at most 100 characters.',
       careOfTooLong: 'This can be at most 100 characters.',

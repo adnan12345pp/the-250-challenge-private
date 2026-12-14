@@ -2,11 +2,13 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy, fill } from '../../content/copy';
 import { getEnv } from '../../lib/env';
 import { formatNumber } from '../../lib/format';
+import { useFormValidation } from '../../lib/formValidation';
 import { formatPhoneDisplay, normalizeIndianPhone } from '../../lib/phone';
 import { validatePassword } from '../../lib/password';
 import { getPublicStats } from '../guest/api';
@@ -75,6 +77,7 @@ export function SignupPage() {
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [registerKind, setRegisterKind] = useState<'network' | 'generic' | 'maxProfiles' | 'loginInactive' | 'duplicateMember'>('generic');
+  const validation = useFormValidation(Object.values(errors).some(Boolean));
 
   // The account data needed after the code is verified. In memory only; the password is not kept.
   const pending = useRef<Pending | null>(null);
@@ -135,8 +138,11 @@ export function SignupPage() {
     };
     setErrors(next);
     setErrorKey(null);
-    if (!nameCheck.ok || !careOfCheck.ok || !phoneCheck.ok || !passwordCheck.ok || !confirmCheck.ok) return;
-    if (!sharesCheck.ok || !accepted) return;
+    if (!nameCheck.ok || !careOfCheck.ok || !phoneCheck.ok || !passwordCheck.ok || !confirmCheck.ok || !sharesCheck.ok || !accepted) {
+      validation.reportInvalid();
+      return;
+    }
+    validation.resetValidationSummary();
 
     setBusy(true);
 
@@ -159,6 +165,7 @@ export function SignupPage() {
             ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(remaining) })
             : copy.auth.signup.noShares,
       });
+      validation.reportInvalid();
       stats.reload();
       return;
     }
@@ -268,7 +275,7 @@ export function SignupPage() {
         {stats.state.status === 'error' && <ErrorState message={copy.states.error} onRetry={stats.reload} />}
 
         {stats.state.status === 'ready' && (
-          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <form ref={validation.formRef} className="auth-form" onSubmit={handleSubmit} noValidate>
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
             {remaining < 1 && <Notice>{copy.auth.signup.noShares}</Notice>}
             <TextField
@@ -277,7 +284,17 @@ export function SignupPage() {
               type="text"
               autoComplete="name"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                const nextName = event.target.value;
+                setName(nextName);
+                if (errors.name) {
+                  const check = validateFullName(nextName);
+                  setErrors((prev) => ({
+                    ...prev,
+                    name: check.ok ? null : check.reason === 'too_short' ? copy.auth.validation.nameTooShort : copy.auth.validation.nameTooLong,
+                  }));
+                }
+              }}
             />
             <TextField
               label={copy.auth.signup.careOfLabel}
@@ -287,7 +304,14 @@ export function SignupPage() {
               type="text"
               autoComplete="off"
               value={careOf}
-              onChange={(event) => setCareOf(event.target.value)}
+              onChange={(event) => {
+                const nextCareOf = event.target.value;
+                setCareOf(nextCareOf);
+                if (errors.careOf) {
+                  const check = validateCareOf(nextCareOf);
+                  setErrors((prev) => ({ ...prev, careOf: check.ok ? null : copy.auth.validation.careOfTooLong }));
+                }
+              }}
             />
             <TextField
               label={copy.auth.common.phoneLabel}
@@ -298,7 +322,17 @@ export function SignupPage() {
               inputMode="numeric"
               autoComplete="tel-national"
               value={phone}
-              onChange={(event) => setPhone(event.target.value)}
+              onChange={(event) => {
+                const nextPhone = event.target.value;
+                setPhone(nextPhone);
+                if (errors.phone) {
+                  const check = normalizeIndianPhone(nextPhone);
+                  setErrors((prev) => ({
+                    ...prev,
+                    phone: check.ok ? null : check.reason === 'empty' ? copy.auth.validation.phoneEmpty : copy.auth.validation.phoneInvalid,
+                  }));
+                }
+              }}
             />
             <PasswordField
               label={copy.auth.common.passwordLabel}
@@ -306,25 +340,71 @@ export function SignupPage() {
               error={errors.password}
               autoComplete="new-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                const nextPassword = event.target.value;
+                setPassword(nextPassword);
+                if (errors.password || errors.confirm) {
+                  const phoneCheck = normalizeIndianPhone(phone);
+                  const ownPhone = phoneCheck.ok ? phoneCheck.e164 : null;
+                  const passCheck = validatePassword(nextPassword, undefined, { phone: ownPhone });
+                  const confCheck = validatePassword(nextPassword, confirm, { phone: ownPhone });
+                  setErrors((prev) => ({
+                    ...prev,
+                    password: prev.password ? (passCheck.ok ? null : passwordErrorMessage(passCheck.reason)) : null,
+                    confirm: prev.confirm ? (passCheck.ok && !confCheck.ok ? passwordErrorMessage(confCheck.reason) : null) : null,
+                  }));
+                }
+              }}
             />
             <PasswordField
               label={copy.auth.common.confirmPasswordLabel}
               error={errors.confirm}
               autoComplete="new-password"
               value={confirm}
-              onChange={(event) => setConfirm(event.target.value)}
+              onChange={(event) => {
+                const nextConfirm = event.target.value;
+                setConfirm(nextConfirm);
+                if (errors.confirm) {
+                  const phoneCheck = normalizeIndianPhone(phone);
+                  const ownPhone = phoneCheck.ok ? phoneCheck.e164 : null;
+                  const passCheck = validatePassword(password, undefined, { phone: ownPhone });
+                  const confCheck = validatePassword(password, nextConfirm, { phone: ownPhone });
+                  setErrors((prev) => ({
+                    ...prev,
+                    confirm: passCheck.ok && !confCheck.ok ? passwordErrorMessage(confCheck.reason) : null,
+                  }));
+                }
+              }}
             />
             <SharesSection
               shares={shares}
-              onShares={setShares}
+              onShares={(nextShares) => {
+                setShares(nextShares);
+                if (errors.shares) {
+                  const check = validateShares(nextShares, remaining);
+                  setErrors((prev) => ({
+                    ...prev,
+                    shares: check.ok
+                      ? null
+                      : check.reason === 'above_remaining'
+                        ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(remaining) })
+                        : copy.auth.signup.noShares,
+                  }));
+                }
+              }}
               remaining={remaining}
               accepted={accepted}
-              onAccepted={setAccepted}
+              onAccepted={(nextAccepted) => {
+                setAccepted(nextAccepted);
+                if (errors.accepted) {
+                  setErrors((prev) => ({ ...prev, accepted: nextAccepted ? null : copy.auth.validation.commitmentRequired }));
+                }
+              }}
               sharesError={errors.shares}
               acceptedError={errors.accepted}
             />
             <CaptchaBox captcha={captcha} />
+            <FormValidationNotice visible={validation.showSummary} />
             <button
               type="submit"
               className="btn btn--primary btn--block"

@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
+import { useFormValidation } from '../../lib/formValidation';
 import { e164FromAuthPhone } from '../../lib/phone';
 import { registerDonorProfile } from '../auth/api';
 import { SharesSection } from '../auth/SharesSection';
@@ -53,6 +55,7 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
+  const validation = useFormValidation(Boolean(nameError || careOfError || sharesError || acceptedError));
 
   const available = remaining ?? 1;
 
@@ -87,7 +90,11 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
     );
     setAcceptedError(accepted ? null : copy.auth.validation.commitmentRequired);
     setError(null);
-    if (!nameCheck.ok || !careOfCheck.ok || !sharesCheck.ok || !accepted) return;
+    if (!nameCheck.ok || !careOfCheck.ok || !sharesCheck.ok || !accepted) {
+      validation.reportInvalid();
+      return;
+    }
+    validation.resetValidationSummary();
 
     locked.current = true;
     setBusy(true);
@@ -103,6 +110,7 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
             : copy.auth.signup.noShares,
         );
         reloadStats();
+        validation.reportInvalid();
         locked.current = false;
         setBusy(false);
         return;
@@ -151,7 +159,7 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
   }
 
   return (
-    <form className={loading ? 'auth-form is-loading' : 'auth-form'} onSubmit={handleSubmit} noValidate aria-busy={loading}>
+    <form ref={validation.formRef} className={loading ? 'auth-form is-loading' : 'auth-form'} onSubmit={handleSubmit} noValidate aria-busy={loading}>
       <p className="add-member__intro">{copy.addMember.intro}</p>
       <fieldset className="edit-profile__fields" disabled={loading || busy}>
         <TextField
@@ -160,7 +168,14 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
           type="text"
           autoComplete="off"
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            const nextName = event.target.value;
+            setName(nextName);
+            if (nameError) {
+              const check = validateFullName(nextName);
+              setNameError(check.ok ? null : check.reason === 'too_short' ? copy.auth.validation.nameTooShort : copy.auth.validation.nameTooLong);
+            }
+          }}
         />
         <TextField
           label={copy.auth.signup.careOfLabel}
@@ -171,16 +186,36 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
           autoComplete="off"
           value={careOf}
           onChange={(event) => {
+            const nextCareOf = event.target.value;
             careOfTouched.current = true;
-            setCareOf(event.target.value);
+            setCareOf(nextCareOf);
+            if (careOfError) {
+              const check = validateCareOf(nextCareOf);
+              setCareOfError(check.ok ? null : copy.auth.validation.careOfTooLong);
+            }
           }}
         />
         <SharesSection
           shares={Math.min(shares, available)}
-          onShares={setShares}
+          onShares={(nextShares) => {
+            setShares(nextShares);
+            if (sharesError) {
+              const check = validateShares(nextShares, available);
+              setSharesError(
+                check.ok
+                  ? null
+                  : check.reason === 'above_remaining'
+                    ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(available) })
+                    : copy.auth.signup.noShares,
+              );
+            }
+          }}
           remaining={available}
           accepted={accepted}
-          onAccepted={setAccepted}
+          onAccepted={(nextAccepted) => {
+            setAccepted(nextAccepted);
+            if (acceptedError) setAcceptedError(nextAccepted ? null : copy.auth.validation.commitmentRequired);
+          }}
           sharesError={sharesError}
           acceptedError={acceptedError}
         />
@@ -190,6 +225,7 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
         {error}
       </p>
 
+      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={loading || busy || available < 1}>
         {busy ? copy.addMember.submitting : copy.addMember.submit}
       </button>

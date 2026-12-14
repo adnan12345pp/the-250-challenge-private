@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy, fill } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
+import { useFormValidation } from '../../lib/formValidation';
 import { formatPhoneDisplay } from '../../lib/phone';
 import { getPublicStats } from '../guest/api';
 import { usePublicStats } from '../guest/hooks';
@@ -34,6 +36,7 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
   const [capacityHit, setCapacityHit] = useState(false);
   const [busy, setBusy] = useState(false);
   const attempted = useRef(false);
+  const validation = useFormValidation(Boolean(nameError || careOfError || sharesError || acceptedError));
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -61,7 +64,11 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
     setAcceptedError(accepted ? null : copy.auth.validation.commitmentRequired);
     setErrorKey(null);
     setCapacityHit(false);
-    if (!nameCheck.ok || !careOfCheck.ok || !sharesCheck.ok || !accepted) return;
+    if (!nameCheck.ok || !careOfCheck.ok || !sharesCheck.ok || !accepted) {
+      validation.reportInvalid();
+      return;
+    }
+    validation.resetValidationSummary();
 
     setBusy(true);
 
@@ -82,6 +89,7 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
           ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(remaining) })
           : copy.auth.signup.noShares,
       );
+      validation.reportInvalid();
       stats.reload();
       return;
     }
@@ -122,7 +130,7 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
   const remaining = stats.state.data.shares_remaining;
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form ref={validation.formRef} className="auth-form" onSubmit={handleSubmit} noValidate>
       {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
       {capacityHit && <Notice tone="error">{copy.auth.incomplete.capacityBody}</Notice>}
       {remaining < 1 && <Notice>{copy.auth.signup.noShares}</Notice>}
@@ -140,7 +148,14 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
         type="text"
         autoComplete="name"
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => {
+          const nextName = event.target.value;
+          setName(nextName);
+          if (nameError) {
+            const check = validateFullName(nextName);
+            setNameError(check.ok ? null : check.reason === 'too_short' ? copy.auth.validation.nameTooShort : copy.auth.validation.nameTooLong);
+          }
+        }}
       />
       <TextField
         label={copy.auth.signup.careOfLabel}
@@ -150,17 +165,40 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
         type="text"
         autoComplete="off"
         value={careOf}
-        onChange={(event) => setCareOf(event.target.value)}
+        onChange={(event) => {
+          const nextCareOf = event.target.value;
+          setCareOf(nextCareOf);
+          if (careOfError) {
+            const check = validateCareOf(nextCareOf);
+            setCareOfError(check.ok ? null : copy.auth.validation.careOfTooLong);
+          }
+        }}
       />
       <SharesSection
         shares={shares}
-        onShares={setShares}
+        onShares={(nextShares) => {
+          setShares(nextShares);
+          if (sharesError) {
+            const check = validateShares(nextShares, remaining);
+            setSharesError(
+              check.ok
+                ? null
+                : check.reason === 'above_remaining'
+                  ? fill(copy.auth.signup.tooManyShares, { max: formatNumber(remaining) })
+                  : copy.auth.signup.noShares,
+            );
+          }
+        }}
         remaining={remaining}
         accepted={accepted}
-        onAccepted={setAccepted}
+        onAccepted={(nextAccepted) => {
+          setAccepted(nextAccepted);
+          if (acceptedError) setAcceptedError(nextAccepted ? null : copy.auth.validation.commitmentRequired);
+        }}
         sharesError={sharesError}
         acceptedError={acceptedError}
       />
+      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={busy || remaining < 1}>
         {copy.auth.incomplete.submit}
       </button>

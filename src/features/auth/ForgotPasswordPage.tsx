@@ -2,9 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { getEnv } from '../../lib/env';
+import { useFormValidation } from '../../lib/formValidation';
 import { validatePassword } from '../../lib/password';
 import { formatPhoneDisplay, normalizeIndianPhone } from '../../lib/phone';
 import { requestResetOtp, signOutUser, updatePassword, verifyPhoneOtp } from './api';
@@ -39,6 +41,8 @@ export function ForgotPasswordPage() {
   const [confirm, setConfirm] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const phoneValidation = useFormValidation(Boolean(phoneError));
+  const passwordValidation = useFormValidation(Boolean(passwordError || confirmError));
 
   async function handleSendCode(event: FormEvent) {
     event.preventDefault();
@@ -48,7 +52,11 @@ export function ForgotPasswordPage() {
       parsed.ok ? null : parsed.reason === 'empty' ? copy.auth.validation.phoneEmpty : copy.auth.validation.phoneInvalid,
     );
     setErrorKey(null);
-    if (!parsed.ok) return;
+    if (!parsed.ok) {
+      phoneValidation.reportInvalid();
+      return;
+    }
+    phoneValidation.resetValidationSummary();
 
     setBusy(true);
     const result = await requestResetOtp(parsed.e164);
@@ -69,7 +77,11 @@ export function ForgotPasswordPage() {
     setPasswordError(first.ok ? null : passwordErrorMessage(first.reason));
     setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason) : null);
     setErrorKey(null);
-    if (!first.ok || !second.ok) return;
+    if (!first.ok || !second.ok) {
+      passwordValidation.reportInvalid();
+      return;
+    }
+    passwordValidation.resetValidationSummary();
 
     setBusy(true);
     const result = await updatePassword(password);
@@ -136,7 +148,7 @@ export function ForgotPasswordPage() {
           <h1 id="forgot-password-title" className="auth-title">
             {copy.auth.forgot.newPasswordTitle}
           </h1>
-          <form className="auth-form" onSubmit={handleNewPassword} noValidate>
+          <form ref={passwordValidation.formRef} className="auth-form" onSubmit={handleNewPassword} noValidate>
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
             <PasswordField
               label={copy.auth.common.passwordLabel}
@@ -144,15 +156,33 @@ export function ForgotPasswordPage() {
               error={passwordError}
               autoComplete="new-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                const nextPassword = event.target.value;
+                setPassword(nextPassword);
+                if (passwordError || confirmError) {
+                  const first = validatePassword(nextPassword, undefined, { phone: e164 });
+                  const second = validatePassword(nextPassword, confirm, { phone: e164 });
+                  if (passwordError) setPasswordError(first.ok ? null : passwordErrorMessage(first.reason));
+                  if (confirmError) setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason) : null);
+                }
+              }}
             />
             <PasswordField
               label={copy.auth.common.confirmPasswordLabel}
               error={confirmError}
               autoComplete="new-password"
               value={confirm}
-              onChange={(event) => setConfirm(event.target.value)}
+              onChange={(event) => {
+                const nextConfirm = event.target.value;
+                setConfirm(nextConfirm);
+                if (confirmError) {
+                  const first = validatePassword(password, undefined, { phone: e164 });
+                  const second = validatePassword(password, nextConfirm, { phone: e164 });
+                  setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason) : null);
+                }
+              }}
             />
+            <FormValidationNotice visible={passwordValidation.showSummary} />
             <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
               {copy.auth.forgot.newPasswordSubmit}
             </button>
@@ -172,7 +202,7 @@ export function ForgotPasswordPage() {
       </header>
       <Card aria-labelledby="forgot-title">
         <p className="auth-intro">{copy.auth.forgot.intro}</p>
-        <form className="auth-form" onSubmit={handleSendCode} noValidate>
+        <form ref={phoneValidation.formRef} className="auth-form" onSubmit={handleSendCode} noValidate>
           {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
           <TextField
             label={copy.auth.common.phoneLabel}
@@ -182,8 +212,16 @@ export function ForgotPasswordPage() {
             inputMode="numeric"
             autoComplete="tel"
             value={phoneText}
-            onChange={(event) => setPhoneText(event.target.value)}
+            onChange={(event) => {
+              const nextPhone = event.target.value;
+              setPhoneText(nextPhone);
+              if (phoneError) {
+                const check = normalizeIndianPhone(nextPhone);
+                setPhoneError(check.ok ? null : check.reason === 'empty' ? copy.auth.validation.phoneEmpty : copy.auth.validation.phoneInvalid);
+              }
+            }}
           />
+          <FormValidationNotice visible={phoneValidation.showSummary} />
           <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
             {copy.auth.forgot.sendCode}
           </button>

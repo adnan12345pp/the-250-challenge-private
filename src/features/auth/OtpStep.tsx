@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
+import { useFormValidation } from '../../lib/formValidation';
 import type { AuthErrorKey } from './errors';
 import { TextField } from './TextField';
 import { useCountdown } from './useCountdown';
@@ -21,6 +23,7 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const { remaining, restart } = useCountdown(RESEND_SECONDS);
+  const validation = useFormValidation(Boolean(fieldError));
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -28,9 +31,11 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
     const trimmed = token.trim();
     if (!/^[0-9]{6}$/.test(trimmed)) {
       setFieldError(copy.auth.common.otpInvalid);
+      validation.reportInvalid();
       return;
     }
     setFieldError(null);
+    validation.resetValidationSummary();
     setErrorKey(null);
     setBusy(true);
     const key = await onSubmit(trimmed);
@@ -49,7 +54,7 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form ref={validation.formRef} className="auth-form" onSubmit={handleSubmit} noValidate>
       <p className="auth-intro">{intro}</p>
       {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
       <TextField
@@ -61,8 +66,15 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
         autoComplete="one-time-code"
         maxLength={6}
         value={token}
-        onChange={(event) => setToken(event.target.value)}
+        onChange={(event) => {
+          const nextToken = event.target.value;
+          setToken(nextToken);
+          if (fieldError && /^[0-9]{6}$/.test(nextToken.trim())) {
+            setFieldError(null);
+          }
+        }}
       />
+      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
         {submitLabel}
       </button>

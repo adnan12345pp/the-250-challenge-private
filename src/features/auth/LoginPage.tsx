@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Card } from '../../components/ui/Card';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { getEnv } from '../../lib/env';
+import { useFormValidation } from '../../lib/formValidation';
 import { normalizeIndianPhone } from '../../lib/phone';
 import { InstallCard } from '../install/InstallCard';
 import { fetchIsAdmin, signInWithPhonePassword } from './api';
@@ -29,6 +31,7 @@ export function LoginPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const validation = useFormValidation(Boolean(phoneError || passwordError));
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -41,7 +44,11 @@ export function LoginPage() {
     );
     setPasswordError(password === '' ? copy.auth.validation.passwordEmpty : null);
     setErrorKey(null);
-    if (!parsed.ok || password === '') return;
+    if (!parsed.ok || password === '') {
+      validation.reportInvalid();
+      return;
+    }
+    validation.resetValidationSummary();
 
     setBusy(true);
     const result = await signInWithPhonePassword(parsed.e164, password, captcha.token);
@@ -65,7 +72,7 @@ export function LoginPage() {
           {copy.auth.login.title}
         </h1>
         <p className="auth-intro">{copy.auth.login.intro}</p>
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <form ref={validation.formRef} className="auth-form" onSubmit={handleSubmit} noValidate>
           {locationState?.notice === 'passwordChanged' && <Notice>{copy.auth.login.passwordChanged}</Notice>}
           {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
           <TextField
@@ -76,16 +83,30 @@ export function LoginPage() {
             inputMode="numeric"
             autoComplete="username"
             value={phone}
-            onChange={(event) => setPhone(event.target.value)}
+            onChange={(event) => {
+              const nextPhone = event.target.value;
+              setPhone(nextPhone);
+              if (phoneError) {
+                const check = normalizeIndianPhone(nextPhone);
+                setPhoneError(check.ok ? null : check.reason === 'empty' ? copy.auth.validation.phoneEmpty : copy.auth.validation.phoneInvalid);
+              }
+            }}
           />
           <PasswordField
             label={copy.auth.common.passwordLabel}
             error={passwordError}
             autoComplete="current-password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              const nextPassword = event.target.value;
+              setPassword(nextPassword);
+              if (passwordError) {
+                setPasswordError(nextPassword === '' ? copy.auth.validation.passwordEmpty : null);
+              }
+            }}
           />
           <CaptchaBox captcha={captcha} />
+          <FormValidationNotice visible={validation.showSummary} />
           <button
             type="submit"
             className="btn btn--primary btn--block"

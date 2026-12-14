@@ -1,7 +1,9 @@
 import { useReducer, useRef, useState, type FormEvent } from 'react';
 import { Card } from '../../components/ui/Card';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
+import { useFormValidation } from '../../lib/formValidation';
 import { TextField } from '../auth/TextField';
 import { useRemote } from '../guest/hooks';
 import { PaymentSection } from '../payments/PaymentSection';
@@ -23,6 +25,7 @@ export function PayCard({ status, onDone }: PayCardProps) {
   const [reference, setReference] = useState('');
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const locked = useRef(false);
+  const validation = useFormValidation(Boolean(referenceError));
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -31,9 +34,11 @@ export function PayCard({ status, onDone }: PayCardProps) {
     const check = validateUpiReference(reference);
     if (!check.ok) {
       setReferenceError(copy.claim.referenceInvalid);
+      validation.reportInvalid();
       return;
     }
     setReferenceError(null);
+    validation.resetValidationSummary();
 
     locked.current = true;
     dispatch({ type: 'submit' });
@@ -86,7 +91,7 @@ export function PayCard({ status, onDone }: PayCardProps) {
         )}
 
         {flow.step !== 'idle' && (
-          <form className="pay-card__form" onSubmit={(event) => void handleSubmit(event)} noValidate>
+          <form ref={validation.formRef} className="pay-card__form" onSubmit={(event) => void handleSubmit(event)} noValidate>
             {flow.error && <Notice tone="error">{copy.claim.errors[flow.error]}</Notice>}
             {/* Not required, but the most useful detail the Trust office can match when verifying: "Recommended".
                 No maxLength on purpose: the browser would count spaces and letters of a pasted "1234 5678 9012" and cut
@@ -102,9 +107,15 @@ export function PayCard({ status, onDone }: PayCardProps) {
                 autoComplete="off"
                 value={reference}
                 disabled={flow.step === 'submitting'}
-                onChange={(event) => setReference(digitsOnly12(event.target.value))}
+                onChange={(event) => {
+                  setReference(digitsOnly12(event.target.value));
+                  if (referenceError && validateUpiReference(digitsOnly12(event.target.value)).ok) {
+                    setReferenceError(null);
+                  }
+                }}
               />
             </div>
+            <FormValidationNotice visible={validation.showSummary} />
             <button type="submit" className="btn btn--primary btn--block" disabled={flow.step === 'submitting'}>
               {flow.step === 'submitting' ? copy.claim.submitting : copy.claim.submit}
             </button>

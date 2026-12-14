@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
+import { useFormValidation } from '../../lib/formValidation';
 import { officePhonesText } from '../../lib/officePhones';
 import { formatPhoneDisplay, e164FromAuthPhone } from '../../lib/phone';
 import { TextField } from '../auth/TextField';
@@ -36,6 +38,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
+  const validation = useFormValidation(Boolean(nameError || careOfError));
 
   const changed = status ? profileFormChanged(status, { name, careOf }) : false;
 
@@ -46,7 +49,12 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
     setNameError(check.ok ? null : check.nameError);
     setCareOfError(check.ok ? null : check.careOfError);
     setError(null);
-    if (!check.ok || !changed) return;
+    if (!check.ok) {
+      validation.reportInvalid();
+      return;
+    }
+    if (!changed) return;
+    validation.resetValidationSummary();
 
     locked.current = true;
     setBusy(true);
@@ -61,7 +69,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
   }
 
   return (
-    <form className={loading ? 'auth-form edit-profile is-loading' : 'auth-form edit-profile'} onSubmit={handleSubmit} noValidate aria-busy={loading}>
+    <form ref={validation.formRef} className={loading ? 'auth-form edit-profile is-loading' : 'auth-form edit-profile'} onSubmit={handleSubmit} noValidate aria-busy={loading}>
       <fieldset className="edit-profile__fields" disabled={loading || busy}>
         <TextField
           label={copy.profile.nameLabel}
@@ -69,7 +77,15 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
           type="text"
           autoComplete="name"
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            const nextName = event.target.value;
+            setName(nextName);
+            if (status && (nameError || careOfError)) {
+              const check = validateProfileForm({ name: nextName, careOf }, status.full_name);
+              if (nameError) setNameError(check.ok ? null : check.nameError);
+              if (careOfError) setCareOfError(check.ok ? null : check.careOfError);
+            }
+          }}
         />
         <TextField
           label={copy.profile.careOfLabel}
@@ -79,7 +95,14 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
           type="text"
           autoComplete="off"
           value={careOf}
-          onChange={(event) => setCareOf(event.target.value)}
+          onChange={(event) => {
+            const nextCareOf = event.target.value;
+            setCareOf(nextCareOf);
+            if (status && careOfError) {
+              const check = validateProfileForm({ name, careOf: nextCareOf }, status.full_name);
+              setCareOfError(check.ok ? null : check.careOfError);
+            }
+          }}
         />
         <TextField
           label={copy.profile.phoneLabel}
@@ -94,6 +117,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
         {error}
       </p>
 
+      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={loading || busy || !changed}>
         {busy ? copy.profile.saving : copy.profile.save}
       </button>

@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
+import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
+import { useFormValidation } from '../../lib/formValidation';
 import { e164FromAuthPhone } from '../../lib/phone';
 import { validatePassword, type PasswordRole } from '../../lib/password';
 import { GuestFooter } from '../guest/GuestFooter';
@@ -36,6 +38,7 @@ export function ChangePasswordPage() {
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const validation = useFormValidation(Boolean(passwordError || confirmError));
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -45,7 +48,11 @@ export function ChangePasswordPage() {
     setPasswordError(first.ok ? null : passwordErrorMessage(first.reason, role));
     setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason, role) : null);
     setErrorKey(null);
-    if (!first.ok || !second.ok) return;
+    if (!first.ok || !second.ok) {
+      validation.reportInvalid();
+      return;
+    }
+    validation.resetValidationSummary();
 
     setBusy(true);
     const result = await completePasswordChange(password);
@@ -82,7 +89,7 @@ export function ChangePasswordPage() {
             </h1>
           )}
           <p className="auth-intro">{forced ? copy.auth.changePassword.intro : copy.auth.changePassword.voluntaryIntro}</p>
-          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <form ref={validation.formRef} className="auth-form" onSubmit={handleSubmit} noValidate>
             {errorKey && <Notice tone="error">{copy.auth.errors[errorKey]}</Notice>}
             <PasswordField
               label={copy.auth.common.passwordLabel}
@@ -90,15 +97,33 @@ export function ChangePasswordPage() {
               error={passwordError}
               autoComplete="new-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                const nextPassword = event.target.value;
+                setPassword(nextPassword);
+                if (passwordError || confirmError) {
+                  const first = validatePassword(nextPassword, undefined, { role, phone: ownPhone });
+                  const second = validatePassword(nextPassword, confirm, { role, phone: ownPhone });
+                  if (passwordError) setPasswordError(first.ok ? null : passwordErrorMessage(first.reason, role));
+                  if (confirmError) setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason, role) : null);
+                }
+              }}
             />
             <PasswordField
               label={copy.auth.common.confirmPasswordLabel}
               error={confirmError}
               autoComplete="new-password"
               value={confirm}
-              onChange={(event) => setConfirm(event.target.value)}
+              onChange={(event) => {
+                const nextConfirm = event.target.value;
+                setConfirm(nextConfirm);
+                if (confirmError) {
+                  const first = validatePassword(password, undefined, { role, phone: ownPhone });
+                  const second = validatePassword(password, nextConfirm, { role, phone: ownPhone });
+                  setConfirmError(first.ok && !second.ok ? passwordErrorMessage(second.reason, role) : null);
+                }
+              }}
             />
+            <FormValidationNotice visible={validation.showSummary} />
             <button type="submit" className="btn btn--primary btn--block" disabled={busy || !roleKnown}>
               {copy.auth.changePassword.submit}
             </button>
