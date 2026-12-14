@@ -189,19 +189,19 @@
 .auth-field__info-popover {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  right: -6px;
   z-index: 20;
   width: max-content;
   max-width: min(300px, calc(100vw - 72px));
   padding: 6px var(--space-12);
   background: #1e293b;
-  border-radius: var(--radius-control);
+  border-radius: var(--space-8);
   box-shadow: 0 4px 12px rgb(15 23 42 / 18%);
   color: var(--color-surface);
   font-size: var(--text-caption);
   line-height: 1.35;
   text-align: left;
-  transform-origin: top right;
+  transform-origin: calc(100% - 16px) top;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -219,17 +219,17 @@
   transform: scale(1) translateY(0);
 }
 
-/* Upward caret centered directly beneath the 20px info icon (10px from right edge) */
+/* Upward caret centered directly beneath the 20px info icon (16px from tooltip right edge) */
 .auth-field__info-popover::before {
   content: '';
   position: absolute;
   bottom: 100%;
-  right: 5px;
+  right: 11px;
   width: 0;
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-bottom: 6px solid #1e293b;
+  border-bottom: 5px solid #1e293b;
 }
 
 @media (prefers-reduced-motion: reduce) {
