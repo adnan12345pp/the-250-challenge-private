@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import logout from './LogoutButton.tsx?raw';
+import { copy } from '../../content/copy';
 import info from '../info/InfoPage.tsx?raw';
 import notFound from '../info/NotFoundPage.tsx?raw';
 import guards from './guards.tsx?raw';
+import logout from './LogoutButton.tsx?raw';
 
 // No DOM test setup in this project: the wiring is guarded by reading the source.
 describe('logout and home links', () => {
+  it('asks for confirmation before signing out (Cancel or Yes, log out)', () => {
+    expect(logout).toContain('const [confirmOpen, setConfirmOpen] = useState(false);');
+    expect(logout).toContain('<LogoutConfirmDialog');
+    expect(logout).toContain('aria-modal="true"');
+    expect(logout).toContain('copy.auth.common.logoutConfirmCancel');
+    expect(logout).toContain('copy.auth.common.logoutConfirmYes');
+    expect(logout).toContain('window.confirm(copy.auth.common.logoutConfirmBody)');
+    expect(copy.auth.common.logoutConfirmTitle).toBe('Log out?');
+    expect(copy.auth.common.logoutConfirmBody).toBe('Are you sure you want to log out?');
+  });
   it('logout goes to the guest home (page replaced first, then the session ends)', () => {
     expect(logout).toContain("navigate('/home', { replace: true })");
     expect(logout.indexOf("navigate('/home'")).toBeLessThan(logout.indexOf('await signOut()'));
