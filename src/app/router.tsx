@@ -1,4 +1,5 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Outlet, type RouteObject } from 'react-router';
+import { ScrollToTop } from './ScrollToTop';
 import { AdminDashboard } from '../features/admin/AdminDashboard';
 import { AdminLayout } from '../features/admin/AdminLayout';
 import { HistoryPage } from '../features/admin/HistoryPage';
@@ -122,6 +123,15 @@ const routes: RouteObject[] = [
   { path: '*', element: <NotFoundPage /> },
 ];
 
-// One pathless parent carries the error screen, so a crash in ANY page shows a friendly screen (no error details)
-// instead of the router's default one.
-export const router = createBrowserRouter([{ errorElement: <CrashScreen />, children: routes }]);
+function RootLayout() {
+  return (
+    <>
+      <ScrollToTop />
+      <Outlet />
+    </>
+  );
+}
+
+// One pathless parent carries the error screen and route scroll reset, so every page starts at the top unless a hash
+// targets an anchor, and a crash in ANY page shows a friendly screen (no error details) instead of the router's default one.
+export const router = createBrowserRouter([{ element: <RootLayout />, errorElement: <CrashScreen />, children: routes }]);
