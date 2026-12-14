@@ -168,8 +168,15 @@
   background: transparent;
   border: 0;
   border-radius: 50%;
-  color: var(--color-accent);
+  color: var(--color-muted);
   cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.auth-field__info-btn:hover,
+.auth-field__info-btn:focus-visible,
+.auth-field__info-btn[aria-expanded='true'] {
+  color: var(--color-primary-dark);
 }
 
 /* Expand touch target without inflating the hint row height */
@@ -181,21 +188,55 @@
 
 .auth-field__info-popover {
   position: absolute;
-  top: calc(100% + 2px);
+  top: calc(100% + 6px);
   right: 0;
   z-index: 20;
   width: max-content;
   max-width: min(300px, calc(100vw - 72px));
-  padding: 5px 10px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-accent);
-  border-left: 3px solid var(--color-accent);
+  padding: 6px var(--space-12);
+  background: #1e293b;
   border-radius: var(--radius-control);
-  box-shadow: var(--shadow-card);
-  color: var(--color-heading);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 18%);
+  color: var(--color-surface);
   font-size: var(--text-caption);
   line-height: 1.35;
   text-align: left;
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.95) translateY(-2px);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease,
+    visibility 150ms;
+}
+
+.auth-field__info-popover--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1) translateY(0);
+}
+
+/* Upward caret centered directly beneath the 20px info icon (10px from right edge) */
+.auth-field__info-popover::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  right: 5px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 6px solid #1e293b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-field__info-btn,
+  .auth-field__info-popover {
+    transition: none;
+  }
 }
 
 .auth-field__error {

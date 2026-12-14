@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CircleAlertIcon } from '../../components/ui/icons';
+import { CircleInfoIcon } from '../../components/ui/icons';
 import { copy } from '../../content/copy';
 
 /**
- * Exclamation icon button and auto-opened note under the registration mobile number hint.
+ * Info icon button and auto-opened tooltip under the registration mobile number hint.
  * Opens by default when the registration form renders, toggles on button tap, and closes on outside tap or Escape.
  */
 export function PhoneVerifyNote() {
@@ -44,13 +44,16 @@ export function PhoneVerifyNote() {
         aria-label={copy.auth.signup.phoneInfoLabel}
         onClick={() => setOpen((current) => !current)}
       >
-        <CircleAlertIcon size={18} />
+        <CircleInfoIcon size={18} />
       </button>
-      {open && (
-        <div id={bubbleId} role="note" className="auth-field__info-popover">
-          {copy.auth.signup.phoneInfoText}
-        </div>
-      )}
+      <div
+        id={bubbleId}
+        role="note"
+        aria-hidden={!open}
+        className={open ? 'auth-field__info-popover auth-field__info-popover--open' : 'auth-field__info-popover'}
+      >
+        {copy.auth.signup.phoneInfoText}
+      </div>
     </span>
   );
 }
