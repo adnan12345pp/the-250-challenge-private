@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { useFormValidation } from '../../lib/formValidation';
@@ -38,7 +37,7 @@ export function ChangePasswordPage() {
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const validation = useFormValidation(Boolean(passwordError || confirmError));
+  const validation = useFormValidation();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -52,7 +51,6 @@ export function ChangePasswordPage() {
       validation.reportInvalid();
       return;
     }
-    validation.resetValidationSummary();
 
     setBusy(true);
     const result = await completePasswordChange(password);
@@ -123,7 +121,6 @@ export function ChangePasswordPage() {
                 }
               }}
             />
-            <FormValidationNotice visible={validation.showSummary} />
             <button type="submit" className="btn btn--primary btn--block" disabled={busy || !roleKnown}>
               {copy.auth.changePassword.submit}
             </button>

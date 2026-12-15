@@ -1,7 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import formValidationNoticeSource from '../components/ui/FormValidationNotice.tsx?raw';
-import noticeSource from '../components/ui/Notice.tsx?raw';
-import { copy } from '../content/copy';
 import changePasswordPage from '../features/auth/ChangePasswordPage.tsx?raw';
 import completeRegistration from '../features/auth/CompleteRegistration.tsx?raw';
 import forgotPasswordPage from '../features/auth/ForgotPasswordPage.tsx?raw';
@@ -36,13 +33,7 @@ describe('focusFirstInvalid', () => {
   });
 });
 
-describe('form validation summary notice & SharesSection aria-invalid', () => {
-  it('uses an error Notice (role="alert") with the summary message', () => {
-    expect(copy.auth.validation.summary).toBe('Please fix the highlighted field(s) above.');
-    expect(formValidationNoticeSource).toContain('<Notice tone="error" className="notice--validation">');
-    expect(noticeSource).toContain("role={tone === 'error' ? 'alert' : 'status'}");
-  });
-
+describe('SharesSection and form scroll/focus wiring', () => {
   it('marks both the shares stepper and commitment checkbox with aria-invalid when invalid', () => {
     expect(sharesSection).toContain('aria-invalid={sharesError ? true : undefined}');
     expect(sharesSection).toContain('aria-invalid={acceptedError ? true : undefined}');
@@ -59,21 +50,16 @@ describe('form validation summary notice & SharesSection aria-invalid', () => {
     ['OtpStep', otpStep],
   ] as const;
 
-  it.each(singleFormPages)('%s wires useFormValidation and places FormValidationNotice above submit', (_name, source) => {
-    expect(source).toContain('useFormValidation(');
+  it.each(singleFormPages)('%s wires useFormValidation without an inline summary notice above submit', (_name, source) => {
+    expect(source).toContain('useFormValidation()');
     expect(source).toContain('ref={validation.formRef}');
     expect(source).toContain('validation.reportInvalid()');
-    expect(source).toContain('validation.resetValidationSummary()');
-    const summaryIdx = source.indexOf('<FormValidationNotice visible={validation.showSummary} />');
-    const submitIdx = source.indexOf('type="submit"');
-    expect(summaryIdx).toBeGreaterThan(-1);
-    expect(submitIdx).toBeGreaterThan(summaryIdx);
+    expect(source).not.toContain('FormValidationNotice');
   });
 
-  it('ForgotPasswordPage wires useFormValidation on both phone and password forms', () => {
+  it('ForgotPasswordPage wires useFormValidation on both phone and password forms without summary notice', () => {
     expect(forgotPasswordPage).toContain('phoneValidation.reportInvalid()');
     expect(forgotPasswordPage).toContain('passwordValidation.reportInvalid()');
-    expect(forgotPasswordPage).toContain('<FormValidationNotice visible={phoneValidation.showSummary} />');
-    expect(forgotPasswordPage).toContain('<FormValidationNotice visible={passwordValidation.showSummary} />');
+    expect(forgotPasswordPage).not.toContain('FormValidationNotice');
   });
 });

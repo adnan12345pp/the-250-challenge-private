@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Card } from '../../components/ui/Card';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { getEnv } from '../../lib/env';
@@ -31,7 +30,7 @@ export function LoginPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const validation = useFormValidation(Boolean(phoneError || passwordError));
+  const validation = useFormValidation();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -48,7 +47,6 @@ export function LoginPage() {
       validation.reportInvalid();
       return;
     }
-    validation.resetValidationSummary();
 
     setBusy(true);
     const result = await signInWithPhonePassword(parsed.e164, password, captcha.token);
@@ -106,7 +104,6 @@ export function LoginPage() {
             }}
           />
           <CaptchaBox captcha={captcha} />
-          <FormValidationNotice visible={validation.showSummary} />
           <button
             type="submit"
             className="btn btn--primary btn--block"

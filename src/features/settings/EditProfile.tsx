@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
 import { useFormValidation } from '../../lib/formValidation';
@@ -38,7 +37,7 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
-  const validation = useFormValidation(Boolean(nameError || careOfError));
+  const validation = useFormValidation();
 
   const changed = status ? profileFormChanged(status, { name, careOf }) : false;
 
@@ -54,7 +53,6 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
       return;
     }
     if (!changed) return;
-    validation.resetValidationSummary();
 
     locked.current = true;
     setBusy(true);
@@ -117,7 +115,6 @@ function EditProfileForm({ status, phone, backTo }: FormProps) {
         {error}
       </p>
 
-      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={loading || busy || !changed}>
         {busy ? copy.profile.saving : copy.profile.save}
       </button>

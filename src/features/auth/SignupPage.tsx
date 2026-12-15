@@ -2,7 +2,6 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy, fill } from '../../content/copy';
@@ -77,7 +76,7 @@ export function SignupPage() {
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [registerKind, setRegisterKind] = useState<'network' | 'generic' | 'maxProfiles' | 'loginInactive' | 'duplicateMember'>('generic');
-  const validation = useFormValidation(Object.values(errors).some(Boolean));
+  const validation = useFormValidation();
 
   // The account data needed after the code is verified. In memory only; the password is not kept.
   const pending = useRef<Pending | null>(null);
@@ -142,7 +141,6 @@ export function SignupPage() {
       validation.reportInvalid();
       return;
     }
-    validation.resetValidationSummary();
 
     setBusy(true);
 
@@ -404,7 +402,6 @@ export function SignupPage() {
               acceptedError={errors.accepted}
             />
             <CaptchaBox captcha={captcha} />
-            <FormValidationNotice visible={validation.showSummary} />
             <button
               type="submit"
               className="btn btn--primary btn--block"

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
 import { formatNumber } from '../../lib/format';
@@ -55,7 +54,7 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
-  const validation = useFormValidation(Boolean(nameError || careOfError || sharesError || acceptedError));
+  const validation = useFormValidation();
 
   const available = remaining ?? 1;
 
@@ -94,7 +93,6 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
       validation.reportInvalid();
       return;
     }
-    validation.resetValidationSummary();
 
     locked.current = true;
     setBusy(true);
@@ -225,7 +223,6 @@ function AddMemberForm({ remaining, reloadStats, profileCount, userId, phone, ba
         {error}
       </p>
 
-      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={loading || busy || available < 1}>
         {busy ? copy.addMember.submitting : copy.addMember.submit}
       </button>

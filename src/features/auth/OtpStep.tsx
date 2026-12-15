@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
 import { useFormValidation } from '../../lib/formValidation';
@@ -23,7 +22,7 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const { remaining, restart } = useCountdown(RESEND_SECONDS);
-  const validation = useFormValidation(Boolean(fieldError));
+  const validation = useFormValidation();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -35,7 +34,6 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
       return;
     }
     setFieldError(null);
-    validation.resetValidationSummary();
     setErrorKey(null);
     setBusy(true);
     const key = await onSubmit(trimmed);
@@ -74,7 +72,6 @@ export function OtpStep({ intro, submitLabel, onSubmit, onResend }: OtpStepProps
           }
         }}
       />
-      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
         {submitLabel}
       </button>

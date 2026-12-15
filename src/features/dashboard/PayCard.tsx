@@ -1,6 +1,5 @@
 import { useReducer, useRef, useState, type FormEvent } from 'react';
 import { Card } from '../../components/ui/Card';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { useFormValidation } from '../../lib/formValidation';
@@ -25,7 +24,7 @@ export function PayCard({ status, onDone }: PayCardProps) {
   const [reference, setReference] = useState('');
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const locked = useRef(false);
-  const validation = useFormValidation(Boolean(referenceError));
+  const validation = useFormValidation();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -38,7 +37,6 @@ export function PayCard({ status, onDone }: PayCardProps) {
       return;
     }
     setReferenceError(null);
-    validation.resetValidationSummary();
 
     locked.current = true;
     dispatch({ type: 'submit' });
@@ -115,7 +113,6 @@ export function PayCard({ status, onDone }: PayCardProps) {
                 }}
               />
             </div>
-            <FormValidationNotice visible={validation.showSummary} />
             <button type="submit" className="btn btn--primary btn--block" disabled={flow.step === 'submitting'}>
               {flow.step === 'submitting' ? copy.claim.submitting : copy.claim.submit}
             </button>

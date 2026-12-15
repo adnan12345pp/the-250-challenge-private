@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
 import { Card } from '../../components/ui/Card';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { getEnv } from '../../lib/env';
@@ -41,8 +40,8 @@ export function ForgotPasswordPage() {
   const [confirm, setConfirm] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
-  const phoneValidation = useFormValidation(Boolean(phoneError));
-  const passwordValidation = useFormValidation(Boolean(passwordError || confirmError));
+  const phoneValidation = useFormValidation();
+  const passwordValidation = useFormValidation();
 
   async function handleSendCode(event: FormEvent) {
     event.preventDefault();
@@ -56,7 +55,6 @@ export function ForgotPasswordPage() {
       phoneValidation.reportInvalid();
       return;
     }
-    phoneValidation.resetValidationSummary();
 
     setBusy(true);
     const result = await requestResetOtp(parsed.e164);
@@ -81,7 +79,6 @@ export function ForgotPasswordPage() {
       passwordValidation.reportInvalid();
       return;
     }
-    passwordValidation.resetValidationSummary();
 
     setBusy(true);
     const result = await updatePassword(password);
@@ -182,7 +179,6 @@ export function ForgotPasswordPage() {
                 }
               }}
             />
-            <FormValidationNotice visible={passwordValidation.showSummary} />
             <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
               {copy.auth.forgot.newPasswordSubmit}
             </button>
@@ -221,7 +217,6 @@ export function ForgotPasswordPage() {
               }
             }}
           />
-          <FormValidationNotice visible={phoneValidation.showSummary} />
           <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
             {copy.auth.forgot.sendCode}
           </button>

@@ -14,32 +14,20 @@ export function focusFirstInvalid(form: Pick<ParentNode, 'querySelector'> | null
 }
 
 /**
- * Coordinates the inline validation summary above a form's submit button and scrolls/focuses the first
- * invalid field after React commits validation errors to the DOM.
+ * Coordinates scrolling and focusing the first invalid field after React commits validation errors to the DOM.
  */
-export function useFormValidation(hasErrors: boolean) {
+export function useFormValidation() {
   const formRef = useRef<HTMLFormElement>(null);
-  const [showSummary, setShowSummary] = useState(false);
   const [failCount, setFailCount] = useState(0);
 
   useEffect(() => {
-    if (!showSummary || failCount === 0) return;
+    if (failCount === 0) return;
     focusFirstInvalid(formRef.current);
-  }, [failCount, showSummary]);
+  }, [failCount]);
 
   function reportInvalid() {
-    setShowSummary(true);
     setFailCount((count) => count + 1);
   }
 
-  function resetValidationSummary() {
-    setShowSummary(false);
-  }
-
-  return {
-    formRef,
-    showSummary: showSummary && hasErrors,
-    reportInvalid,
-    resetValidationSummary,
-  };
+  return { formRef, reportInvalid };
 }

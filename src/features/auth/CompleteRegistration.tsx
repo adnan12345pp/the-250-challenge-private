@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ErrorState } from '../../components/ui/ErrorState';
-import { FormValidationNotice } from '../../components/ui/FormValidationNotice';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copy, fill } from '../../content/copy';
@@ -36,7 +35,7 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
   const [capacityHit, setCapacityHit] = useState(false);
   const [busy, setBusy] = useState(false);
   const attempted = useRef(false);
-  const validation = useFormValidation(Boolean(nameError || careOfError || sharesError || acceptedError));
+  const validation = useFormValidation();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -68,7 +67,6 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
       validation.reportInvalid();
       return;
     }
-    validation.resetValidationSummary();
 
     setBusy(true);
 
@@ -198,7 +196,6 @@ export function CompleteRegistration({ phone, onDone }: CompleteRegistrationProp
         sharesError={sharesError}
         acceptedError={acceptedError}
       />
-      <FormValidationNotice visible={validation.showSummary} />
       <button type="submit" className="btn btn--primary btn--block" disabled={busy || remaining < 1}>
         {copy.auth.incomplete.submit}
       </button>
