@@ -3,6 +3,7 @@
 .admin-shell {
   --admin-tab-height: 56px;
   min-height: 100dvh;
+  background: var(--color-bg);
 }
 
 .admin-side {
@@ -13,16 +14,21 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 0 var(--space-16) calc(var(--admin-tab-height) + var(--space-32) + env(safe-area-inset-bottom));
+  padding: 0 var(--space-16) calc(96px + env(safe-area-inset-bottom));
 }
 
 .admin-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
-  padding: var(--space-12) 0;
-  padding-top: calc(var(--space-12) + env(safe-area-inset-top));
+  margin: 0 calc(-1 * var(--space-16)) var(--space-16);
+  padding: calc(var(--space-12) + env(safe-area-inset-top)) var(--space-16) var(--space-12);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .admin-brand {
@@ -60,15 +66,23 @@
   color: var(--color-muted);
 }
 
-/* Section navigation: tabs at the bottom on a phone, a sidebar on desktop */
+/* Section navigation: floating pill bar at the bottom on a phone, a sidebar on desktop */
 .admin-tabs {
   position: fixed;
-  inset: auto 0 0;
-  z-index: 20;
-  display: flex;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  width: calc(100% - 32px);
+  max-width: 400px;
+  padding: 6px 8px;
   background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  padding-bottom: env(safe-area-inset-bottom);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-nav);
 }
 
 .admin-nav__link {
@@ -76,15 +90,19 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  min-height: var(--admin-tab-height);
-  color: var(--color-muted);
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 
 .admin-nav__link.is-active {
-  color: var(--color-primary-dark);
-  box-shadow: inset 0 3px 0 var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: none;
 }
 
 /* Filter chips and search */
@@ -165,6 +183,13 @@
   resize: vertical;
 }
 
+.admin-input:focus-visible,
+.admin-textarea:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-secondary-container);
+  outline: none;
+}
+
 .admin-textarea[aria-invalid='true'] {
   border-color: var(--color-error);
 }
@@ -212,6 +237,7 @@
   gap: var(--space-12);
   padding: var(--space-16);
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -450,6 +476,7 @@
   gap: var(--space-12);
   padding: var(--space-16);
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -613,7 +640,7 @@
 /* Bulk action bar: sticks above the bottom tabs */
 .bulk-bar {
   position: sticky;
-  bottom: calc(var(--admin-tab-height) + env(safe-area-inset-bottom) + var(--space-8));
+  bottom: calc(84px + env(safe-area-inset-bottom));
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -682,6 +709,7 @@
   gap: var(--space-4);
   padding: var(--space-16);
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   color: inherit;
@@ -697,7 +725,8 @@
 .admin-tile__figure {
   color: var(--color-heading);
   font-size: var(--text-figure);
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 

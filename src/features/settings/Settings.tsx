@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -32,7 +33,8 @@ export function Settings() {
   const selected = profiles.find((profile) => profile.id === selectedId) ?? null;
 
   return (
-    <div className="dash-page page-shell page-tall">
+    <>
+      <div className="dash-page page-shell page-tall">
       <header className="page-header">
         <BackButton to={back} label={copy.settings.back} />
         <h1 className="page-header__title">{copy.settings.title}</h1>
@@ -106,6 +108,8 @@ export function Settings() {
         )}
       </main>
       <GuestFooter />
-    </div>
+      </div>
+      <BottomNav />
+    </>
   );
 }

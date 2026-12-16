@@ -1,0 +1,78 @@
+/* Floating pill bottom navigation bar for mobile & tablet (< 900px), hidden on laptop/desktop. */
+.bottom-nav {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  padding: 6px 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-nav);
+}
+
+.bottom-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.bottom-nav__link:hover {
+  background: var(--color-surface-tint);
+}
+
+.bottom-nav__link.is-active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Desktop top navigation links: hidden on mobile/tablet (< 900px), shown on laptop/desktop (>= 900px) */
+.desktop-nav {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .bottom-nav {
+    display: none;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .desktop-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .desktop-nav__link:hover {
+    background: var(--color-surface-container);
+    color: var(--color-primary);
+  }
+}

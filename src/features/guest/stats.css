@@ -16,14 +16,16 @@
 .stat__value {
   margin: var(--space-8) 0 0;
   color: var(--color-heading);
-  font-size: var(--text-title-section);
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-card__taken {
   margin: var(--space-12) 0 var(--space-8);
   color: var(--color-heading);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 /* the second bar (donor dashboard only): shares paid this month */
@@ -31,6 +33,7 @@
   margin: var(--space-16) 0 var(--space-8);
   color: var(--color-heading);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-card__participants {

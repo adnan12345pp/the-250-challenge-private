@@ -9,6 +9,7 @@ import { normalizeIndianPhone } from '../../lib/phone';
 import { InstallCard } from '../install/InstallCard';
 import { fetchIsAdmin, signInWithPhonePassword } from './api';
 import { CaptchaBox } from './CaptchaBox';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { ContactOffice } from './ContactOffice';
 import type { AuthErrorKey } from './errors';
 import { postLoginTarget } from './redirect';
@@ -129,6 +130,7 @@ export function LoginPage() {
         </p>
       </Card>
       <InstallCard placement="quick" />
+      <BottomNav />
     </main>
   );
 }

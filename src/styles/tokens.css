@@ -1,27 +1,53 @@
-/* Design tokens from docs/design/DESIGN.md.
-   Every value is approximate (sampled or estimated from the mockups): verify before relying on it. */
+/* Shared visual tokens aligned with the Stitch mobile UI/UX redesign. */
 :root {
-  /* Colors (sampled, 8-level buckets; mean color of the bucket) */
-  --color-primary: #047857;
-  --color-primary-dark: #005d42;
-  --color-accent: #fb932d;
-  --color-accent-tint: #fedcc4;
-  --color-heading: #10182d;
-  --color-text: #4f5252;
-  --color-muted: #676c6b;
-  --color-error: #a9020e;
-  --color-border: #ced1d4;
-  --color-bg: #faf8ff;
-  --color-surface: #ffffff;
-  --color-surface-tint: #f2f3ff;
+  /* Core palette (Material 3 Forest & Teal from Stitch) */
+  --color-primary: #00462e;
+  --color-primary-dark: #00462e;
+  --color-primary-container: #056041;
+  --color-on-primary: #ffffff;
+  --color-inverse-primary: #89d6af;
 
-  /* Status colors (estimated: roles read from the admin mockups) */
-  --color-status-verified: var(--color-primary);
+  --color-secondary: #486455;
+  --color-secondary-container: #c8e7d4;
+  --color-on-secondary-container: #1b3628;
+
+  --color-tertiary: #0f766e;
+  --color-tertiary-container: #ccfbf1;
+  --color-on-tertiary-container: #115e59;
+
+  --color-accent: #b45309;
+  --color-accent-tint: #fef3c7;
+  --color-on-warning-container: #78350f;
+
+  --color-heading: #181d1a;
+  --color-text: #3f4943;
+  --color-muted: #6f7a72;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-border: #bfc9c1;
+  --color-outline: #6f7a72;
+
+  --color-bg: #f7faf5;
+  --color-surface: #ffffff;
+  --color-surface-dim: #d7dbd6;
+  --color-surface-tint: #f1f5f0;
+  --color-surface-container: #ebefea;
+  --color-surface-container-high: #e6e9e4;
+  --color-surface-container-highest: #e0e3df;
+  --color-surface-variant: #dbe5dc;
+
+  /* Status colors */
+  --color-status-verified: #146c43;
+  --color-success-container: #d1fadf;
+  --color-on-success-container: #054f31;
   --color-status-pending: var(--color-accent);
   --color-status-rejected: var(--color-error);
   --color-status-deactivated: var(--color-muted);
 
-  /* Spacing scale (estimated) */
+  /* Spacing scale */
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -30,30 +56,31 @@
   --space-24: 24px;
   --space-32: 32px;
 
-  /* Radius (estimated) */
+  /* Radius */
   --radius-card: 16px;
-  --radius-control: 12px;
+  --radius-control: 14px;
   --radius-pill: 9999px;
 
-  /* Shadow (estimated) */
-  --shadow-card: 0 1px 2px rgb(16 24 45 / 6%), 0 4px 16px rgb(16 24 45 / 6%);
-  --shadow-cta: 0 4px 12px rgb(0 93 66 / 25%);
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgb(24 29 26 / 5%);
+  --shadow-cta: 0 1px 3px rgb(0 70 46 / 18%);
+  --shadow-nav: 0 8px 24px rgb(24 29 26 / 12%), 0 2px 6px rgb(24 29 26 / 6%);
 
-  /* Typography (Outfit, self-hosted via @fontsource; sizes estimated) */
+  /* Typography */
   --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --text-caption: 12px;
   --text-body: 14px;
   --text-title-section: 18px;
   --text-title-page: 24px;
   --text-figure: 32px;
 
-  /* Sizes NOT in DESIGN.md's measured sections: approved estimates for the guest screens
-     (see "Sizes added for the guest screens" in docs/design/DESIGN.md) */
+  /* Sizes */
   --control-height: 48px;
-  --back-size: 44px; /* tap target of the back button */
-  --back-circle: 38px; /* its visible circle */
+  --back-size: 44px;
+  --back-circle: 38px;
   --logo-splash: 112px;
-  --logo-header: 32px;
+  --logo-header: 34px;
   --qr-size: 176px;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;

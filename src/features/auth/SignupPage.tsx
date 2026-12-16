@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -419,6 +420,7 @@ export function SignupPage() {
           <Link to="/privacy">{copy.pages.privacyLink}</Link>
         </p>
       </Card>
+      <BottomNav />
     </main>
   );
 }

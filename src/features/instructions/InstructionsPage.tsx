@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useLocation } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
 import { copy } from '../../content/copy';
 import { guideContent } from '../../content/instructions';
@@ -22,7 +23,8 @@ export function InstructionsPage() {
   const { to: back, label: backLabel } = instructionsBack(location.state, home);
 
   return (
-    <div className="info-page page-shell">
+    <>
+      <div className="info-page page-shell">
       <header className="page-header">
         <BackButton to={back} label={backLabel} />
         <h1 className="page-header__title">{copy.instructions.title}</h1>
@@ -38,6 +40,8 @@ export function InstructionsPage() {
       </main>
 
       <GuestFooter />
-    </div>
+      </div>
+      <BottomNav />
+    </>
   );
 }

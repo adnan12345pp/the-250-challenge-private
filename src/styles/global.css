@@ -23,6 +23,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@media (min-width: 520px) and (max-width: 899px) {
+  body {
+    background: var(--color-surface-dim);
+  }
+}
+
 #root {
   min-height: 100vh;
   min-height: 100dvh;

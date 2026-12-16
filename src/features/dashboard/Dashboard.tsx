@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import logo from '../../assets/logo.webp';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -26,12 +27,27 @@ export function Dashboard() {
   const flash = ((location.state ?? null) as { notice?: unknown } | null)?.notice;
 
   return (
-    <div className="dash-page page-shell page-tall">
+    <>
+      <div className="dash-page page-shell page-tall">
       <header className="dash-header">
         <div className="dash-header__brand">
           <img className="dash-header__logo" src={logo} alt="" />
           <span className="dash-header__name">{copy.brand.headerName}</span>
         </div>
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          <Link className="desktop-nav__link" to="/dashboard">
+            Home
+          </Link>
+          <Link className="desktop-nav__link" to="/settings/history">
+            History
+          </Link>
+          <Link className="desktop-nav__link" to="/settings">
+            Members
+          </Link>
+          <Link className="desktop-nav__link" to="/instructions">
+            Guide
+          </Link>
+        </nav>
         {selectedId ? (
           <Link className="btn btn--secondary dash-header__settings" to={`/settings?p=${encodeURIComponent(selectedId)}`}>
             <GearIcon />
@@ -78,7 +94,9 @@ export function Dashboard() {
         )}
       </main>
       <GuestFooter />
-    </div>
+      </div>
+      <BottomNav />
+    </>
   );
 }
 

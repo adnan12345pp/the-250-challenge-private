@@ -1,3 +1,4 @@
+import { BottomNav } from '../../components/ui/BottomNav';
 import { InstallCard } from '../install/InstallCard';
 import { InstructionsEntry } from '../instructions/InstructionsEntry';
 import { CampaignCard } from './CampaignCard';
@@ -13,7 +14,8 @@ export function GuestDashboard() {
   const upi = useGuestUpi();
 
   return (
-    <div className="guest-page page-shell">
+    <>
+      <div className="guest-page page-shell">
       <GuestHeader />
       <main className="guest-main">
         <InstructionsEntry />
@@ -24,6 +26,8 @@ export function GuestDashboard() {
         <MonthlyDonorCard />
       </main>
       <GuestFooter />
-    </div>
+      </div>
+      <BottomNav />
+    </>
   );
 }

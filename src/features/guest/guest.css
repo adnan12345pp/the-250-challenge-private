@@ -1,9 +1,10 @@
 .guest-page {
   width: 100%;
-  max-width: 480px;
+  max-width: 580px;
   margin: 0 auto;
-  padding: 0 var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom));
-  padding-top: env(safe-area-inset-top);
+  padding: 0 var(--space-16) calc(96px + env(safe-area-inset-bottom));
+  padding-top: 0;
+  background: var(--color-bg);
 }
 
 .guest-main {
@@ -14,11 +15,17 @@
 
 /* Header */
 .guest-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
-  padding: var(--space-12) 0;
+  margin: 0 calc(-1 * var(--space-16)) var(--space-16);
+  padding: calc(var(--space-12) + env(safe-area-inset-top)) var(--space-16) var(--space-12);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .guest-header__brand {
@@ -43,27 +50,65 @@
   align-items: center;
   min-height: var(--control-height);
   padding: 0 var(--space-16);
-  background: var(--color-surface-tint);
+  background: #c8e7d4;
   border-radius: var(--radius-pill);
-  color: var(--color-primary-dark);
+  color: #1b3628;
   font-size: var(--text-body);
   font-weight: 600;
   text-decoration: none;
 }
 
 /* Campaign card */
+.guest-main > .card:has(.campaign__title) {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.guest-main > .card:has(.campaign__title)::after {
+  position: absolute;
+  top: -76px;
+  right: -56px;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 24px rgb(255 255 255 / 5%),
+    0 0 0 48px rgb(255 255 255 / 4%);
+  content: '';
+  pointer-events: none;
+}
+
 .campaign__title {
+  position: relative;
+  z-index: 1;
   font-size: var(--text-title-page);
+  color: var(--color-surface);
 }
 
 .campaign__pricing {
-  margin: var(--space-4) 0 var(--space-12);
-  color: var(--color-primary-dark);
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: var(--space-8) 0 var(--space-12);
+  padding: var(--space-4) var(--space-12);
+  background: var(--color-primary-container);
+  border: 1px solid rgb(137 214 175 / 30%);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-primary);
+  font-size: var(--text-caption);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .campaign__body {
+  position: relative;
+  z-index: 1;
   margin: 0 0 var(--space-8);
+  color: rgb(255 255 255 / 88%);
 }
 
 /* Stat cards and the progress card: see stats.css */
@@ -95,17 +140,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--control-height);
+  min-height: 44px;
   background: var(--color-surface-tint);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   color: var(--color-heading);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.chip__label:hover {
+  background: var(--color-secondary-container);
 }
 
 .chip__input:checked + .chip__label {
-  background: var(--color-primary-dark);
-  color: var(--color-surface);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-cta);
 }
 
 .chip__input:focus-visible + .chip__label {
@@ -120,12 +174,14 @@
   min-height: var(--control-height);
   padding: 0 var(--space-16);
   background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
 }
 
 .amount-field:focus-within {
-  outline: var(--focus-ring-width) solid var(--color-primary);
-  outline-offset: var(--focus-ring-offset);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-secondary-container);
+  outline: none;
 }
 
 .amount-field__prefix {
@@ -167,7 +223,8 @@
   margin: var(--space-12) 0 0;
   padding: var(--space-12);
   background: var(--color-surface-tint);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
   color: var(--color-heading);
 }
 
@@ -255,6 +312,7 @@
 /* Monthly donor card */
 .monthly {
   background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
   color: var(--color-surface);
 }
 
@@ -309,4 +367,43 @@
   min-height: 44px;
   color: var(--color-primary-dark);
   font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .guest-page {
+    max-width: 1200px;
+    padding: 0 var(--space-32) var(--space-32);
+  }
+
+  .guest-page > .guest-header {
+    margin: 0 calc(-1 * var(--space-32)) var(--space-24);
+    padding: var(--space-16) var(--space-32);
+  }
+
+  .guest-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-24);
+    align-items: start;
+    align-content: start;
+    grid-auto-flow: dense;
+  }
+
+  .guest-main > :not(#contribute):not(.monthly) {
+    grid-column: 1;
+  }
+
+  .guest-main > .guide-pill {
+    justify-self: start;
+  }
+
+  .guest-main > #contribute {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+
+  .guest-main > .monthly {
+    grid-column: 2;
+    grid-row: 7;
+  }
 }

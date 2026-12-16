@@ -46,7 +46,7 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
   const amount = parsed.ok ? parsed.rupees : null;
 
   return (
-    <Card aria-labelledby={titleId}>
+    <Card id="contribute" aria-labelledby={titleId}>
       <h2 id={titleId} className="card__title">
         {copy.guest.title}
       </h2>

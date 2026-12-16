@@ -2,10 +2,23 @@
 
 .info-page {
   width: 100%;
-  max-width: 640px;
+  max-width: 680px;
   margin: 0 auto;
-  padding: 0 var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom));
+  padding: 0 var(--space-16) calc(96px + env(safe-area-inset-bottom));
   padding-top: env(safe-area-inset-top);
+  background: var(--color-bg);
+}
+
+@media (min-width: 900px) {
+  .info-page {
+    max-width: 920px;
+    padding: 0 var(--space-32) var(--space-32);
+  }
+
+  .info-page > .page-header {
+    margin: 0 calc(-1 * var(--space-32)) var(--space-24);
+    padding: var(--space-16) var(--space-32);
+  }
 }
 
 /* About and Privacy: the sticky bar handles the top edge itself */

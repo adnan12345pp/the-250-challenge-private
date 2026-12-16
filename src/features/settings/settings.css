@@ -13,6 +13,30 @@
   gap: var(--space-24);
 }
 
+@media (min-width: 900px) {
+  .settings-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--space-24);
+    align-items: start;
+    grid-auto-flow: dense;
+  }
+
+  .settings-main > .notice,
+  .settings-main > .card {
+    grid-column: 1 / -1;
+  }
+
+  .settings-main > .settings-section:first-of-type {
+    grid-column: 1;
+  }
+
+  .settings-main > .settings-section:not(:first-of-type),
+  .settings-main > .install-card {
+    grid-column: 2;
+  }
+}
+
 .settings-section {
   display: flex;
   flex-direction: column;
@@ -49,10 +73,11 @@
   padding: var(--space-16) var(--space-20);
 }
 
-/* The member selector: one row, a native select, same card look as a group */
+/* The member selector: one row, a native select, Stitch 2px primary border */
 .settings-select {
   position: relative;
   background: var(--color-surface);
+  border: 2px solid var(--color-primary);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -219,9 +244,10 @@ button.settings-row {
 
 .share-block__amount {
   margin: var(--space-8) 0 0;
-  color: var(--color-primary-dark);
+  color: var(--color-primary);
   font-size: var(--text-title-section);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -373,7 +399,8 @@ button.settings-row {
 
 .history-row__amount {
   color: var(--color-heading);
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

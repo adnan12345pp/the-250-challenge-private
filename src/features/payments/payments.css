@@ -9,7 +9,8 @@
   margin: 0;
   color: var(--color-heading);
   font-size: var(--text-title-section);
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .payment-panel__hint {
@@ -24,6 +25,7 @@
   width: fit-content;
   padding: var(--space-16);
   background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
 }
 
@@ -126,7 +128,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
 }
 
 .payment-panel__id-label {
@@ -135,9 +143,10 @@
 }
 
 .payment-panel__id {
-  padding: var(--space-4) var(--space-8);
-  background: var(--color-surface-tint);
-  border-radius: var(--radius-control);
+  padding: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-weight: 500;
   color: var(--color-heading);
   overflow-wrap: anywhere;
 }

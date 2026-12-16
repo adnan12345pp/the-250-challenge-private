@@ -3,8 +3,15 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--space-24) var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom));
+  padding: var(--space-24) var(--space-16) calc(96px + env(safe-area-inset-bottom));
   padding-top: max(var(--space-24), env(safe-area-inset-top));
+  background: var(--color-bg);
+}
+
+@media (min-width: 900px) {
+  .auth-page {
+    padding: var(--space-32) var(--space-24);
+  }
 }
 
 .auth-title {
@@ -122,11 +129,17 @@
   min-height: var(--control-height);
   padding: 0 var(--space-16);
   background: var(--color-surface-tint);
-  border: 1px solid transparent;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-heading);
   font: inherit;
   font-size: var(--text-body);
+}
+
+.auth-field__input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-secondary-container);
+  outline: none;
 }
 
 .auth-field__input[aria-invalid='true'] {
@@ -260,9 +273,10 @@
 }
 
 .auth-contact {
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-16);
   background: var(--color-surface-tint);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
   color: var(--color-heading);
   text-align: left;
 }
@@ -280,18 +294,25 @@
 .auth-shares {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
 .auth-stepper {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-16);
 }
 
 .auth-stepper__button {
-  min-width: var(--control-height);
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
+  border-radius: var(--radius-pill);
   font-size: var(--text-title-section);
 }
 
@@ -299,7 +320,8 @@
   min-width: var(--space-32);
   color: var(--color-heading);
   font-size: var(--text-title-page);
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
