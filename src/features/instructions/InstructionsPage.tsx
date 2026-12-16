@@ -1,45 +1,39 @@
 import { useId } from 'react';
-import { useLocation } from 'react-router';
-import { BackButton } from '../../components/ui/BackButton';
+import trustCommunity from '../../assets/trust-community.webp';
 import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
+import { TopNav } from '../../components/ui/TopNav';
 import { copy } from '../../content/copy';
 import { guideContent } from '../../content/instructions';
-import { useHomePath } from '../auth/useHomePath';
 import { GuestFooter } from '../guest/GuestFooter';
-import { instructionsBack } from './back';
 import { InstructionsContent } from './InstructionsContent';
 import { LanguageToggle } from './LanguageToggle';
 import { useGuideLanguage } from './useGuideLanguage';
 import '../info/info.css';
 import './instructions.css';
 
-// /instructions: the guide as a normal reading page, everything open.
+// /instructions: the guide as a normal reading page, everything open (no back arrow when sticky TopNav is present).
 export function InstructionsPage() {
   const titleId = useId();
   const language = useGuideLanguage();
-  const home = useHomePath();
-  const location = useLocation();
-  const { to: back, label: backLabel } = instructionsBack(location.state, home);
 
   return (
     <>
+      <TopNav />
       <div className="info-page page-shell">
-      <header className="page-header">
-        <BackButton to={back} label={backLabel} />
-        <h1 className="page-header__title">{copy.instructions.title}</h1>
-      </header>
-
-      <main>
-        <LanguageToggle />
-        <Card className="guide-card" aria-labelledby={titleId}>
-          <div className="guide" lang={language}>
-            <InstructionsContent content={guideContent[language]} titleId={titleId} groupsOpen />
+        <main className="guide-main">
+          <div className="guide-topbar">
+            <h1 className="info-card__title">{copy.instructions.title}</h1>
+            <LanguageToggle />
           </div>
-        </Card>
-      </main>
-
-      <GuestFooter />
+          <img className="info-card__image guide-banner" src={trustCommunity} alt="" decoding="async" />
+          <Card className="guide-card" aria-labelledby={titleId}>
+            <div className="guide" lang={language}>
+              <InstructionsContent content={guideContent[language]} titleId={titleId} groupsOpen />
+            </div>
+          </Card>
+        </main>
+        <GuestFooter />
       </div>
       <BottomNav />
     </>

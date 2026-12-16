@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
+import { TopNav } from '../../components/ui/TopNav';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { copy, fill } from '../../content/copy';
@@ -132,7 +134,9 @@ export function EditProfile() {
   const backTo = selectedId ? `/settings?p=${encodeURIComponent(selectedId)}` : '/settings';
 
   return (
-    <div className="dash-page page-shell">
+    <>
+      <TopNav />
+      <div className="dash-page page-shell">
       <header className="page-header">
         <BackButton to={backTo} label={copy.profile.back} />
         <h1 className="page-header__title">{copy.profile.title}</h1>
@@ -160,7 +164,9 @@ export function EditProfile() {
         {state.status === 'ready' && selectedId !== null && <LoadedForm key={selectedId} profileId={selectedId} phone={phone} backTo={backTo} />}
       </main>
       <GuestFooter />
-    </div>
+      </div>
+      <BottomNav />
+    </>
   );
 }
 

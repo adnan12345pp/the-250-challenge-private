@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import trustHero from '../../assets/trust-hero.webp';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
@@ -9,13 +11,13 @@ import { normalizeIndianPhone } from '../../lib/phone';
 import { InstallCard } from '../install/InstallCard';
 import { fetchIsAdmin, signInWithPhonePassword } from './api';
 import { CaptchaBox } from './CaptchaBox';
-import { BottomNav } from '../../components/ui/BottomNav';
 import { ContactOffice } from './ContactOffice';
 import type { AuthErrorKey } from './errors';
 import { postLoginTarget } from './redirect';
 import { PasswordField } from './PasswordField';
 import { TextField } from './TextField';
 import { useTurnstile } from './useTurnstile';
+import { TopNav } from '../../components/ui/TopNav';
 import './auth.css';
 
 export function LoginPage() {
@@ -65,8 +67,20 @@ export function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
-      <Card aria-labelledby="login-title">
+    <>
+      <TopNav />
+      <main className="auth-page auth-page--split">
+        <div className="auth-split">
+          <aside className="card auth-visual">
+            <img className="auth-visual__img" src={trustHero} alt={copy.brand.trustName} decoding="async" />
+            <div className="auth-visual__meta">
+              <p className="auth-visual__title">{copy.brand.trustName}</p>
+              <p className="auth-visual__sub">{copy.brand.tagline}</p>
+              <span className="auth-visual__pill">{copy.campaign.pricing}</span>
+            </div>
+          </aside>
+          <div className="auth-split__form">
+            <Card aria-labelledby="login-title">
         <h1 id="login-title" className="auth-title">
           {copy.auth.login.title}
         </h1>
@@ -130,7 +144,10 @@ export function LoginPage() {
         </p>
       </Card>
       <InstallCard placement="quick" />
-      <BottomNav />
+          </div>
+        </div>
     </main>
+    <BottomNav />
+    </>
   );
 }

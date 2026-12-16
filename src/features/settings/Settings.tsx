@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import trustCommunity from '../../assets/trust-community.webp';
 import { BackButton } from '../../components/ui/BackButton';
 import { BottomNav } from '../../components/ui/BottomNav';
+import { TopNav } from '../../components/ui/TopNav';
 import { Card } from '../../components/ui/Card';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
@@ -34,6 +36,7 @@ export function Settings() {
 
   return (
     <>
+      <TopNav />
       <div className="dash-page page-shell page-tall">
       <header className="page-header">
         <BackButton to={back} label={copy.settings.back} />
@@ -82,6 +85,12 @@ export function Settings() {
                 />
               )}
               <SettingsProfile key={selected.id} profile={selected} onNotice={setNotice} onProfilesChanged={reload} />
+              <figure className="card trust-visual trust-visual--desktop-only">
+                <img className="trust-visual__img" src={trustCommunity} alt={copy.brand.trustName} decoding="async" />
+                <figcaption className="trust-visual__caption">
+                  <span className="trust-visual__name">{copy.footer.name}</span>
+                </figcaption>
+              </figure>
             </SettingsSection>
 
             <SettingsSection label={copy.settings.sectionMore}>

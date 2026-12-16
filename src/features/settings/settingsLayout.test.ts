@@ -45,7 +45,7 @@ describe('Settings is a grouped list (top to bottom)', () => {
   it('the selector row is drawn only for more than one member, and is not the dashboard chooser', () => {
     expect(settings).toContain('profiles.length > 1 && (');
     expect(settings).not.toContain('ProfileSwitcher');
-    expect(memberSelect).toContain('<select');
+    expect(memberSelect).toContain('role="radiogroup"');
     expect(memberSelect).toContain('memberOptionLabel(profile)');
   });
 

@@ -1,4 +1,4 @@
-/* Floating pill bottom navigation bar for mobile & tablet (< 900px), hidden on laptop/desktop. */
+/* Floating pill bottom navigation bar: mobile only (< 768px), hidden on tablet & laptop/desktop (>= 768px). */
 .bottom-nav {
   position: fixed;
   bottom: max(16px, env(safe-area-inset-bottom));
@@ -42,37 +42,8 @@
   color: var(--color-on-primary);
 }
 
-/* Desktop top navigation links: hidden on mobile/tablet (< 900px), shown on laptop/desktop (>= 900px) */
-.desktop-nav {
-  display: none;
-}
-
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .bottom-nav {
     display: none;
-  }
-
-  .desktop-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .desktop-nav__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 16px;
-    border-radius: var(--radius-pill);
-    color: var(--color-text);
-    font-size: var(--text-body);
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color 120ms ease-out, color 120ms ease-out;
-  }
-
-  .desktop-nav__link:hover {
-    background: var(--color-surface-container);
-    color: var(--color-primary);
   }
 }

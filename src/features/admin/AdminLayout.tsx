@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import logo from '../../assets/logo.webp';
 import { copy } from '../../content/copy';
 import { LogoutButton } from '../auth/LogoutButton';
@@ -30,10 +30,10 @@ function Nav({ className }: { className: string }) {
 
 function Brand() {
   return (
-    <div className="admin-brand">
+    <Link className="admin-brand" to="/home">
       <img className="admin-brand__logo" src={logo} alt="" />
       <span className="admin-brand__name">{copy.admin.brand}</span>
-    </div>
+    </Link>
   );
 }
 
@@ -45,11 +45,19 @@ export function AdminLayout() {
       <aside className="admin-side">
         <Brand />
         <Nav className="admin-nav" />
+        <Link className="admin-nav__link admin-nav__home" to="/home">
+          Home
+        </Link>
       </aside>
       <div className="admin-body">
         <header className="admin-top">
           <Brand />
-          <LogoutButton />
+          <div className="admin-top__actions">
+            <Link className="btn btn--secondary admin-top__home" to="/home">
+              Home
+            </Link>
+            <LogoutButton />
+          </div>
         </header>
         <main className="admin-main">
           <Outlet />

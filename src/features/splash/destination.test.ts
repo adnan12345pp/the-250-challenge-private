@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import guestHeader from '../guest/GuestHeader.tsx?raw';
-import { copy } from '../../content/copy';
 import { guideContent } from '../../content/instructions';
 import { SPLASH_MAX_WAIT_MS, SPLASH_MS, splashDestination, type SplashState } from './destination';
 import splash from './Splash.tsx?raw';
@@ -73,11 +72,12 @@ describe('the guide says the same', () => {
 });
 
 describe('guest Home for a signed-in visitor', () => {
-  it('offers "My dashboard" (their own home) in place of "Log In / Register"', () => {
-    expect(copy.header.myDashboard).toBe('My dashboard');
+  it('hides "Log In / Register" and routes signed-in visitors via the nav bar instead of a "My dashboard" pill', () => {
     expect(guestHeader).toContain('const home = useHomePath();');
     expect(guestHeader).toContain("const own = home !== '/home';");
-    expect(guestHeader).toContain("to={own ? home : '/login'}");
-    expect(guestHeader).toContain('{own ? copy.header.myDashboard : copy.header.loginRegister}');
+    expect(guestHeader).toContain('{!own && (');
+    expect(guestHeader).toContain("to=\"/login\"");
+    expect(guestHeader).toContain('{copy.header.loginRegister}');
+    expect(guestHeader).not.toContain('copy.header.myDashboard');
   });
 });

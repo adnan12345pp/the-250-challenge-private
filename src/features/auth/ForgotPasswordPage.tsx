@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { BackButton } from '../../components/ui/BackButton';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
+import { TopNav } from '../../components/ui/TopNav';
 import { Notice } from '../../components/ui/Notice';
 import { copy } from '../../content/copy';
 import { getEnv } from '../../lib/env';
@@ -189,7 +191,9 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <main className="auth-page auth-page--back">
+    <>
+      <TopNav />
+      <main className="auth-page auth-page--back">
       <header className="page-header">
         <BackButton to="/login" label={copy.auth.forgot.toLogin} />
         <h1 id="forgot-title" className="page-header__title">
@@ -223,5 +227,7 @@ export function ForgotPasswordPage() {
         </form>
       </Card>
     </main>
+    <BottomNav />
+    </>
   );
 }

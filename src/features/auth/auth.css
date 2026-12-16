@@ -3,14 +3,93 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--space-24) var(--space-16) calc(96px + env(safe-area-inset-bottom));
-  padding-top: max(var(--space-24), env(safe-area-inset-top));
+  padding: var(--space-16) var(--space-16) calc(96px + env(safe-area-inset-bottom));
+  padding-top: max(var(--space-16), env(safe-area-inset-top));
   background: var(--color-bg);
 }
 
-@media (min-width: 900px) {
+.auth-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.auth-split__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.auth-visual {
+  padding: var(--space-12);
+  overflow: hidden;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.auth-visual__img {
+  display: block;
+  width: 100%;
+  height: 136px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+}
+
+.auth-visual__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-4) var(--space-4);
+}
+
+.auth-visual__title {
+  margin: 0;
+  color: var(--color-on-primary);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+}
+
+.auth-visual__sub {
+  margin: 0;
+  color: rgb(255 255 255 / 86%);
+  font-size: var(--text-body);
+}
+
+.auth-visual__pill {
+  margin-top: var(--space-4);
+  padding: 2px var(--space-12);
+  background: var(--color-primary-container);
+  border: 1px solid rgb(137 214 175 / 30%);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-primary);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
   .auth-page {
-    padding: var(--space-32) var(--space-24);
+    padding: var(--space-20) var(--space-24);
+  }
+
+  .auth-page--split {
+    max-width: 960px;
+    padding: var(--space-24) var(--space-32);
+  }
+
+  .auth-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: var(--space-24);
+    align-items: start;
+  }
+
+  .auth-visual__img {
+    height: 300px;
   }
 }
 
@@ -35,7 +114,7 @@
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-12);
   text-align: left;
 }
 

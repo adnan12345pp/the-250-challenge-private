@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import trustEducation from '../../assets/trust-education.webp';
 import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
+import { TopNav } from '../../components/ui/TopNav';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -253,8 +255,20 @@ export function SignupPage() {
   }
 
   return (
-    <main className="auth-page">
-      <Card aria-labelledby="signup-title">
+    <>
+      <TopNav />
+      <main className="auth-page auth-page--split">
+        <div className="auth-split">
+          <aside className="card auth-visual">
+            <img className="auth-visual__img" src={trustEducation} alt={copy.brand.trustName} decoding="async" />
+            <div className="auth-visual__meta">
+              <p className="auth-visual__title">{copy.brand.trustName}</p>
+              <p className="auth-visual__sub">{copy.brand.tagline}</p>
+              <span className="auth-visual__pill">{copy.campaign.pricing}</span>
+            </div>
+          </aside>
+          <div className="auth-split__form">
+            <Card aria-labelledby="signup-title">
         <h1 id="signup-title" className="auth-title">
           {copy.auth.signup.title}
         </h1>
@@ -420,7 +434,10 @@ export function SignupPage() {
           <Link to="/privacy">{copy.pages.privacyLink}</Link>
         </p>
       </Card>
-      <BottomNav />
+          </div>
+        </div>
     </main>
+    <BottomNav />
+    </>
   );
 }

@@ -1,9 +1,10 @@
-import { useId, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
+import trustCommunity from '../../assets/trust-community.webp';
 import { BackButton } from '../../components/ui/BackButton';
 import { BottomNav } from '../../components/ui/BottomNav';
 import { ErrorState } from '../../components/ui/ErrorState';
-import { CheckIcon, ChevronDownIcon } from '../../components/ui/icons';
+import { CheckIcon } from '../../components/ui/icons';
+import { TopNav } from '../../components/ui/TopNav';
 import { copy } from '../../content/copy';
 import { formatRupees } from '../../lib/format';
 import { formatCycleLabel } from '../dashboard/status';
@@ -32,24 +33,6 @@ const CHIP: Record<HistoryStatus, string> = {
   REJECTED: 'rejected',
   REVERSED: 'notpaid',
 };
-
-// One choice row, the same look as the member selector on Settings
-function Choice({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
-  const id = useId();
-  return (
-    <div className="settings-select">
-      <label htmlFor={id} className="visually-hidden">
-        {label}
-      </label>
-      <select id={id} className="settings-select__input" value={value} onChange={(event) => onChange(event.target.value)}>
-        {children}
-      </select>
-      <span className="settings-select__chevron">
-        <ChevronDownIcon />
-      </span>
-    </div>
-  );
-}
 
 function Entry({ entry, member }: { entry: HistoryEntry; member: string }) {
   const detail = entryDetail(entry);
@@ -131,84 +114,123 @@ export function PaymentHistoryPage() {
 
   return (
     <>
+      <TopNav />
       <div className="dash-page page-shell page-tall">
-      <header className="page-header">
-        <BackButton to="/settings" label={text.back} />
-        <h1 className="page-header__title">{text.title}</h1>
-      </header>
+        <header className="page-header">
+          <BackButton to="/settings" label={text.back} />
+          <h1 className="page-header__title">{text.title}</h1>
+        </header>
 
-      <main className="settings-main">
-        {!nothingYet && !(failed && shown === null) && (
-          <SettingsSection label={text.show}>
-            {shown === null || !hasData ? (
-              <div className="settings-select settings-select--ghost" aria-hidden="true">
-                <span className="settings-select__input ghost-text">{text.allMonths}</span>
-              </div>
-            ) : (
-              <Choice label={text.monthLabel} value={month ?? ''} onChange={(value) => choose({ month: value })}>
-                <option value="">{text.allMonths}</option>
-                {monthChoices(shown.months, month).map((value) => (
-                  <option key={value} value={value}>
-                    {formatCycleLabel(value)}
-                  </option>
-                ))}
-              </Choice>
-            )}
-            {profiles.length > 1 && (
-              <Choice label={text.memberLabel} value={member ?? ''} onChange={(value) => choose({ member: value })}>
-                <option value="">{text.allMembers}</option>
-                {profiles.map((profile) => (
-                  <option key={profile.id} value={profile.id}>
-                    {memberOptionLabel(profile)}
-                  </option>
-                ))}
-              </Choice>
-            )}
-          </SettingsSection>
-        )}
+        <main className="settings-main">
+          <div className="settings-col">
+            {!nothingYet && !(failed && shown === null) && (
+              <SettingsSection label={text.show}>
+                {shown === null || !hasData ? (
+                  <div className="pill-chooser" aria-hidden="true">
+                    <span className="pill-chooser__btn ghost-text">{text.allMonths}</span>
+                  </div>
+                ) : (
+                  <div className="pill-chooser" role="group" aria-label={text.monthLabel}>
+                    <button
+                      type="button"
+                      className={`pill-chooser__btn${month === null ? ' is-active' : ''}`}
+                      aria-pressed={month === null}
+                      onClick={() => choose({ month: '' })}
+                    >
+                      {text.allMonths}
+                    </button>
+                    {monthChoices(shown.months, month).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={`pill-chooser__btn${month === value ? ' is-active' : ''}`}
+                        aria-pressed={month === value}
+                        onClick={() => choose({ month: value })}
+                      >
+                        {formatCycleLabel(value)}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-        <SettingsSection label={text.listLabel}>
-          {failed ? (
-            <SettingsGroup>
-              <div className="settings-block">
-                <ErrorState message={copy.states.error} onRetry={retry} />
-              </div>
-            </SettingsGroup>
-          ) : history.data === null || !hasData ? (
-            <>
-              <span className="visually-hidden" role="status">
-                {copy.states.loading}
-              </span>
-              <SkeletonRows />
-            </>
-          ) : history.data.items.length === 0 ? (
-            <SettingsGroup>
-              <p className="settings-block history-empty">{filtered ? text.emptyChoice : text.empty}</p>
-            </SettingsGroup>
-          ) : (
-            <>
-              <SettingsGroup>
-                <ul className="history-list">
-                  {history.data.items.map((entry) => (
-                    <Entry key={entry.claim_id} entry={entry} member={entryMember(entry, shared)} />
-                  ))}
-                </ul>
-              </SettingsGroup>
-              {history.data.items.length < history.data.total && (
-                <button type="button" className="btn btn--secondary btn--block" disabled={history.more === 'loading'} onClick={history.loadMore}>
-                  {history.more === 'loading' ? copy.states.loading : text.more}
-                </button>
+                {profiles.length > 1 && (
+                  <div className="pill-chooser" role="group" aria-label={text.memberLabel}>
+                    <button
+                      type="button"
+                      className={`pill-chooser__btn${member === null ? ' is-active' : ''}`}
+                      aria-pressed={member === null}
+                      onClick={() => choose({ member: '' })}
+                    >
+                      {text.allMembers}
+                    </button>
+                    {profiles.map((profile) => (
+                      <button
+                        key={profile.id}
+                        type="button"
+                        className={`pill-chooser__btn${member === profile.id ? ' is-active' : ''}`}
+                        aria-pressed={member === profile.id}
+                        onClick={() => choose({ member: profile.id })}
+                      >
+                        {memberOptionLabel(profile)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </SettingsSection>
+            )}
+
+            <figure className="card trust-visual trust-visual--desktop-only">
+              <img className="trust-visual__img" src={trustCommunity} alt={copy.brand.trustName} decoding="async" />
+              <figcaption className="trust-visual__caption">
+                <span className="trust-visual__name">{copy.footer.name}</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="settings-col">
+            <SettingsSection label={text.listLabel}>
+              {failed ? (
+                <SettingsGroup>
+                  <div className="settings-block">
+                    <ErrorState message={copy.states.error} onRetry={retry} />
+                  </div>
+                </SettingsGroup>
+              ) : history.data === null || !hasData ? (
+                <>
+                  <span className="visually-hidden" role="status">
+                    {copy.states.loading}
+                  </span>
+                  <SkeletonRows />
+                </>
+              ) : history.data.items.length === 0 ? (
+                <SettingsGroup>
+                  <p className="settings-block history-empty">{filtered ? text.emptyChoice : text.empty}</p>
+                </SettingsGroup>
+              ) : (
+                <>
+                  <SettingsGroup>
+                    <ul className="history-list">
+                      {history.data.items.map((entry) => (
+                        <Entry key={entry.claim_id} entry={entry} member={entryMember(entry, shared)} />
+                      ))}
+                    </ul>
+                  </SettingsGroup>
+                  {history.data.items.length < history.data.total && (
+                    <button type="button" className="btn btn--secondary btn--block" disabled={history.more === 'loading'} onClick={history.loadMore}>
+                      {history.more === 'loading' ? copy.states.loading : text.more}
+                    </button>
+                  )}
+                  {history.more === 'error' && (
+                    <p className="history-more-error" role="alert">
+                      {text.moreError}
+                    </p>
+                  )}
+                </>
               )}
-              {history.more === 'error' && (
-                <p className="history-more-error" role="alert">
-                  {text.moreError}
-                </p>
-              )}
-            </>
-          )}
-        </SettingsSection>
-      </main>
-      <GuestFooter />
+            </SettingsSection>
+          </div>
+        </main>
+        <GuestFooter />
       </div>
       <BottomNav />
     </>

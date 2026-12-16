@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router';
-import logo from '../../assets/logo.webp';
+import trustCommunity from '../../assets/trust-community.webp';
 import { BottomNav } from '../../components/ui/BottomNav';
 import { Card } from '../../components/ui/Card';
+import { TopNav } from '../../components/ui/TopNav';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Notice } from '../../components/ui/Notice';
 import { GearIcon } from '../../components/ui/icons';
@@ -28,35 +29,17 @@ export function Dashboard() {
 
   return (
     <>
-      <div className="dash-page page-shell page-tall">
-      <header className="dash-header">
-        <div className="dash-header__brand">
-          <img className="dash-header__logo" src={logo} alt="" />
-          <span className="dash-header__name">{copy.brand.headerName}</span>
-        </div>
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          <Link className="desktop-nav__link" to="/dashboard">
-            Home
-          </Link>
-          <Link className="desktop-nav__link" to="/settings/history">
-            History
-          </Link>
-          <Link className="desktop-nav__link" to="/settings">
-            Members
-          </Link>
-          <Link className="desktop-nav__link" to="/instructions">
-            Guide
-          </Link>
-        </nav>
-        {selectedId ? (
+      <TopNav right={
+        selectedId ? (
           <Link className="btn btn--secondary dash-header__settings" to={`/settings?p=${encodeURIComponent(selectedId)}`}>
             <GearIcon />
             <span>{copy.dashboard.settingsLink}</span>
           </Link>
         ) : (
           <LogoutButton />
-        )}
-      </header>
+        )
+      } />
+      <div className="dash-page page-shell page-tall">
 
       <main className="dash-main">
         {state.status === 'loading' && (
@@ -117,6 +100,13 @@ function DonorView({
     <>
       {profiles.length > 1 && <ProfileSwitcher profiles={profiles} selectedId={selectedId} onSelect={select} />}
       <ProfileView key={selectedId} profileId={selectedId} between={<PublicStatsView stats={stats} withPaid />} />
+      <figure className="card trust-visual dash-visual">
+        <img className="trust-visual__img" src={trustCommunity} alt={copy.brand.trustName} decoding="async" />
+        <figcaption className="trust-visual__caption">
+          <span className="trust-visual__name">{copy.footer.name}</span>
+          <span className="trust-visual__tag">{copy.campaign.pricing}</span>
+        </figcaption>
+      </figure>
     </>
   );
 }

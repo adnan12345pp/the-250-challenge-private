@@ -13,13 +13,64 @@
   gap: var(--space-24);
 }
 
+.settings-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  min-width: 0;
+}
+
+/* Inline pill chooser (replaces native <select> dropdown modals on Settings & Payment History) */
+.pill-chooser {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.pill-chooser__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px var(--space-16);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-heading);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.pill-chooser__btn:hover {
+  background: var(--color-secondary-container);
+  border-color: var(--color-primary);
+}
+
+.pill-chooser__btn.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.trust-visual--desktop-only {
+  display: none;
+}
+
 @media (min-width: 900px) {
+  .trust-visual--desktop-only {
+    display: block;
+  }
+
   .settings-main {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-auto-rows: min-content;
     gap: var(--space-24);
     align-items: start;
-    grid-auto-flow: dense;
+    align-content: start;
   }
 
   .settings-main > .notice,
@@ -29,11 +80,22 @@
 
   .settings-main > .settings-section:first-of-type {
     grid-column: 1;
+    grid-row: 1 / span 4;
   }
 
   .settings-main > .settings-section:not(:first-of-type),
   .settings-main > .install-card {
     grid-column: 2;
+  }
+
+  .settings-main:has(.settings-col) > .settings-col:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .settings-main:has(.settings-col) > .settings-col:last-child {
+    grid-column: 2;
+    grid-row: 1;
   }
 }
 

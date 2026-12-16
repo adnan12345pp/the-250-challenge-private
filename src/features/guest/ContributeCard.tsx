@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/Card';
 import { copy, fill } from '../../content/copy';
 import { MAX_AMOUNT, MIN_AMOUNT, QUICK_AMOUNTS, parseAmount, type AmountError } from '../../lib/amount';
 import { formatNumber } from '../../lib/format';
+import { useAuth } from '../auth/useAuth';
 import { PaymentSection } from '../payments/PaymentSection';
 import type { GuestUpiInfo } from './api';
 import type { RemoteState } from './hooks';
@@ -29,6 +30,8 @@ function amountMessage(reason: AmountError): string | null {
 }
 
 export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
+  const auth = useAuth();
+  const signedIn = auth.status === 'signedIn';
   // The amount lives in React state only; nothing is stored.
   const [amountText, setAmountText] = useState('');
   // dismissed for this visit of the page only (a reload shows the invitation again)
@@ -98,7 +101,7 @@ export function ContributeCard({ upi, onRetryUpi }: ContributeCardProps) {
         {message}
       </p>
 
-      <MonthlyNudge open={shouldShowMonthlyNudge(amount, nudgeDismissed)} onDismiss={() => setNudgeDismissed(true)} />
+      <MonthlyNudge open={!signedIn && shouldShowMonthlyNudge(amount, nudgeDismissed)} onDismiss={() => setNudgeDismissed(true)} />
 
       <PaymentSection upi={upi} onRetry={onRetryUpi} amount={amount} />
 

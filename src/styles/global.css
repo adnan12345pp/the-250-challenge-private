@@ -23,7 +23,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@media (min-width: 520px) and (max-width: 899px) {
+@media (min-width: 520px) and (max-width: 767px) {
   body {
     background: var(--color-surface-dim);
   }

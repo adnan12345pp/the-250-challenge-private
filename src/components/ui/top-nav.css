@@ -1,0 +1,134 @@
+/* Shared sticky top navigation bar for all pages */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.top-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: calc(var(--space-12) + env(safe-area-inset-top)) var(--space-16) var(--space-12);
+}
+
+.top-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  text-decoration: none;
+}
+
+.top-nav__logo {
+  width: auto;
+  height: var(--logo-header);
+}
+
+.top-nav__name {
+  color: var(--color-heading);
+  font-size: var(--text-title-section);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Website navigation links: hidden on mobile (< 768px), shown on tablet & desktop (>= 768px) */
+.top-nav__links {
+  display: none;
+}
+
+.top-nav__right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.top-nav__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  background: var(--color-secondary-container);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-secondary-container);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease-out;
+}
+
+.top-nav__action:hover {
+  background: var(--color-surface-variant);
+}
+
+@media (min-width: 768px) {
+  .top-nav__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: var(--space-16) var(--space-32);
+  }
+
+  .top-nav__brand {
+    justify-self: start;
+  }
+
+  .top-nav__links {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    gap: 4px;
+  }
+
+  .top-nav__right {
+    justify-self: end;
+  }
+
+  .top-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-16);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .top-nav__link:hover {
+    background: var(--color-surface-container);
+    color: var(--color-primary);
+  }
+
+  .top-nav__link.is-active {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+/* When TopNav sits above a page with .page-header (BackButton + title), align .page-header cleanly with cards below */
+.top-nav + .page-shell > .page-header {
+  position: static;
+  margin: 0 0 var(--space-16);
+  padding: var(--space-8) 0;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.top-nav + .page-shell > .page-header .back-button {
+  margin-left: 0;
+}
+
+:root:has(.top-nav) {
+  scroll-padding-top: 92px;
+}

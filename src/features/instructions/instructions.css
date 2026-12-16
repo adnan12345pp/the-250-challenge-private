@@ -32,7 +32,26 @@
   font-family: system-ui, -apple-system, 'Noto Sans Malayalam', 'Malayalam Sangam MN', sans-serif;
 }
 
-/* on the page the toggle sits above the card */
+/* on the page the title and language toggle sit cleanly above the banner and guide card */
+.guide-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-top: var(--space-16);
+}
+
+.guide-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.guide-banner {
+  border-radius: var(--radius-card);
+}
+
 .info-page main > .guide-lang {
   margin-bottom: var(--space-12);
 }

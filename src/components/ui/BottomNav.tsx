@@ -11,6 +11,17 @@ function HomeIcon({ filled }: { filled?: boolean }) {
   );
 }
 
+function DashboardIcon({ filled }: { filled?: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="9" rx="1" />
+      <rect x="14" y="3" width="7" height="5" rx="1" />
+      <rect x="14" y="12" width="7" height="9" rx="1" />
+      <rect x="3" y="16" width="7" height="5" rx="1" />
+    </svg>
+  );
+}
+
 function QrIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -62,24 +73,32 @@ function LoginIcon() {
   );
 }
 
-/** Floating pill bottom navigation bar shown on mobile and tablet (< 900px); hidden on laptop/desktop. */
+/** Floating pill bottom navigation bar shown ONLY on mobile (< 768px); hidden on tablet & laptop/desktop. */
 export function BottomNav() {
   const { pathname, hash } = useLocation();
   const auth = useAuth();
   const home = useHomePath();
-  const signedInDonor = Boolean(auth.user) && home === '/dashboard';
+  const signedIn = auth.status === 'signedIn';
+  const signedInDonor = signedIn && home === '/dashboard';
+  const signedInAdmin = signedIn && home === '/admin';
+
+  const isContribute = pathname === '/home' && hash === '#contribute';
+  const isHome = pathname === '/home' && !isContribute;
 
   if (signedInDonor) {
-    const isHome = pathname === '/dashboard';
+    const isDash = pathname === '/dashboard';
     const isHistory = pathname === '/settings/history';
     const isMembers = pathname === '/settings' || pathname === '/settings/profile' || pathname === '/settings/add-member';
-    const isGuide = pathname === '/instructions';
 
     return (
       <nav className="bottom-nav" aria-label="Primary navigation">
-        <Link to="/dashboard" className={`bottom-nav__link${isHome ? ' is-active' : ''}`} aria-current={isHome ? 'page' : undefined}>
+        <Link to="/home" className={`bottom-nav__link${isHome ? ' is-active' : ''}`} aria-current={isHome ? 'page' : undefined}>
           <HomeIcon filled={isHome} />
           <span>Home</span>
+        </Link>
+        <Link to="/dashboard" className={`bottom-nav__link${isDash ? ' is-active' : ''}`} aria-current={isDash ? 'page' : undefined}>
+          <DashboardIcon filled={isDash} />
+          <span>Dashboard</span>
         </Link>
         <Link to="/settings/history" className={`bottom-nav__link${isHistory ? ' is-active' : ''}`} aria-current={isHistory ? 'page' : undefined}>
           <HistoryIcon />
@@ -89,17 +108,35 @@ export function BottomNav() {
           <MembersIcon filled={isMembers} />
           <span>Members</span>
         </Link>
+      </nav>
+    );
+  }
+
+  const isGuide = pathname === '/instructions';
+
+  if (signedInAdmin) {
+    return (
+      <nav className="bottom-nav" aria-label="Primary navigation">
+        <Link to="/home" className={`bottom-nav__link${isHome ? ' is-active' : ''}`} aria-current={isHome ? 'page' : undefined}>
+          <HomeIcon filled={isHome} />
+          <span>Home</span>
+        </Link>
+        <Link to="/home#contribute" className={`bottom-nav__link${isContribute ? ' is-active' : ''}`}>
+          <QrIcon />
+          <span>Contribute</span>
+        </Link>
         <Link to="/instructions" className={`bottom-nav__link${isGuide ? ' is-active' : ''}`} aria-current={isGuide ? 'page' : undefined}>
           <GuideIcon />
           <span>Guide</span>
+        </Link>
+        <Link to="/admin" className="bottom-nav__link">
+          <DashboardIcon />
+          <span>Admin</span>
         </Link>
       </nav>
     );
   }
 
-  const isContribute = pathname === '/home' && hash === '#contribute';
-  const isHome = pathname === '/home' && !isContribute;
-  const isGuide = pathname === '/instructions';
   const isLogin = pathname === '/login' || pathname === '/signup';
 
   return (
@@ -116,9 +153,9 @@ export function BottomNav() {
         <GuideIcon />
         <span>Guide</span>
       </Link>
-      <Link to={auth.user ? home : '/login'} className={`bottom-nav__link${isLogin ? ' is-active' : ''}`} aria-current={isLogin ? 'page' : undefined}>
+      <Link to={signedIn && home !== '/home' ? home : '/login'} className={`bottom-nav__link${isLogin ? ' is-active' : ''}`} aria-current={isLogin ? 'page' : undefined}>
         <LoginIcon />
-        <span>{auth.user ? 'Account' : 'Log in'}</span>
+        <span>{signedIn ? 'Account' : 'Log in'}</span>
       </Link>
     </nav>
   );
